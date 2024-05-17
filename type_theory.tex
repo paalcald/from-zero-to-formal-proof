@@ -801,16 +801,17 @@ Alternatively with no math symbols to facilitate comprehension of our first deri
 \end{example}
 
 \begin{example} \(\)\\
-    Consider \(x : \delta \to \delta \to \alpha,\, y : \gamma \to \alpha,\, z:\alpha \to \beta \vdash \lambda u : \delta. \lambda v:\gamma. z(yv):\delta \to \gamma \to \beta\), lets abbreviate it to \(x : \delta \to \delta \to \alpha,\, y : \gamma \to \alpha,\, z:\alpha \to \beta = \Gamma\).
+    Prove \(x : \delta \to \delta \to \alpha,\, y : \gamma \to \alpha,\, z:\alpha \to \beta \vdash \lambda u : \delta. \lambda v:\gamma. z(yv):\delta \to \gamma \to \beta\). Let us abbreviate \(x : \delta \to \delta \to \alpha,\, y : \gamma \to \alpha,\, z:\alpha \to \beta\) to \(\Gamma\) to allow a printed format.
+
 
     \begin{prooftree}
-        \AxiomC{\(x : \delta \to \delta \to \alpha,\, y : \gamma \to \alpha,\, z:\alpha \to \beta,\, p: \delta,\, q: \gamma \vdash z : \alpha \to \beta\)}
-        \AxiomC{\(x : \delta \to \delta \to \alpha,\, y : \gamma \to \alpha,\, z:\alpha \to \beta,\, p: \delta,\, q: \gamma \vdash y: \gamma \to \alpha\)}
-        \AxiomC{\(x : \delta \to \delta \to \alpha,\, y : \gamma \to \alpha,\, z:\alpha \to \beta,\, p: \delta,\, q: \gamma \vdash q:\gamma\)}
-        \BinaryInfC{\(x : \delta \to \delta \to \alpha,\, y : \gamma \to \alpha,\, z:\alpha \to \beta,\, p: \delta,\, q: \gamma \vdash yq:\alpha\)}
-        \BinaryInfC{\(x : \delta \to \delta \to \alpha,\, y : \gamma \to \alpha,\, z:\alpha \to \beta,\, p: \delta,\, q: \gamma \vdash z(yq):\beta\)}
-        \UnaryInfC{\(x : \delta \to \delta \to \alpha,\, y : \gamma \to \alpha,\, z:\alpha \to \beta,\, p: \delta \vdash \lambda v:\gamma. z(yv):\gamma \to \beta\)}
-        \UnaryInfC{\(x : \delta \to \delta \to \alpha,\, y : \gamma \to \alpha,\, z:\alpha \to \beta \vdash \lambda u : \delta. \lambda v:\gamma. z(yv):\delta \to \gamma \to \beta\)}
+        \AxiomC{\(\Gamma,\, p: \delta,\, q: \gamma \vdash z : \alpha \to \beta\)}
+        \AxiomC{\(\Gamma,\, p: \delta,\, q: \gamma \vdash y: \gamma \to \alpha\)}
+        \AxiomC{\(\Gamma,\, p: \delta,\, q: \gamma \vdash q:\gamma\)}
+        \BinaryInfC{\(\Gamma,\, p: \delta,\, q: \gamma \vdash yq:\alpha\)}
+        \BinaryInfC{\(\Gamma,\, p: \delta,\, q: \gamma \vdash z(yq):\beta\)}
+        \UnaryInfC{\(\Gamma,\, p: \delta \vdash \lambda v:\gamma. z(yv):\gamma \to \beta\)}
+        \UnaryInfC{\(\Gamma \vdash \lambda u : \delta. \lambda v:\gamma. z(yv):\delta \to \gamma \to \beta\)}
     \end{prooftree}
 \end{example}
 
