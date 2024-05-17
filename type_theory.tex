@@ -1,0 +1,819 @@
+\documentclass[fleqn]{book}
+\usepackage{parskip}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usepackage{bussproofs}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\newtheorem{notation}{Notation}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{example}{Examples}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newcommand{\longtwoheadrightarrow}
+     {\relbar\joinrel\twoheadrightarrow}
+\title{Type Theory}
+\author{Pablo C. Alcalde}
+\begin{document}
+\maketitle{}
+\chapter{Untyped Lambda Calculus}
+
+\section{Intuition}
+
+The word \textit{calculus} is Latin for "small pebble".
+Because these pebbles were used for counting, the term came to mean a method for computation.
+Our first step is to obtain a simple theory that allows us to represent computations as functions and their application.
+We should be able to \textit{abstract} a computation over an input in order to build a function and to \textit{apply} it to any input to obtain an output.
+
+\begin{remark}
+    We will borrow examples from classic calculus assuming the existence of     numbers and a few basic operations since it helps to build an intuition     and examples but is important to remark that those constructions are not     yet defined. As an example lets consider the function \(f(x) = x + 1\) here we have \textit{abstracted} over \(x\), so we can \textit{apply} it to any number and add one to it e.g. \(f(1) = 1 + 1 = 2\).
+\end{remark}
+
+\begin{notation}
+    Since the $\lambda$-calculus is centered about functions we want them to be part of our basic building blocks i.e. instead of \(f(x) = x + 1\) we'll write \(f = \lambda\,x.\, x + 1\) and say that \(f\) is the function that given an input, outputs that same thing "plus one".
+\end{notation}
+The avid reader probably realized by now that we make an effort to avoid using words like "numbers", "sets" familiar to many. The $\lambda$-calculus was introduced by Alonzo Church in the 1930s as a foundation for mathematics i.e. it should be able to encode those notions instead of requiring them. We will attempt to reason about the building blocks instead of just enumerating them in an effort to present the lambda calculus as the logical consequence given some principles and requirements.
+
+\section{Our building blocks, the \(\lambda\)-terms.}
+First we need to define all possible constructions, or \textit{\(\lambda\)-terms}, we will do so inductively i.e. we will take some base terms and on top of those define certain rules to construct more complex terms.
+
+This inductive way of defining our language allows us to easily extend it just by defining how each new functionality interacts with the ways of constructing a \textit{term}.
+
+We will need a few variables to operate with, some sort of finite collection of them will suffice for now.
+
+\begin{definition}\(\lambda\)-terms
+    \begin{enumerate}
+        \item \textit{Pure $\lambda$-term} \\
+              All variables are $\lambda$-terms.
+        \item \textit{$\lambda$-abstraction} \\
+              If \(M\) is a \textit{$\lambda$-term}, and \(x\) is a variable, then the expression \(\lambda x.\; M\) is a \textit{$\lambda$-term}.
+        \item \textit{Application} \\
+              If \(N\) and \(M\) are \textit{$\lambda$-terms}, then \((M \; N)\) is a \textit{$\lambda$-term}.
+    \end{enumerate}
+\end{definition}
+
+\begin{remark}
+    Our base could be any collection, no need for set theory here, since they lack any relevance in our calculations, they are just labels of sorts. Characters, numbers, chains of 1's and 0's, etc. We will pick common mathematical variables like \(x, x_0, x_1 , \dots , x_n , a \dots\) and name them so.
+\end{remark}
+\begin{notation}
+    The following conventions can be used in order to remove excess writing.
+    \begin{itemize}
+        \item Outermost parenthesis can be omitted e.g. \((M N)\) can be written \(MN\).
+        \item Application is left-associative e.g. \(M N L\) stands for \(((MN)L)\).
+        \item Application binds before abstraction e.g. \(\lambda x. ML\) stands for \(\lambda x. (ML)\).
+        \item Successive abstractions can be grouped e.g. \(\lambda xy. x\) stands for \(\lambda x. (\lambda y. x)\).
+    \end{itemize}
+\end{notation}
+
+\begin{example}
+    \( \)
+    \begin{enumerate}
+        \item \(x, y, z\) are \textit{pure \(\lambda\)-terms}
+        \item \(\lambda x. x\) is an \textit{\(lambda\)-abstraction} formed by the \textit{\(\lambda\)-term} \(x\).
+        \item \(x y\) is an \textit{application} of \(x\) over \(y\).
+        \item \(\lambda x . (x x)\) is a \textit{\(\lambda\)-abstraction} formed by the \textit{application} of \(x\) over \(y\).
+    \end{enumerate}
+\end{example}
+
+We have now the ability to represent functions in \(\lambda\)-calculus, but some representations seem to correspond to the same function, let us fix this in the next section.
+
+\begin{figure}
+    \centering
+    \caption{Tree for \(\lambda x. (x x)\)}
+    \label{fig:tree-example}
+    \begin{tikzpicture}
+        \node{\(\lambda x\)}
+        child { node {()}
+                child { node {\(x\)}}
+                child { node {\(x\)}}
+            };
+    \end{tikzpicture}
+\end{figure}
+
+\begin{remark}
+    These constructions can easily be pictured as a tree called its syntax tree, as in figure~\ref{fig:tree-example}
+\end{remark}
+
+\begin{notation}
+    The labeling on the nodes will denote the constructor used.
+    \begin{enumerate}
+        \item \(v\) for the \textit{pure \(\lambda\)-term} v.
+        \item \(\lambda v\) for \textit{\(\lambda\)-abstraction} over the variable v (unary)
+        \item \(()\) for \textit{application} (binary).
+    \end{enumerate}
+\end{notation}
+
+\section{Scope, free and bound variables}
+
+Let us consider \(M = \lambda x.z\), given any input will output the variable \(z\), we can abstract it over \(x\) as \(\lambda x.M\) and apply it to any input. It should return \(M\), nonetheless blindly changing every occurrence of one variable for the other leads to it evaluating to the identity \(\lambda x.(\lambda x.z) z) = \lambda z. z\). In light of this, let us make some distinctions on variables first.
+\begin{notation}
+    To better reason about our \textit{$\lambda$-terms} the next definitions will prove valuable to mimic some usual set notation.
+    \begin{itemize}
+        \item $\Lambda$ \(:=\) the collection of \textit{$\lambda$-terms}.
+        \item $V$ \(:=\) the collection of variables.
+        \item \(x \in X\) \(:=\) for the notion of and item \(x\) to belong to a collection \(X\).
+        \item \(\square \cup \square\) \(:=\) for the notion of collection aggregation i.e. \(x \in X \cup Y \) if \(x \in X\) or \(x \in Y\).
+        \item \(\square \setminus \{x\} \) \(:=\) for removing the item \(x\) from a collection i.e. for all \(M\) we know \(x \not\in M \setminus \{x\}\)
+        \item \(\square = \square\) \(:=\) we borrow the equality sign for the notion of two collections to be the same since there is no possible confusion with item-wise equality.
+        \item \(\{ \square , \square , \dots \}\) \(:=\) to list the items in a collection i.e. \(\{x,y\} = M\) implies \(x \in M\), \(y \in M\) and \(\forall z \in Var\) s.t. \(z \ne x\) nor \(z \ne y\) implies \(z \not\in M\).
+        \item \(\varnothing\) \(:=\) for the collection of no items i.e. empty one.
+    \end{itemize}
+\end{notation}
+
+For any \textit{\(\lambda\)-term} \(M\), the collection \(\operatorname{FV}(M)\) of \textit{free variables} of \(M\) and the set \(\operatorname{BV}(M)\) of \textit{bound variables} in \(M\) are defined inductively:
+
+\begin{definition} Free variables.
+    \[\operatorname{FV}(M) =
+        \begin{cases}
+            \{M\}                                                  & \text{if } M \in V                 \\
+            \operatorname{FV}(M_{1}) \cup \operatorname{FV}(M_{2}) & \text{if } M = (M_{1} M_{2})       \\
+            \operatorname{FV}(M_{1}) \setminus \{x\}               & \text{if } M = (\lambda x . M_{1})
+        \end{cases}
+    \]
+\end{definition}
+
+\begin{definition} Bound variables.
+    \[\operatorname{BV}(M) =
+        \begin{cases} \varnothing                                           & \text{if } M \in V                 \\
+              \operatorname{BV}(M_{1})\cup \operatorname{BV}(M_{2}) & \text{if } M = (M_{1} M_{2})       \\
+              \operatorname{BV}(M_{1}) \cup \{x\}                   & \text{if } M = (\lambda x . M_{1})
+        \end{cases}
+    \]
+\end{definition}
+
+This construct helps us distinguish the variables whose \textit{names} are mere placeholders from the ones that cannot be changed without changing the underlying function that we are defining. i.e. \((\lambda x. x y) \cong (\lambda z. z y) \not\cong (\lambda z. z z)\).
+
+\begin{example}
+    \( \)
+    \begin{enumerate}
+        \item \(\operatorname{FV}(\lambda x. x) = \varnothing\)
+        \item \(\begin{aligned}[t]
+                  \operatorname{FV}(\lambda x. x y) = & \operatorname{FV}(x y) \setminus \{x\}                           \\
+                  =                                   & (\operatorname{FV}(x) \cup \operatorname{FV}(y)) \setminus \{x\} \\
+                  =                                   & \{x, y\} \setminus \{x\}                                         \\
+                  =                                   & \{y\}.
+              \end{aligned}\)
+        \item \(\begin{aligned}[t]
+                  \operatorname{FV}(x (\lambda x. x y)) = & (\operatorname{FV}(x) \cup \operatorname{FV}(\lambda x. x y)) \\
+                  =                                       & \{x\} \cup \{y\}                                              \\ =&\{x, y\}.
+              \end{aligned}\)
+    \end{enumerate}
+\end{example}
+
+
+
+\section{Renaming, \(\alpha\)-equivalence}
+Once the role of each variable has been identified, the first step towards substitution can be defined. Functions have the property that the variable related to the \(\lambda\)-abstraction can be renamed freely i.e. \(\lambda x. x\) performs the same computation as \(\lambda z. z\), so they should be equivalent. Let us consider the next preliminary definition for this notion of renaming.
+
+\begin{definition} Unsafe substitution
+
+    \[M [x \mapsto y] = \begin{cases} y                                 & \text{if } M \in Var \text{ and } M = x   \\
+              M                                 & \text{if } M \in Var \text{ and } M \ne x \\
+              (P [x \mapsto y])(Q[x \mapsto y]) & \text{if } M = (P Q)                      \\
+              \lambda y. P[x \mapsto y]         & \text{if } M = (\lambda x. P)\end{cases}
+    \]
+\end{definition}
+Some detailed observation shows his definition can backfire in the following cases:
+\begin{enumerate}
+    \item \(y \in\operatorname{FV}(M)\). \\
+          If \(y\) is already a free variable in \(M\) we will flatten their meaning e.g. let \(M = y\) then \(\lambda x.y[x \mapsto y] = \lambda y.y\), but this replacement turned the expression that given anything returns \(y\) into the identity.
+    \item \(y \in\operatorname{BV}(M)\). \\
+          If \(y\) is already binding an abstraction in \(M\) it will lose its scope e.g. let \(M = \lambda y. x\) then \(\lambda x.\lambda y. x[x \mapsto y] = \lambda y. lambda y. y\), but this replacement turned the expression that given two inputs always returns the first into the one that given two inputs returns the second.
+\end{enumerate}
+
+So let us define safe substitution excluding them initially.
+
+\begin{definition} Safe substitution; (\(=_\alpha\))
+    \label{safe-substitution}
+    \[
+        \lambda x. M =_\alpha \lambda y. M[x \mapsto y] \text{ provided } y \not\in \operatorname{FV}(P) \cup \operatorname{BV}(P)
+    \]
+\end{definition}
+
+This definition although dodges the given cases doesn't even cover all terms. Let us refresh some mathematical notions before we extend it.
+
+\begin{definition}
+    Binary relation, \(\mathcal{R}\)\\
+    Let \(X\) and \(Y\) be two collections, we denote a binary relation \(\mathcal{R}\) between them as collection of pairs \((x, y)\) where \(x \in X\) and \(y \in Y \). We therefore say \(x\mathcal{R}y\) if \((x,y)\) belongs to that collection of pairs.
+\end{definition}
+\begin{remark}
+    Beware we again do not use sets since we only need a finite cartesian product and that is provided by our primitive idea of a collection.
+\end{remark}
+
+\begin{definition}
+    Equivalence relation, \(\sim\) \\
+    A binary relation is said to be an equivalence relation if and only if it is \textit{reflexive}, \textit{symmetric} and \textit{transitive}.
+    \begin{itemize}
+        \item (Reflexivity) \(\forall x \in X \quad x \sim x\)
+        \item (Symmetry) \(\forall x, y \in X \quad x \sim y \text{ if and only if } y \sim x\)
+        \item (Transitivity) \(\forall x, y, z \in X \quad x \sim y \text{ and } y \sim z \text{ imply } x \sim z\)
+    \end{itemize}
+\end{definition}
+
+\begin{definition}
+    Equivalent terms \(\cong\) \\
+    Two \textit{terms} \(u\) and \(v\) are equivalent \(u \cong_x v\) under the \textit{equivalence relation} \(\sim_x\) if \(u \sim_x v\) where we used subscripts to be able to differentiate relations.
+\end{definition}
+
+\begin{definition} \(\alpha\)-conversion or \(\alpha\)-equivalence.
+    \begin{enumerate}
+        \item (Safe Substitution) \\
+              \(        \lambda x. M =_\alpha \lambda y. M[x \mapsto y] \text{ provided } y \not\in \operatorname{FV}(P) \cup \operatorname{BV}(P)\)
+        \item (Application) \\
+              \( \text{If } M =_\alpha N,\text{ then } ML =_\alpha NL \text{ and }LM =_\alpha LN\)
+        \item (Abstraction) \\
+              \( \text{If } M =_\alpha N \text{ then } \lambda z. M =_\alpha \lambda z. N
+              \)
+        \item (Reflexivity) \\
+              \( M =_\alpha M\)
+        \item (Symmetry) \\
+              \(\text{If } M =_\alpha N \text{ then } N=_\alpha M\)
+        \item (Transitivity) \\
+              \(\text{If } L =_\alpha M \text{ and } M =_\alpha N, \text{ then } L =_\alpha N\)
+    \end{enumerate}
+\end{definition}
+
+This extension defined to be an \textit{equivalence relation} allows us to consider equality \textit{up to renaming}.
+
+\begin{example}
+    \( \)
+    \begin{itemize}
+        \item \(\lambda x. x =_\alpha \lambda y.y\)
+        \item \(\lambda x. \lambda y. y =_\alpha \lambda y. \lambda z. z\)
+        \item \(\lambda x. y \not =_\alpha \lambda x. z\)
+    \end{itemize}
+\end{example}
+
+\section{Substitution}
+Using our brand-new relation we can now define all substitutions \textit{up to \(\alpha\)-conversion} that is, if we are asked to substitute some variable that is used elsewhere, we just rename it and then do the substitution safely, this allows us to extend the notion of substitution to all \(\Lambda\).
+
+\begin{definition} Substitution
+    \[M [x \mapsto N] = \begin{cases}
+            N                                            & \text{if } M \in Var \text{ and } M = x                                                                                                  \\
+            M                                            & \text{if } M \in Var \text{ and } M \ne x                                                                                                \\
+            (P [x \mapsto N]\,Q[x \mapsto N])            & \text{if } M = (P Q)                                                                                                                     \\
+            \lambda z. P[\![y \mapsto z]\!][x \mapsto N] & \begin{aligned}\text{if }&                                 M = (\lambda y. P)\\&\text{and } z \not\in \operatorname{FV}(N) \end{aligned}
+        \end{cases}
+    \]
+    Where we used \(P[\![y \mapsto z]\!]\) to denote safe substitution.
+\end{definition}
+
+Beware that we used \(\alpha\)-conversion as in, if we are asked to substitute in an expression \(M = \lambda y. P\) all occurrences of \(x\) for an expression containing the variable \(y\) as a free variable we will first need to rename that \(y\) so that there is no confusion, that is, find an equal application up to \(\alpha\)-conversion that is safe to be substituted.
+
+\begin{example}
+    \( \)
+    \begin{enumerate}
+        \item \(\begin{aligned}[t]
+                  (\lambda x. x y)[x \mapsto y] & = \lambda z. (z y)[x\mapsto y] \\  &= \lambda z. (z[x\mapsto y]\,y[x\mapsto y]) \\ &= \lambda z. z y \\ &=_\alpha \lambda x. x y
+              \end{aligned}
+              \)
+        \item \(\begin{aligned}[t]
+                  (\lambda x. y x)[y \mapsto x y] & = \lambda z. z y[y \mapsto x y] \\ &= \lambda z. (x y) z
+              \end{aligned}\)
+    \end{enumerate}
+\end{example}
+
+Since this substitution coincides with safe substitution the overload of notation is justified and the extension of substitution to all \(\lambda\)-terms is complete.
+
+\section{Evaluation, \(\beta\)-reduction}
+
+Now that we are able to construct functions and identify the ones who share meaning it is time to evaluate them, for example, the identity applied to anything returns that thing i.e. there exists an \textit{equivalence relation} \(\cong\), such that \((\lambda x. x) M \cong M\)
+
+\begin{definition}
+    One-step \(\beta\)-reduction, \(\longrightarrow_\beta\)
+    \begin{enumerate}
+        \item (Basis) \((\lambda x . M)N \longrightarrow_\beta M[x \mapsto N]\)
+        \item (Application) \(\text{If } M \longrightarrow_\beta N, \text{ then } M L \longrightarrow_\beta N L \text{ and } L M \longrightarrow_\beta L N\)
+        \item (Abstraction) \(\text{If } M \longrightarrow_\beta N, \text{ then } \lambda x. M \longrightarrow_\beta \lambda x. N\)
+    \end{enumerate}
+\end{definition}
+The subterm of the form \((\lambda x . M) N\) is called a \textit{redex} as an abbreviation for \textit{red}ucible \textit{ex}pression while the reduced subterm \(M[x \mapsto N]\) is called the \textit{contractum}.
+
+\begin{example}
+    \( \)
+    \begin{enumerate}
+        \item The identity behaves as expected. \\
+              \( (\lambda x.x) M \longrightarrow_\beta x[x \mapsto M] = M\)
+        \item  The divergent combinator \(\omega = (\lambda x. xx)(\lambda x. x x)\) reduces to itself. \\
+              \(\begin{aligned}
+                  (\lambda x. xx)(\lambda x. x x) & \longrightarrow_\beta (xx)[x \mapsto (\lambda x. x x)]           \\
+                                                  & = (x[x \mapsto (\lambda x. x x)]\,x[x \mapsto (\lambda x. x x)]) \\
+                                                  & = (\lambda x. x x) (\lambda x. x x)
+              \end{aligned}\)
+        \item Sometimes there is more than one possible reduction. \\
+              \((\lambda x. (\lambda y. yx) z) v \longrightarrow_\beta (\lambda y. yx) z [x \mapsto v] = (\lambda y. y v) z\) \\
+              \((\lambda x. (\lambda y. yx) z) v \longrightarrow_\beta (\lambda x. yx[y \mapsto z])v = (\lambda x. z x) v\)
+    \end{enumerate}
+\end{example}
+That last example shows we still have some problems with our evaluation system, one expression could reduce to different expressions depending on the order in which we reduce. Not only that, those two result are not even \(\alpha\)-equivalent. Note however that the both reduce to the same expression i.e. \((\lambda x. z x) v \longrightarrow_\beta zv\) and \(\lambda y. y v) z \longrightarrow_\beta zv \).
+
+\begin{remark}
+    Beware that this is different from changing the order of operations, we are still performing operations in the same order, it is the order in which we simplify the result.
+\end{remark}
+
+If we focus on the mathematics behind our model we realize that although we intended to reason about \textit{terms} whether they reduced to the same \textit{contractum} to treat terms as \textit{equivalent} we needed an \textit{equivalence relationship}. \(\beta\)-reduction is neither \textit{reflexive}, \textit{symmetric}, nor \textit{transitive}. Let us consider the application of zero-or-more \(\beta\)-reductions in succession.
+
+\begin{definition}
+    Zero-or-more-steps \(\beta\)-reduction, \(\longtwoheadrightarrow_\beta\) \\
+    \(M \longtwoheadrightarrow_\beta N\) if there exists a \textit{chain} of \(\beta\)-reductions starting with \(M\) and ending in \(M\) i.e. there is an \( n \ge 0\) and terms \(M_0\) to \(M_n\) such that \(M_0 = M\), \(M_n = N\) and for all \(i\) in between we have \(M_i \longrightarrow_\beta M_{i + 1}\)
+\end{definition}
+
+\begin{definition}
+    \(\beta\)-equivalence, \(\cong_\beta\) \\
+    We say two terms \(M\) and \(N\) are \(\beta\)-equivalent \(M \cong_\beta N\) if either \(M \longtwoheadrightarrow_\beta N\) or \(N \longtwoheadrightarrow_\beta M\).
+\end{definition}
+
+Finally, we have an \textit{equivalence relation} that extends our concept of \(\beta\)-reduction or evaluation.
+
+\begin{example}\(\)
+    \begin{enumerate}
+        \item \(\begin{aligned}[t]
+                  (\lambda xyz.xyz)(\lambda x.x x)(\lambda x.x)x & \cong_\alpha (\lambda ayz. ayz)(\lambda b. b b)(\lambda c. c) x \\
+                                                                 & \cong_\beta (\lambda yz. (\lambda b. b b) y z) (\lambda c. c) x \\
+                                                                 & \cong_\beta (\lambda z. (\lambda b. b b) (\lambda c. c) z) x    \\
+                                                                 & \cong_\beta (\lambda b. b b) (\lambda c. c) x                   \\
+                                                                 & \cong_\beta (\lambda c. c)(\lambda c. c) x                      \\
+                                                                 & \cong_\alpha (\lambda c. c)(\lambda d. d) x                     \\
+                                                                 & \cong_\beta (\lambda d. d) x                                    \\
+                                                                 & \cong_\beta
+                  x
+              \end{aligned}\)
+        \item \(\begin{aligned}[t]
+                  (\lambda xy.x y y)(\lambda xy.x)(\lambda xy.y) & \cong_\alpha (\lambda xy.x y y)(\lambda ab.a)(\lambda cd.d) \\
+                                                                 & \cong_\beta (\lambda ab.a)(\lambda cd.d)(\lambda cd.d)      \\
+                                                                 & \cong_\alpha (\lambda ab.a)(\lambda cd.d)(\lambda ef.f)     \\
+                                                                 & \cong_\beta (\lambda cd.d)                                  \\
+                                                                 & \cong_\alpha (\lambda xy. y)\end{aligned}\)
+        \item \(\begin{aligned}[t]
+                  (\lambda x.y)((\lambda x.x x)(\lambda x. x x)) & \cong_\alpha (\lambda x.y)((\lambda a.a a)(\lambda b. b b)) \\
+                                                                 & \cong_\beta (\lambda x.y)((\lambda b.b b)(\lambda b. b b))  \\
+                                                                 & \cong_\alpha (\lambda x.y)((\lambda b.b b)(\lambda c. c c)) \\
+                                                                 & \cong_\beta (\lambda x.y)((\lambda c.c c)(\lambda c. c c))  \\
+                                                                 & \cong \dots                                                 \\
+                                                                 & \cong_\beta (\lambda x.y)((\lambda c.c c)(\lambda c. c c))  \\
+                                                                 & \cong_\beta y\end{aligned}\)
+    \end{enumerate}
+\end{example}
+
+\begin{notation}
+    Equivalent terms, \(\cong\) or \(=\) \\
+    We will use abuse notation and use \(\cong\) and sometimes even \(=\) to denote that two \(\lambda\)-terms are either \(\alpha\)-equivalent or \(\beta\)-equivalent.
+\end{notation}
+
+Once Church's \(\lambda\)-calculus has been defined without the need of sets we will abandon the \textit{collection} idea since it just complicates things and work with sets from now on.
+
+The construction we followed to make our \textit{equivalence relation} was a \textit{closure}, we embedded each property as follows.
+
+\begin{definition}
+    Reflexive closure \\
+    Let \(\mathcal{R}\) be a binary relation on \(X\) we define its reflexive closure \(\mathcal{S}\) as adding every pair \((x,x)\) of elements in \(X\) to \(\mathcal{R}\) i.e. \[\mathcal{S} = \mathcal{R} \cup \{(x,x) \text{ where } x \in X\}\]
+\end{definition}
+
+\begin{definition}
+    Symmetric closure \\
+    Let \(\mathcal{R}\) be a binary relation on \(X\) we define its symmetric closure \(\mathcal{S}\) as adding every pair \((y,x)\) of elements in \(X\) such that to \(x\mathcal{R}y\) i.e. \[\mathcal{S} = \mathcal{R} \cup \{(y,x) \text{ where } x \mathcal{R}y\}\]
+\end{definition}
+
+\begin{definition}
+    Transitive closure \\
+    Let \(\mathcal{R}\) be a binary relation on \(X\) we define its transitive closure \(\mathcal{S}\) as the smallest \textit{transitive relation} that contains all the pairs forming \(\mathcal{R}\) i.e. let \(\mathcal{R}^1 = \mathcal{R}\) and \(\mathcal{R}^{i + 1}\) be defined such that \(x \mathcal{R}^{i+1} z\) if there is an element \(y\) such that \(x \mathcal{R} y\) and \(y \mathcal{R}^{i} z\) then \[\mathcal{S} = \cup_{i=1}^{\infty}\mathcal{R}^{i} \]
+\end{definition}
+
+% \section{Extensionality, \(\eta\)-reduction}
+
+% Since the object of our study is really the functions themselves we would be interested in equality among them without the need for previous evaluation, let us ilustrate ts usefullness via an example.
+
+% Suppose you have a term, whose input is any other term and applies \(M\) to it \(\lambda x. M x\), intutitively this is equal to just aplying \(M\), since it will hold for any \(N\) that is \(\lambda x. M x \cong_\eta M\) but we dont seem to be able to prove that with any of our rules.
+
+% \begin{definition}
+
+% \end{definition}
+\section{Confluence, the Church-Rosser theorem}
+
+Once evaluation is defined and calculations can be made using \(\lambda\)-calculus lets identify the final result of them.
+
+\begin{definition}
+    \(\beta\)-normal form \\
+    \(M\) is in \(\beta\)-normal form if it does not contain any \textit{redex}.
+    \(M\) has a \(\beta\)-normal form if there exists an \(N\) in \(\beta\)-normal form such that \(M \cong_\beta N\), said \(N\)  is \(M\) \(\beta\)-normal form.
+\end{definition}
+
+\begin{example}
+    \(\)
+    \begin{enumerate}
+        \item \label{eg:no-normal-form} \(\Omega = (\lambda x. x x)(\lambda x. x x)\) has no \(\beta\)-normal form.
+        \item \label{eg:ever-expanding} Let \(\Delta = \lambda x. x x x\) then \(\Delta \Delta \cong \Delta \Delta \Delta \cong \dots \) has no \(\beta\)-normal form.
+        \item \((\lambda xyz.xyz)(\lambda x.x x)(\lambda x.x)\) has \(\lambda x . x\) as its \(\beta\)-normal form.
+        \item \((\lambda xy.x y y)(\lambda xy.x)(\lambda xy.y)\) has \(\lambda xy.y\) as its \(\beta\)-normal form.
+        \item \label{eg:bnf-pathdep}\((\lambda x.y)((\lambda x.x x)(\lambda x. x x))\) has \(y\) as its \(\beta\)-normal form.
+    \end{enumerate}
+\end{example}
+
+Examples~\ref{eg:no-normal-form} and \ref{eg:ever-expanding} shows an instance where there is no normal form and \ref{eg:bnf-pathdep} shows one where reaching said form is dependent on the path chosen. The next theorem tells us that although multiple paths can be chosen, the final computation or \(\beta\)-normal form is unique.
+
+\begin{theorem}
+    Church-Rosser \label{th:c-r}\\
+    Let \(M\), \(N_1\) and \(N_2\) be \(\lambda\)-terms such that \(M \longtwoheadrightarrow_\beta N_1\) and \(M \longtwoheadrightarrow_\beta N_2\). Then there exists a \(\lambda\)-term \(N\) such that, up to \(\alpha\)-equivalence, \(N_1 \longtwoheadrightarrow_\beta N\) and \(N_1 \longtwoheadrightarrow_\beta N\).
+\end{theorem}
+
+The proof is more complex that one would expect, there are many proofs published, the Tait-and-Martin-Löf proof is maybe the simplest since it just makes case analysis on all possibilities but in this text we have chosen a different one published by Masako Takahashi that although is based on it attempts to reduce case analysis.
+
+\begin{definition}
+    Diamond property \\
+    A binary relation \(\longrightarrow\) has the \textit{diamond property} if, whenever \(a \longrightarrow b\) and \(a \longrightarrow c\) there exists some \(d\) such that \(b \longrightarrow d\) and \(c \longrightarrow d\).
+\end{definition}
+
+\begin{figure}
+    \centering
+    \caption{The diamond property.}
+    \label{fig:diamond-prop}
+    \usetikzlibrary{graphs}
+    \tikz {
+    \node (a) at (0, 1) {a};
+    \node (b) at (-1, 0) {b};
+    \node (c) at (1, 0) {c};
+    \node (d) at (0, -1) {d};
+    \graph { (a) -> {(b) ->[dashed] (d), (c) ->[dashed] (d)}};
+    }
+\end{figure}
+
+The diamond property is illustrated in figure~\ref{fig:diamond-prop} as the dashed lines. A proof of theorem~\ref{th:c-r} is to prove that \(\longtwoheadrightarrow_\beta\) has the diamond property.
+
+\begin{lemma}
+    \label{lem:d-prop-trans}
+    If a binary relation \(\longrightarrow\) has the \textit{diamond property}, then so does its \textit{reflexive} and \textit{transitive closure}.
+\end{lemma}
+
+\begin{figure}
+    \centering
+    \caption{Diamond property of a closure.}
+    \label{fig:d-prop-trans}
+    \begin{tikzpicture}
+        \node (A) at (3, 5) {};
+        \node (B) at (2, 4) {};
+        \node (C) at (4, 4) {};
+        \node (D) at (1, 3) {};
+        \node (E) at (3, 3) {};
+        \node (F) at (5, 3) {};
+        \node (G) at (0, 2) {};
+        \node (H) at (2, 2) {};
+        \node (I) at (4, 2) {};
+        \node (J) at (1, 1) {};
+        \node (K) at (3, 1) {};
+        \node (L) at (2, 0) {};
+        \draw[->] (A) -- (B);
+        \draw[->] (A) -- (C);
+        \draw[->] (B) -- (D);
+        \draw[->, dashed] (B) -- (E);
+        \draw[->, dashed] (C) -- (E);
+        \draw[->] (C) -- (F);
+        \draw[->] (D) -- (G);
+        \draw[->, dashed] (D) -- (H);
+        \draw[->, dashed] (E) -- (H);
+        \draw[->, dashed] (E) -- (I);
+        \draw[->, dashed] (F) -- (I);
+        \draw[->, dashed] (G) -- (J);
+        \draw[->, dashed] (H) -- (J);
+        \draw[->, dashed] (H) -- (K);
+        \draw[->, dashed] (I) -- (K);
+        \draw[->, dashed] (J) -- (L);
+        \draw[->, dashed] (K) -- (L);
+    \end{tikzpicture}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \caption{Counterexample for diamond property in \(\longrightarrow_\beta\)}
+    \label{fig:b-red-not-d-prop}
+    \begin{tikzpicture}
+        \node (M) at (2,4) {\((\lambda x. x x) ((\lambda x. y) z)\)};
+        \node (N1) at (0, 2) {\((\lambda x. x x) y\)};
+        \node (N) at (2,1) {\(yy\)};
+        \node (N2) at (3, 3) {\(((\lambda x. y) z)((\lambda x. y) z)\)};
+        \node (N21) at (2, 2) {\(y((\lambda x. y) z)\)};
+        \node (N22) at (4, 2) {\(((\lambda x. y) z) y\)};
+        \draw[->] (M) -- (N1);
+        \draw[->] (N1) -- (N);
+        \draw[->] (M) -- (N2);
+        \draw[->] (N2) -- (N21);
+        \draw[->] (N2) -- (N22);
+        \draw[->] (N22) -- (N);
+        \draw[->] (N21) -- (N);
+    \end{tikzpicture}
+\end{figure}
+
+Since the reflexive and transitive closure of a relation is just a way of saying zero-or-more applications of said relation, that just means zero-or-more diamonds assembled what is still a diamond as illustrated in figure~\ref{fig:d-prop-trans}.
+
+If we could prove that \(\longrightarrow_\beta\) had the diamond property then by Lemma~\ref{lem:d-prop-trans} we would have proven the Church-Rosser theorem. However, it turns out \(\longrightarrow_\beta\) does not have the diamond property, as illustrated by figure~\ref{fig:b-red-not-d-prop}. What makes us follow Tait and Martin-Löf and consider the following relation.
+
+\begin{definition}
+    Parallel \(\beta\)-reduction, \(\Longrightarrow_\beta\) \\
+    Inductively based on the shape of \(\lambda\)-terms.
+    \begin{enumerate}
+        \item (Reflexive) \(M \Longrightarrow_\beta M\)
+        \item (Abstraction) If \(M \Longrightarrow_\beta N\) then \(\lambda x. M \Longrightarrow_\beta \lambda x. N\)
+        \item (Simple Application) \\If \(M \Longrightarrow_\beta M'\) and \(N \Longrightarrow_\beta N'\) then \(MN \Longrightarrow_\beta M' N'\)
+        \item (Chained Application) \\ If \(M \Longrightarrow_\beta M'\) and \(N \Longrightarrow_\beta N'\) then \((\lambda x. M) N \Longrightarrow_\beta M' [x \mapsto N'] \)
+    \end{enumerate}
+\end{definition}
+
+\begin{lemma}
+    If \(P \longrightarrow_\beta Q\) then \(P \Longrightarrow_\beta Q\)
+\end{lemma}
+\begin{proof}
+    By induction on the shape of P
+    \begin{enumerate}
+        \item (Basis) \((\lambda x . M)N \longrightarrow_\beta M[x \mapsto N]\) \\
+              Here we can use 4 (Chained Application) with \(N \Longrightarrow_\beta N\) to obtain \((\lambda x . M)N \Longrightarrow_\beta M[x \mapsto N]\)
+        \item (Application) \(\text{If } M \longrightarrow_\beta N, \text{ then } M L \longrightarrow_\beta N L \text{ and } L M \longrightarrow_\beta L N\) \\
+              Here we can use 3 (Simple Application) with \(N \Longrightarrow_\beta N\) as well.
+        \item (Abstraction) \(\text{If } M \longrightarrow_\beta N, \text{ then } \lambda x. M \longrightarrow_\beta \lambda x. N\) \\
+              Abstraction rule is shared so nothing to do.
+    \end{enumerate}
+\end{proof}
+\begin{lemma}
+    If \(P \Longrightarrow_\beta Q\) then \(P \longtwoheadrightarrow_\beta Q\)
+\end{lemma}
+\begin{proof}
+    By induction on the shape of \(P\) there should be only 3 cases, but then we would have to distinguish on the shape of \(M\) in the (Application) creating two subcases, instead we list them as four cases but emphasize that the induction is on the shape of the \(\lambda\)-term.
+    \begin{enumerate}
+        \item (Reflexive) \(M \Longrightarrow_\beta M\) \\
+              The chain of 0 \(\beta\)-reductions starting with \(M\).
+        \item (Abstraction) If \(M \Longrightarrow_\beta N\) then \(\lambda x. M \Longrightarrow_\beta \lambda x. N\)
+              This is also the case for \(\beta\)-reductions.
+        \item (Simple Application) \\If \(M \Longrightarrow_\beta M'\) and \(N \Longrightarrow_\beta N'\) then \(MN \Longrightarrow_\beta M' N'\) \\
+              The chain that evaluates each one sequentially reaches the same term.
+        \item (Chained Application) \\ If \(M \Longrightarrow_\beta M'\) and \(N \Longrightarrow_\beta N'\) then \((\lambda x. M) N \Longrightarrow_\beta M' [x \mapsto N'] \) \\
+              Again we can do it sequentially.
+    \end{enumerate}
+\end{proof}
+\begin{corollary}
+    Zero-or-more-steps \(\beta\)-reduction, \(\longtwoheadrightarrow_\beta\) is the \textit{transitive closure} of parallel \(\beta\)-reduction, \(\Longrightarrow_\beta\).
+\end{corollary}
+\begin{proof}
+    By direct application of the previous lemmas.
+\end{proof}
+
+To prove the Church-Rosser theorem by using lemma~\ref{lem:d-prop-trans} it suffices to prove parallel \(\beta\)-reduction has the diamond property, but the following stronger property is easier to prove.
+
+\begin{definition}
+    "Parallel" diamond property \\
+    If \(M \Longrightarrow_\beta N\) then \(N \Longrightarrow_\beta M^*\) where \(M^*\) is a term uniquely determined by \(M\) as the one obtained from \(M\) by evaluating all its \textit{redex}es simultaneously, rigorously by induction.
+    \begin{enumerate}
+        \item (pure \(\lambda\)-term) \(x^* = x\)
+        \item (Abstraction) \((\lambda x. M)^* = \lambda x. M^*\)
+        \item (Simple Application) \((M_1 M_2)^* = M_1^* M_2^*\)
+        \item (Chained Application) \(((\lambda x. M_1) M_2)^* = M_1^*[x \mapsto M_2^*]\)
+    \end{enumerate}
+\end{definition}
+
+This version of the diamond property is better suited for our parallel \(\beta\)-reduction and also implies the Church-Rosser theorem.
+
+\begin{lemma}
+    Parallel \(\beta\)-reduction has the "parallel" diamond property.
+\end{lemma}
+\begin{proof}
+    We proof \(M \Longrightarrow_\beta N\) implies \(M \Longrightarrow_\beta M^*\) by induction on \(M\):
+    \begin{enumerate}
+        \item (pure \(\lambda\)-terms) \\
+              If \( x \Longrightarrow_\beta N\) then \(N\) has to be an instance of  (1. Reflexive) so \(N = x \Longrightarrow_\beta x = M^*\).
+        \item (Abstraction) \\
+              If \(\lambda x. M_1 \Longrightarrow_\beta N\) then, besides reflexive that is trivial to prove, \(N\) has to be an instance of (2. Abstraction) so \(N = \lambda x . N_1\) with the hypothesis that\(M_1 \Longrightarrow_\beta N_1\), here we can use the induction hypothesis on the subexpresion \(M_1 \Longrightarrow_\beta N_1 \) implies \(N_1 \Longrightarrow_\beta M_1^*\) and from here apply (2. Abstraction) to obtain \(\lambda x. N_1 \Longrightarrow_\beta \lambda x. M_1^* = (\lambda x. M)^*\)
+        \item (Simple Application) \\
+              If \(M_1 M_2 \Longrightarrow_\beta N\) then \(N = N_1 N_2\) with \(M_1 \Longrightarrow_\beta N_1\) and \(M_2 \Longrightarrow_\beta N_2\) where using the induction hypothesis we get \(N_1 \Longrightarrow_\beta M_1^*\) and \(N_2 \Longrightarrow_\beta M_2^*\) that by (3. Simple Application) gives us \(N_1 N_2 \Longrightarrow_\beta M_1^* M_2^* = (M_1 M_2)^* \)
+        \item (Chained Application) \\
+              If \((\lambda x. M_1) M_2 \Longrightarrow_\beta N\) then \(N = N_1[x \mapsto N_2] \cong_\beta (\lambda x. N_1) N_2\) with hypothesis \(M_1 \Longrightarrow_\beta N_1\) and \(M_2 \Longrightarrow_\beta N_2\) where the induction hypothesis gives us \(N_1 \Longrightarrow_\beta M_1^*\) and \(N_2 \Longrightarrow_\beta M_2^*\) by (4. Chained application) we get \((\lambda x. N_1) N_2 \Longrightarrow_\beta M_1^* [x \mapsto M_2^*] = ((\lambda x. M_1) M_2)^*\)
+    \end{enumerate}
+\end{proof}
+
+With this we conclude our proof for the Church-Rosser theorem.
+
+\section{Definability}
+To show the power of \(\lambda\)-calculus in this section we will show how with only functions we can encode a lot of mathematical entities.
+\subsection{Boolean values and conditionals}
+A feature that can be easily encoded in lambda calculus is the ability for a function to behave conditionally. Let us define \textit{true} and \textit{false} as follows:
+\[\operatorname{tru} = \lambda t. \lambda f. t\]
+\[\operatorname{fls} = \lambda t. \lambda f. f\]
+They can be used as booleans in the sense that we can encode any "if \(x\) then \(y\) else \(z\)" as "\(x y z\)" with \(x \in \{true, false\}\).
+Let us derive some basic operators such as \textit{and}, \textit{or} and \textit{not}.
+\[not = \lambda a. a \operatorname{tru} fls\]
+\[and = \lambda a. \lambda b. a b \operatorname{tru}\]
+\[or = \lambda a. \lambda b. a \operatorname{tru} b\]
+
+\subsection{Church numerals}
+Let us recall the Peano characterization of the natural numbers as \(0\) and its successors. That helps us make sense of Church's encoding of natural numbers \[0 = \lambda s .\lambda z. z\]\[1 = \lambda s. \lambda z. s z\]\[2 = \lambda s. \lambda z. s (s z) \] \[\dots\]
+
+This allows us to derive the following for basic algebraic operations, as Rosser defined them:
+\[succ = \lambda n. \lambda s. \lambda z. s ( n s z)\]
+\[(+) = \lambda m. \lambda n. \lambda s. \lambda z. m s (n s z)\]
+\[(*) = \lambda m. \lambda n. \lambda s. \lambda z. m (n s) z\]
+\[(\operatorname{exp}) = \lambda m. \lambda n. nm\]
+And even the surprisingly hard predecessor function.
+\[pred = \lambda n. \lambda s. \lambda z. n (\lambda g. \lambda h. h (g s))(\lambda u. z)(\lambda u.u)\]
+\[(-) = \lambda m. \lambda n. (n pred) m \]
+That allows us to consider \(<\) and \(=\)
+
+\subsection{Pairs, lists and Barendregt numerals}
+Pairs representing cartesian product were defined by Church as:
+\[[M,\,N] = \lambda a. \lambda b. \lambda f. (f a) b\]
+That is a function that takes two arguments, the elements of the pair and returns a function that when it receives a projection as input returns the corresponding element.
+Said projections, \(\operatorname{fst}\) for the first coordinate and \(\operatorname{snd}\) for the second, are defined as:
+\[\operatorname{fst} = \lambda x. \lambda y. x\]
+\[\operatorname{snd} = \lambda x. \lambda y. y\]
+\begin{remark}
+    These are exactly the same as \(\operatorname{tru}\) and \(\operatorname{fls}\).
+\end{remark}
+
+Armed with Church's pairs we can have an alternative definition for the natural numbers by Barendregt:
+\[0 = \lambda x. x\]
+\[n + 1 = [\operatorname{fls}, n]\]
+Although maybe more elaborated that Church's version it makes the definition of successor and predecessor really simple.
+\[\operatorname{succ} = \lambda n. [\operatorname{fls}, n]\]
+\[\operatorname{pred} = \lambda n. z \operatorname{snd}\]
+\[\operatorname{isZero} = \lambda n. n \operatorname{fst}\]
+
+Taken this idea we can define a list:
+\[() = \lambda x. \operatorname{tru}\]
+\[a :: b = [a, b]\]
+\[\operatorname{hd} = \operatorname{fst}\]
+\[\operatorname{tl} = \operatorname{snd}\]
+\begin{remark}
+    Beware the usage of \(\operatorname{hd}\) and \(\operatorname{tl}\) is to the right of the list as in \([0, 1, 2] \operatorname{hd} = 0\)
+\end{remark}
+
+\subsection{Recursion}
+
+\chapter{Simply Typed Lambda Calculus}
+
+It is time to start fixing the shortcomings of \(\lambda\)-calculus in order to better encode what we expect from functions, we will first address self application as well as the idea of a function being limited to a certain kind of inputs and outputs by adding \textit{types} just how functions have its domain and codomain we will say that a function \(f\) that takes an \textit{integer}(\(int\)) as input and returns a \textit{boolean} \(bool\) will have the type \(int \to bool\) what we will express by \(f : int \to bool\).
+
+\section{Simple types}
+We start with an infinite set of \textit{type variables}: \(\mathbb{V} = \{\alpha, \beta, \gamma, \dots\}\).
+
+\begin{definition}
+    The set \(\mathbb{T}\) of all simple types. \\
+    We define it inductively :
+    \begin{enumerate}
+        \item (Type Variable) If \(\alpha \in \mathbb{V}\), then \(\alpha \in \mathbb{T}\).
+        \item (Function Type) If \(\sigma, \tau \in \mathbb{T}\), then \((\sigma \to \tau) \in \mathbb{T}\)
+    \end{enumerate}
+\end{definition}
+
+We can alternatively describe our types as a grammar: \(\mathbb{T} = \mathbb{V}\,|\, \mathbb{T} \to \mathbb{T}\).
+\begin{notation} \(\)
+    \begin{enumerate}
+        \item Greek alphabet in lower case will be used for types.
+        \item Latin alphabet in lower case will be used for (ordinary) variables.
+        \item Outermost parenthesis may be omitted.
+        \item Parenthesis in function types are right-associative.
+        \item Simply typed lambda calculus will be abbreviated as \(\lambda\!\!\to\).
+    \end{enumerate}
+\end{notation}
+\begin{definition}
+    Typing rules \\
+    We can assign a term \(M\) a type \(\alpha\) and write it as \(M : \alpha\) under the following rules.
+    \begin{enumerate}
+        \item (Basis) Each variable has a unique type.
+        \item (Application) If \(M : \alpha \to \beta\) and \(N : \alpha\) then \(MN : \beta\).
+        \item (Abstraction) If \(x : \alpha\) and \(M : \beta\) then \(\lambda x. M : \alpha \to \beta\).
+    \end{enumerate}
+\end{definition}
+
+We now need to redefine our \(\lambda\)-terms accounting for this.
+\begin{definition}
+    Pre-typed \(\lambda\)-terms, \(\Lambda_\mathbb{T}\)
+    Defined as a grammar by:
+    \[\Lambda_\mathbb{T} = V | ((\Lambda_\mathbb{T}(\Lambda_\mathbb{T})|(\lambda V : \mathbb{T}.\Lambda_\mathbb{T})\]
+\end{definition}
+\begin{notation}
+    The types of \textit{bound variables} will be given immediately after their appearance as in \(\lambda x : \alpha . x\).
+\end{notation}
+Let us consider in regular calculus the division function for natural numbers \(f(x, y) = \frac{x}{y}\), the way to make sense of it at \(y = 0\) is to say that is not defined at that point, that is, its type is \(f : \mathbb{N} \times ()\mathbb{N} \setminus \{0\}\).
+Let us look at an implementation of division \( f(n,m) = \text{ if }n \geq m\text{ then }1 + (n - m)/m \text{ else } 0\) we have the building blocks to implement it on untyped lambda calculus, yet if we input \(0\) for \(m\) it will just never come to a halt since \( f(n,0) = 1 + n/0\), to avoid this we need a device that tells us before any evaluation that an expression is \textit{ill-typed}.
+\begin{remark}
+    Here the type of the function would be \(\alpha = \mathbb{N} \times \mathbb{N} - \{0\}\) is important to remark that a type doesn't necessarily need to match any know datatype or mathematical notion, is just an idea that helps us generalize over a variable while keeping us constrained to some minimum requirements for the function and the implementation to behave as expected.
+\end{remark}
+\begin{remark}
+    We could have interchangeably allowed \(0\) to be part of the domain, but then it's codomain would have to include some special token to denote the undefined nature of dividing by zero. We are just defining a contract that the function must comply.
+\end{remark}
+
+\section{Judgements and derivation rules}
+We could only allow creation of expressions that follow the \textit{typing rules}, that way every \textit{ill-typed} term just would not exist. Nonetheless, it turns out that more often than not in practical applications functions get called with incorrect inputs so the question "is this term \textit{well-typed}?" is of great importance.
+These questions outside from the \(\lambda\)-terms themselves require a higher abstraction, we need to \textit{assert} the truth of a statement, to that end we need to introduce \textit{judgements} to our system.
+\begin{definition}
+    Judgement \\
+    A judgement has the form \(\Gamma \vdash \tau\) its meaning being, given \textit{context} \(\Gamma\)(also regarded as assumptions)  we know a proof for \(\tau\).
+\end{definition}
+
+In the particular case of \textit{simply typed lambda calculus} we will, we are interested in \textit{typing judgements}.
+
+\begin{definition}
+    Typing judgement \\
+    The particular shape of a typing judgement will be as follows
+    \[\Gamma \vdash M : \sigma\]
+    being \(\Gamma\) its typing context or environment, \(M\) the term whose type is being questioned and \(\sigma\) the type we intend to prove that \(M\) has.
+\end{definition}
+\begin{definition}
+    Typing environment (or context)\\
+    An ordered comma separated list of pairs \((x, \alpha)\), usually written as \(x : \alpha\) where \(x\) is a variable and \(\alpha\) its type.
+\end{definition}
+
+\begin{remark}
+    For \(\lambda\!\!\to\) a simple set would suffice for context, but there will be extensions where the \textit{order} is important. In order to avoid redefining it we will use a container that allows order from the get go at the small price or redefining and adapting some familiar notions from set theory to our ordered list.
+\end{remark}
+\begin{definition}
+    Domain (of a context) \\
+    If \(\Gamma \equiv x_1 : \alpha_1,\, \dots,\, x_n: \alpha_n\), then the \textit{domain} of \(\Gamma\), or \(\operatorname{dom}(\Gamma)\), is the list \(x_1, \dots, x_n\).
+\end{definition}
+\begin{definition}
+    Subcontext (of a context)\\
+    A context \(\Gamma '\) is a \textit{subcontext} of the context \(\Gamma\), or \(\Gamma ' \subseteq \Gamma\), if all declarations in \(\Gamma '\) if they also occur in \(\Gamma\) in the same order.
+\end{definition}
+\begin{definition}
+    Permutation (of a context) \\
+    A context \(\Gamma '\) is a \textit{permutation} of the context \(\Gamma\) if all declarations in \(\Gamma '\) occur also in \(\Gamma\) and vice versa.
+\end{definition}
+\begin{definition}
+    Projection (of two contexts) \\
+    If \(\Gamma\) is a context and \(\Phi\) a list of variables, then the \textit{projections} of \(\Gamma\) on \(\Phi\), or \(\Gamma \upharpoonright \Phi\), is the subcontext \(\Gamma '\) of \(\Gamma\) with \(\operatorname{dom}(\Gamma ') = \operatorname{dom}(\Gamma) \cap \Phi\).
+\end{definition}
+
+\begin{example}
+    Let \(\Gamma \equiv x : \alpha,\, y_1 : \beta_1,\, y_2: \beta_2,\, z: \gamma,\, y_3: \beta_3. \)
+    \begin{enumerate}
+        \item \(\operatorname{dom}(\varnothing)\).
+        \item \(\operatorname{dom}(\Gamma) = (x, y_1, y_2, z, y_3)\).
+        \item \(\varnothing \subseteq (y_1: \beta_1,\, z : \gamma) \subseteq \Gamma\).
+        \item \(y_2, \beta_2,\, y_1: \beta_1,\,z : \gamma,\, y_3, \beta_3,\, x: \alpha\) is a permutation of \(\Gamma\).
+        \item \(\Gamma \upharpoonright (z, u, y_1) = y_1: \beta_1,\, z: \gamma\).
+    \end{enumerate}
+\end{example}
+
+
+Now we just need to know the rules to make such assertions, we will present them as a \textit{derivation system} and will be following a \textit{hypothesis}-\textit{conclussion} style where a number of \textit{hypotheses} appear above a horizontal line and the \textit{conclusion} is written below it as follows:
+
+\begin{prooftree}
+    \AxiomC{hypothesis 1}
+    \AxiomC{hypothesis 2}
+    \AxiomC{\(\dots\)}
+    \AxiomC{hypothesis n}
+    \QuaternaryInfC{conclusion}
+\end{prooftree}
+\begin{notation}
+    When there are no hypotheses the horizontal line can be omitted
+\end{notation}
+\begin{definition}
+    Derivation Rules for \(\lambda\!\!\to\)
+    \begin{enumerate}
+        \item[(Variables)]
+              \centering
+              \(\Gamma \vdash x : \alpha \text{ if } x : \alpha \text{ in }\Gamma\)
+        \item[(Application)]
+              \begin{prooftree}
+                  \AxiomC{\(\Gamma \vdash M : \alpha \to \beta\)}
+                  \AxiomC{\(\Gamma \vdash N : \alpha\)}
+                  \BinaryInfC{\(\Gamma \vdash MN : \beta\)}
+              \end{prooftree}
+        \item[(Abstraction)]
+              \begin{prooftree}
+                  \AxiomC{\(\Gamma,\, x :\alpha \vdash M : \beta\)}
+                  \UnaryInfC{\(\Gamma \vdash \lambda x : \alpha. M: \alpha \to \beta\)}
+              \end{prooftree}
+    \end{enumerate}
+\end{definition}
+Alternatively with no math symbols to facilitate comprehension of our first derivation tree:
+\begin{enumerate}
+    \item [(Var)] You can prove that any variable in your context is of the type that is listed in your context.
+    \item [(App)] If you have a function \(f\) that takes elements of type \(\alpha\) and returns elements of type \(\beta\), the output of \(f\) given \(a\) as input can be proven type \(\beta\), basically function \(f\) promised that on the context.
+    \item [(Abs)] Suppose that a variable \(x\) of type \(\alpha\) occurs in our term \(M\) of type \(\beta\), the type of \(M\) would not change if we used other element of \(\alpha\) besides from \(x\), so we can abstract over \(x\). This allows us to drop it from our context, at the same time that our term got converted into a function that given any element what shares type with \(x\) (\(\alpha\)) will return an element of the same type of \(M\), (\(\beta\)).
+\end{enumerate}
+
+\begin{example}
+    \(\)
+    \begin{enumerate}
+        \item \(x : \alpha,\, y : \alpha,\, z : \alpha\)
+        \item \(x : \alpha,\, M : \alpha \to \beta\)
+    \end{enumerate}
+\end{example}
+
+\begin{example} \(\)\\
+    Consider \(x : \delta \to \delta \to \alpha,\, y : \gamma \to \alpha,\, z:\alpha \to \beta \vdash \lambda u : \delta. \lambda v:\gamma. z(yv):\delta \to \gamma \to \beta\), lets abbreviate it to \(x : \delta \to \delta \to \alpha,\, y : \gamma \to \alpha,\, z:\alpha \to \beta = \Gamma\).
+
+    \begin{prooftree}
+        \AxiomC{\(x : \delta \to \delta \to \alpha,\, y : \gamma \to \alpha,\, z:\alpha \to \beta,\, p: \delta,\, q: \gamma \vdash z : \alpha \to \beta\)}
+        \AxiomC{\(x : \delta \to \delta \to \alpha,\, y : \gamma \to \alpha,\, z:\alpha \to \beta,\, p: \delta,\, q: \gamma \vdash y: \gamma \to \alpha\)}
+        \AxiomC{\(x : \delta \to \delta \to \alpha,\, y : \gamma \to \alpha,\, z:\alpha \to \beta,\, p: \delta,\, q: \gamma \vdash q:\gamma\)}
+        \BinaryInfC{\(x : \delta \to \delta \to \alpha,\, y : \gamma \to \alpha,\, z:\alpha \to \beta,\, p: \delta,\, q: \gamma \vdash yq:\alpha\)}
+        \BinaryInfC{\(x : \delta \to \delta \to \alpha,\, y : \gamma \to \alpha,\, z:\alpha \to \beta,\, p: \delta,\, q: \gamma \vdash z(yq):\beta\)}
+        \UnaryInfC{\(x : \delta \to \delta \to \alpha,\, y : \gamma \to \alpha,\, z:\alpha \to \beta,\, p: \delta \vdash \lambda v:\gamma. z(yv):\gamma \to \beta\)}
+        \UnaryInfC{\(x : \delta \to \delta \to \alpha,\, y : \gamma \to \alpha,\, z:\alpha \to \beta \vdash \lambda u : \delta. \lambda v:\gamma. z(yv):\delta \to \gamma \to \beta\)}
+    \end{prooftree}
+\end{example}
+
+\section{}
+
+\end{document}
