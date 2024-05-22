@@ -12,7 +12,8 @@
 \newtheorem{remark}[theorem]{Remark}
 \newtheorem{notation}[theorem]{Notation}
 \theoremstyle{break}
-\newtheorem{definition}{Definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{break}
 \newtheorem{example}[theorem]{Examples}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
@@ -48,6 +49,7 @@ This inductive way of defining our language allows us to easily extend it just b
 We will need a few variables to operate with, some sort of finite collection of them will suffice for now.
 
 \begin{definition}[\(\lambda\)-terms]
+    Defined inductively by the following rules:
     \begin{enumerate}
         \item \textit{Pure $\lambda$-term} \\
               All variables are $\lambda$-terms.
@@ -71,8 +73,7 @@ We will need a few variables to operate with, some sort of finite collection of 
     \end{itemize}
 \end{notation}
 
-\begin{example}
-    \( \)
+\begin{example} \(\)
     \begin{enumerate}
         \item \(x, y, z\) are \textit{pure \(\lambda\)-terms}
         \item \(\lambda x. x\) is an \textit{\(lambda\)-abstraction} formed by the \textit{\(\lambda\)-term} \(x\).
@@ -189,7 +190,7 @@ Some detailed observation shows his definition can backfire in the following cas
 
 So let us define safe substitution excluding them initially.
 
-\begin{definition}[Safe substitution; (\(=_\alpha\))]
+\begin{definition}[Safe substitution; (\(=_\alpha\))]\label{def:safe-subs}
     \label{safe-substitution}
     \[
         \lambda x. M =_\alpha \lambda y. M[x \mapsto y] \text{ provided } y \not\in \operatorname{FV}(P) \cup \operatorname{BV}(P)
@@ -219,6 +220,7 @@ This definition although dodges the given cases doesn't even cover all terms. Le
 \end{definition}
 
 \begin{definition}[\(\alpha\)-conversion or \(\alpha\)-equivalence]
+    By the following rules:
     \begin{enumerate}
         \item (Safe Substitution) \\
               \(        \lambda x. M =_\alpha \lambda y. M[x \mapsto y] \text{ provided } y \not\in \operatorname{FV}(P) \cup \operatorname{BV}(P)\)
@@ -282,7 +284,8 @@ Since this substitution coincides with safe substitution the overload of notatio
 
 Now that we are able to construct functions and identify the ones who share meaning it is time to evaluate them, for example, the identity applied to anything returns that thing i.e. there exists an \textit{equivalence relation} \(\cong\), such that \((\lambda x. x) M \cong M\)
 
-\begin{definition}[One-step \(\beta\)-reduction, \(\longrightarrow_\beta\)]
+\begin{definition}[One-step \(\beta\)-reduction, \(\longrightarrow_\beta\)] \label{def:one-step-b-red}
+    Inductively by the following rules:
     \begin{enumerate}
         \item (Basis) \((\lambda x . M)N \longrightarrow_\beta M[x \mapsto N]\)
         \item (Application) \(\text{If } M \longrightarrow_\beta N, \text{ then } M L \longrightarrow_\beta N L \text{ and } L M \longrightarrow_\beta L N\)
@@ -386,11 +389,18 @@ The construction we followed to make our \textit{equivalence relation} was a \te
 % \end{definition}
 \section{Confluence, the Church-Rosser theorem}
 
-Once evaluation is defined and calculations can be made using \(\lambda\)-calculus lets identify the final result of them.
+Once evaluation is defined and calculations can be made using \(\lambda\)-calculus lets identify the final result of them if there is one and characterize the ones that have one.
 
 \begin{definition}[\(\beta\)-normal form]
     \(M\) is in \(\beta\)-normal form if it does not contain any \textit{redex}.
     \(M\) has a \(\beta\)-normal form if there exists an \(N\) in \(\beta\)-normal form such that \(M \cong_\beta N\), said \(N\)  is \(M\) \(\beta\)-normal form.
+\end{definition}
+
+\begin{definition}[Weakly normalizing]
+    \(M\) is \textit{weakly normalizing} if there is an \(N\) in \(\beta\)-normal form such that \(M \longtwoheadrightarrow_\beta N\).
+\end{definition}
+\begin{definition}[Strongly normalizing]
+    \(M\) is \textit{strongly normalizing} if there are no infinite reduction paths starting from \(M\).
 \end{definition}
 
 \begin{example}
@@ -400,11 +410,11 @@ Once evaluation is defined and calculations can be made using \(\lambda\)-calcul
         \item \label{eg:ever-expanding} Let \(\Delta = \lambda x. x x x\) then \(\Delta \Delta \cong \Delta \Delta \Delta \cong \dots \) has no \(\beta\)-normal form.
         \item \((\lambda xyz.xyz)(\lambda x.x x)(\lambda x.x)\) has \(\lambda x . x\) as its \(\beta\)-normal form.
         \item \((\lambda xy.x y y)(\lambda xy.x)(\lambda xy.y)\) has \(\lambda xy.y\) as its \(\beta\)-normal form.
-        \item \label{eg:bnf-pathdep}\((\lambda x.y)((\lambda x.x x)(\lambda x. x x))\) has \(y\) as its \(\beta\)-normal form.
+        \item \label{eg:bnf-pathdep}\((\lambda x.y)((\lambda x.x x)(\lambda x. x x))\) has \(y\) as its \(\beta\)-normal form and is weakly normalizing since \((\lambda x.y)((\lambda x.x x)(\lambda x. x x)) \longrightarrow_\beta (\lambda x.y)((\lambda x.x x)(\lambda x. x x))\)
     \end{enumerate}
 \end{example}
 
-Examples~\ref{eg:no-normal-form} and \ref{eg:ever-expanding} shows an instance where there is no normal form and \ref{eg:bnf-pathdep} shows one where reaching said form is dependent on the path chosen. The next theorem tells us that although multiple paths can be chosen, the final computation or \(\beta\)-normal form is unique.
+Examples~\ref{eg:no-normal-form} and \ref{eg:ever-expanding} shows an instance where there is no normal form and \ref{eg:bnf-pathdep} shows one where reaching said form is dependent on the path chosen. The next theorem tells us that although multiple paths can be chosen, the final computation or \(\beta\)-normal form is unique if there exists one.
 
 \begin{theorem}[Church-Rosser]\label{th:c-r}
     Let \(M\), \(N_1\) and \(N_2\) be \(\lambda\)-terms such that \(M \longtwoheadrightarrow_\beta N_1\) and \(M \longtwoheadrightarrow_\beta N_2\). Then there exists a \(\lambda\)-term \(N\) such that, up to \(\alpha\)-equivalence, \(N_1 \longtwoheadrightarrow_\beta N\) and \(N_1 \longtwoheadrightarrow_\beta N\).
@@ -579,7 +589,7 @@ This version of the diamond property is better suited for our parallel \(\beta\)
 
 With this we conclude our proof for the Church-Rosser theorem.
 
-\section{Y combinator, fixed points}
+\section{Y combinator, fixed points} \label{sec:fixed-points}
 There is one thing we can do with functions that we are yet not able to do, define a function recursively.
 
 Let us take a function defined recursively like \(M = \lambda x. (Nx)x(Mx)\) (we will later see that this corresponds to the typical shape of a conditional if \(N x\) then \(x\) else \(M x\)).
@@ -656,6 +666,20 @@ Taken this idea we can define a list:
     Beware the usage of \(\operatorname{hd}\) and \(\operatorname{tl}\) is to the right of the list as in \([0, 1, 2] \operatorname{hd} = 0\)
 \end{remark}
 
+\subsection{Recursive functions}
+Recalling how we defined in section \ref{sec:fixed-points} our function, now we can build an example, let us consider the function:
+\[
+    \operatorname{fac}(n) = \begin{cases}
+        1            & \text{ if } n=0   \\
+        n * fac(n-1) & \text{ if } n > 0
+    \end{cases}
+\]
+
+Using Barendregt numerals we write it as \(\operatorname{fac} = \lambda n. ((\operatorname{isZero} n) 1 (\operatorname{fac}(\operatorname{pred} n))) \) where using the \(Y\) combinator we obtain a valid \(\lambda\)-term for the factorial as \[\operatorname{fac} = (\lambda y. (\lambda x. y(xx))(\lambda x. y(xx)))(\lambda f. \lambda n. ((\operatorname{isZero} n) 1 (\operatorname{fac}(\operatorname{pred} n))))\]
+
+\section{Conclusions}
+
+
 \chapter{Simply Typed Lambda Calculus}
 
 It is time to start fixing the shortcomings of \(\lambda\)-calculus in order to better encode what we expect from functions, we will first address self application as well as the idea of a function being limited to a certain kind of inputs and outputs by adding \textit{types} just how functions have its domain and codomain we will say that a function \(f\) that takes an \textit{integer}(\(int\)) as input and returns a \textit{boolean} \(bool\) will have the type \(int \to bool\) what we will express by \(f : int \to bool\).
@@ -723,7 +747,7 @@ In the particular case of \textit{simply typed lambda calculus} we will, we are 
     being \(\Gamma\) its typing context or environment, \(M\) the term whose type is being questioned and \(\sigma\) the type we intend to prove that \(M\) has.
 \end{definition}
 \begin{definition}[Typing environment or typing context]
-    An ordered comma separated list of pairs \((x, \alpha)\), usually written as \(x : \alpha\) where \(x\) is a variable and \(\alpha\) its type.
+    An ordered comma separated list of pairs \((x, \alpha)\), usually written as \(x : \alpha\) where \(x\) is a variable and \(\alpha\) its type, where variables can not be repeated.
 \end{definition}
 
 \begin{remark}
@@ -754,7 +778,7 @@ In the particular case of \textit{simply typed lambda calculus} we will, we are 
 \end{example}
 
 
-Now we just need to know the rules to make such assertions, we will present them as a \textit{derivation system} and will be following a \textit{hypothesis}-\textit{conclussion} style where a number of \textit{hypotheses} appear above a horizontal line and the \textit{conclusion} is written below it as follows:
+Now we just need to know the rules to make such assertions, we will present them as a \textit{derivation system} and will be following a \textit{hypothesis}-\textit{conclussion} style where a number of \textit{hypotheses} or \textit{premises} appear above a horizontal line and the \textit{conclusion} is written below it as follows:
 
 \begin{prooftree}
     \AxiomC{hypothesis 1}
@@ -766,7 +790,7 @@ Now we just need to know the rules to make such assertions, we will present them
 \begin{notation}
     When there are no hypotheses the horizontal line can be omitted
 \end{notation}
-\begin{definition}[Derivation Rules for \(\lambda\!\!\to\)]
+\begin{definition}[Derivation Rules for \(\lambda\!\!\to\)]\label{def:d-rules-stlc}
     \(\)
     \begin{enumerate}
         \item[(Variables)]
@@ -791,6 +815,9 @@ Alternatively with no math symbols to facilitate comprehension of our first deri
     \item [(App)] If you have a function \(f\) that takes elements of type \(\alpha\) and returns elements of type \(\beta\), the output of \(f\) given \(a\) as input can be proven type \(\beta\), basically function \(f\) promised that on the context.
     \item [(Abs)] Suppose that a variable \(x\) of type \(\alpha\) occurs in our term \(M\) of type \(\beta\), the type of \(M\) would not change if we used other element of \(\alpha\) besides from \(x\), so we can abstract over \(x\). This allows us to drop it from our context, at the same time that our term got converted into a function that given any element what shares type with \(x\) (\(\alpha\)) will return an element of the same type of \(M\), (\(\beta\)).
 \end{enumerate}
+\begin{remark}
+
+\end{remark}
 
 \begin{example}
     \(\)
@@ -803,6 +830,7 @@ Alternatively with no math symbols to facilitate comprehension of our first deri
 \begin{example} \(\)\\
     Prove \(x : \delta \to \delta \to \alpha,\, y : \gamma \to \alpha,\, z:\alpha \to \beta \vdash \lambda u : \delta. \lambda v:\gamma. z(yv):\delta \to \gamma \to \beta\). Let us abbreviate \(x : \delta \to \delta \to \alpha,\, y : \gamma \to \alpha,\, z:\alpha \to \beta\) to \(\Gamma\) to allow a printed format.
     \begin{prooftree}
+        \def\defaultHypSeparation{\hskip .1in}
         \AxiomC{\(\Gamma,\, p: \delta,\, q: \gamma \vdash z : \alpha \to \beta\)}
         \AxiomC{\(\Gamma,\, p: \delta,\, q: \gamma \vdash y: \gamma \to \alpha\)}
         \AxiomC{\(\Gamma,\, p: \delta,\, q: \gamma \vdash q:\gamma\)}
@@ -813,6 +841,199 @@ Alternatively with no math symbols to facilitate comprehension of our first deri
     \end{prooftree}
 \end{example}
 
-\section{}
+\section{Legal terms and evaluation}
+We are ready to define what we mean by legal lambda terms in simply typed lambda calculus.
+
+\begin{definition}[Legal \(\lambda\)-terms]
+    A \textit{legal} pre-typed \(\lambda\)-term \(M\) is so if there exists a context \(\Gamma\) and a type \(\alpha\) such that \(\Gamma \vdash M : \alpha\).
+\end{definition}
+
+Regarding evaluation, all definitions from last chapter are valid with a few modifications.
+
+\begin{enumerate}
+    \item Changing every instance of \(\lambda x. P\) for \(\lambda x : \alpha. P\) with \(\alpha\) being the corresponding type.
+    \item In safe substitution\ref{def:safe-subs} the idea was to just rename, so the introduced new variable has to share the type of the substituted one.
+\end{enumerate}
+
+Since there are no changes introduced besides types being added we still have the Church-Rosser theorem apply with the same proof.
+
+\begin{theorem}[Church-Rosser Theorem]
+    The Church-Rosser theorem also holds for \(\lambda\!\!\to\)
+\end{theorem}
+
+Not only that, this limitation on the object of discourse to \textit{legal} \(\lambda\)-terms helps us proof several properties, since we now that every legal lambda term has a derivation we can use a method called \textit{structural induction} on said derivation, for example the next lemma.
+
+\begin{lemma}[Free variables in \(\lambda\!\!\to\)]\label{lemma:stlc-free-var}
+    If \(\Gamma \vdash M : \sigma\) then \(\operatorname{FV}(M) \subseteq \operatorname{dom}(\Gamma)\)
+\end{lemma}
+\begin{proof}
+    We know that \(\Gamma\) is a valid judgement, therefore it has a derivation following rules~\ref{def:d-rules-stlc}, we proceed by induction on said derivation, here we used \textit{structural induction} since we assumed something for the immediate premises of a derivation in order to prove it for the consequences.
+    \begin{enumerate}
+        \item[(Var)] Here our derivation is \(\Gamma \vdash x : \sigma\), where we know that \(x : \alpha \in \Gamma\) so \(x \in \operatorname{dom}(\Gamma)\), since there were no premises this is our base case.
+        \item[(App)] Here our derivation is \(\Gamma \vdash PQ : \sigma\) that had to be constructed by \(\Gamma \vdash P: \alpha \to \beta\) and \(\Gamma \vdash Q : \alpha\) since these are two premises we apply the induction hypotheses and the definition for free variables to prove it \(\operatorname{FV}PQ = \operatorname{FV}(P) \cup \operatorname{FV}(Q) \subseteq \operatorname{dom}(P) \cup \operatorname{dom}(Q)\).
+        \item[(Abs)] The last option is \(\Gamma \vdash \lambda x: \beta . N : \sigma\) being derived out of \(\Gamma, x: \alpha \vdash N : \beta\) where \(\sigma = \alpha \to \beta\). Here \(M\) was an abstraction so \(\operatorname{FV}(M) = \operatorname{FV}(N) \setminus \{x\}\) and the induction hypotheses says \(\operatorname{FV}(N) = \operatorname{M} \cup \{x\} \subseteq \operatorname{dom}(\Gamma, x : \alpha) = \operatorname{dom}(\Gamma) \cup \{x\}\) so that the element \(x\) that was added to both sides.
+    \end{enumerate}
+\end{proof}
+
+\begin{lemma}[Context permutation]\label{lemma:stlc-context-perm}
+    If \(\Gamma \vdash M : \sigma\) and \(\Gamma'\) is a permutation of \(\Gamma\), then \(\Gamma'\) is also a context and \(\Gamma ' \vdash M :\sigma\)
+\end{lemma}
+\begin{proof}
+    By induction on the shape of the derivation:
+    \begin{enumerate}
+        \item[(Var)] If \(\Gamma \vdash x : \sigma\) then \(x : \sigma \in \Gamma\) which is contained any of its permutations, so \(x : \sigma \in \Gamma '\) that allows us to make a derivation of \(\Gamma ' \vdash x : \sigma\) as intended.
+        \item[(App)] If \(\Gamma \vdash PQ : \sigma\) then \(\Gamma \vdash P : \alpha \to \sigma\) and \(\Gamma \vdash Q: \alpha\) where we can use our inductive hypothesis to get  \(\Gamma '\vdash P: \alpha \to \sigma\) and \(\Gamma '\vdash Q: \alpha\) that can be put together for a derivation of \(\Gamma ' \vdash PQ : \sigma\) as intended.
+        \item[(Abs)] If \(\Gamma \vdash \lambda:\alpha. P : \sigma\) with \(\sigma = \alpha \to \beta\) then \(\Gamma,\, x: \alpha \vdash P : \beta\) where we can use our inductive hypothesis with \(\Gamma ',\, x: \alpha\) being a permutation of \(\Gamma,\, x:\alpha\) to obtain \(\Gamma ',\, x:\alpha \vdash P: \beta\) that as a premise gives us a derivation for \(\Gamma ' \vdash \lambda x :\alpha. P : \alpha \to \beta\) as intended.
+    \end{enumerate}
+\end{proof}
+
+\begin{lemma}[Context thinning]\label{lemma:stlc-context-thin}
+    If \(\Gamma'  \subseteq \Gamma\) and \(\Gamma \vdash M : \sigma\) then \(\Gamma ' \vdash M: \sigma\).
+\end{lemma}
+\begin{proof}
+    By induction on the shape of the derivation:
+    \begin{enumerate}
+        \item[(Var)] If \(\Gamma \vdash x : \sigma\) then \(x : \sigma \in \Gamma\) which is contained in \(\Gamma'\), so \(x : \sigma \in \Gamma '\) that allows us to make a derivation of \(\Gamma ' \vdash x : \sigma\) as intended.
+        \item[(App)] If \(\Gamma \vdash PQ : \sigma\) then \(\Gamma \vdash P : \alpha \to \sigma\) and \(\Gamma \vdash Q: \alpha\) where we can use our inductive hypothesis to get  \(\Gamma '\vdash P: \alpha \to \sigma\) and \(\Gamma '\vdash Q: \alpha\) that can be put together for a derivation of \(\Gamma ' \vdash PQ : \sigma\) as intended.
+        \item[(Abs)] If \(\Gamma \vdash \lambda:\alpha. P : \sigma\) with \(\sigma = \alpha \to \beta\) then \(\Gamma,\, x: \alpha \vdash P : \beta\) where we can use our inductive hypothesis with \(\Gamma,\, x: \alpha \subseteq \Gamma ',\, x:\alpha\) to obtain \(\Gamma ',\, x:\alpha \vdash P: \beta\) that as a premise gives us a derivation for \(\Gamma ' \vdash \lambda x :\alpha. P : \alpha \to \beta\) as intended.
+    \end{enumerate}
+\end{proof}
+
+\begin{lemma}[Types are unique]\label{lemma:stlc-unique-types}
+    Let \(\Gamma \vdash M : \sigma\) and \(\Gamma \vdash M : \tau\) then \(\sigma = \tau\)
+\end{lemma}
+\begin{proof}
+    By induction on the shape of the derivation tree.
+    \begin{enumerate}
+        \item[(Var)]
+              If \(M = x\) then \(\Gamma \vdash x : \sigma\) implies \(x : \sigma \in \Gamma\) and \(\Gamma \vdash x: \tau\) implies \(x : \tau \in \Gamma\) but since \(x\) can only appear once in the context \(\tau = \sigma\), this is a base case.
+        \item[(App)]
+              If \(M = PQ\) then we have the following derivation trees:
+              \begin{center}
+                  \AxiomC{\(\Gamma \vdash P : \alpha \to \sigma\)}
+                  \AxiomC{\(\Gamma \vdash Q : \alpha\)}
+                  \BinaryInfC{\(\Gamma \vdash PQ : \sigma\)}
+                  \DisplayProof
+                  \AxiomC{\(\Gamma \vdash P : \alpha \to \tau\)}
+                  \AxiomC{\(\Gamma \vdash Q : \alpha\)}
+                  \BinaryInfC{\(\Gamma \vdash PQ : \tau\)}
+                  \DisplayProof
+              \end{center}
+              Where our induction hypothesis can be applied and \(\alpha \to \sigma = \alpha \to \tau\) implies \(\sigma = \tau\).
+        \item[(Abs)]
+              If \(M = \lambda x: \alpha. N\) we will have the following derivation trees:
+              \begin{center}
+                  \AxiomC{\(\Gamma, x : \alpha \vdash N: \sigma\)}
+                  \UnaryInfC{\(\Gamma \vdash \lambda x: \alpha. N : \alpha \to \sigma\)}
+                  \DisplayProof
+                  \AxiomC{\(\Gamma, x : \alpha \vdash N: \tau\)}
+                  \UnaryInfC{\(\Gamma \vdash \lambda x: \alpha. N : \alpha \to \tau\)}
+                  \DisplayProof
+              \end{center}
+              Where we can apply our induction hypothesis and again \(\sigma = \tau\).
+    \end{enumerate}
+\end{proof}
+
+\begin{lemma}[Substitution lemma]\label{lemma:stlc-subs}
+    If \(\Gamma,\, x : \sigma \vdash M : \tau \) and \(\Gamma \vdash N : \sigma\) then \(\Gamma \vdash M[x \mapsto N] : \tau\).
+\end{lemma}
+\begin{proof}
+    We prove it by induction on the derivation tree.
+    \begin{enumerate}
+        \item[(Var)] We have to make the distinction for \(M = x\).
+              \begin{itemize}
+                  \item \(M = x\) so that \(\Gamma,\, x: \sigma \vdash x : \tau\) we know that \(\sigma = \tau\) from lemma~\ref{lemma:stlc-unique-types} and \(x[x \mapsto N] = N : \tau\).
+                  \item \(M = y \ne x\) so that \(\Gamma, x: \sigma \vdash y : \tau\) and \(y[x \mapsto N] = y : \tau\).
+              \end{itemize}
+        \item[(App)] \(M = PQ\) that requires the following derivation tree:
+              \begin{prooftree}
+                  \AxiomC{\(\Gamma,\, x: \sigma \vdash P : \alpha \to \tau\)}
+                  \AxiomC{\(\Gamma,\, x: \sigma \vdash Q : \alpha\)}
+                  \BinaryInfC{\(\Gamma, x: \sigma \vdash PQ : \tau\)}
+              \end{prooftree}
+              Where we can use the induction hypothesis in both premises to obtain \(\Gamma \vdash P[x \mapsto N] : \alpha \to \tau\) and \(\Gamma \vdash Q[ x \mapsto N] : \alpha\) that allow us to make the next derivation:
+              \begin{prooftree}
+                  \AxiomC{\(\Gamma \vdash P[x \mapsto N] : \alpha \to \tau\)}
+                  \AxiomC{\(\Gamma \vdash Q[x \mapsto N] : \alpha\)}
+                  \BinaryInfC{\(\Gamma \vdash P[x \mapsto N]Q[x \mapsto N] : \tau\)}
+              \end{prooftree}
+              That by definition is the same as \(\Gamma \vdash (PQ)[x \mapsto N] : \tau\) as intended.
+        \item[(Abs)] \(M = \lambda x: \alpha. P\) with \(\tau = \alpha \to \beta\) and the following derivation tree:
+              \begin{prooftree}
+                  \AxiomC{\(\Gamma,\, x: \sigma,\, y: \alpha \vdash P : \beta\)}
+                  \UnaryInfC{\(\Gamma,\, x: \sigma \vdash \lambda x: \alpha. P : \alpha \to \beta\)}
+              \end{prooftree}
+              Where we can apply lemma~\ref{lemma:stlc-context-perm} to obtain \(\Gamma,\, y: \alpha,\, x: \sigma \vdash P : \beta\) and since we know that \(y \not\in \operatorname{dom}(\Gamma)\) can use lemma~\ref{lemma:stlc-context-thin} and \(\Gamma \subseteq \Gamma,\, y : \alpha\) together with our hypothesis \(\Gamma \vdash N : \sigma\) to obtain \(\Gamma,\, y: \alpha \vdash N : \sigma\).
+              Now the induction hypothesis gives us \(\Gamma,\, y : \alpha \vdash P[x \mapsto N] : \beta\).
+              The next derivation can now be made:
+              \begin{prooftree}
+                  \AxiomC{\(\Gamma,\, y : \alpha \vdash P[x \mapsto N] : \beta\)}
+                  \UnaryInfC{\(\Gamma \vdash \lambda y: \alpha. P[x \mapsto N] : \alpha \to \beta\)}
+              \end{prooftree}
+              What by definition and since lemma~\ref{lemma:stlc-free-var} guarantees \(x\) does not appear free in \(N\) is the same as \(\Gamma \vdash (\lambda y: \alpha. P)[x \mapsto N] : \alpha \to \beta\) as intended.
+    \end{enumerate}
+\end{proof}
+
+\begin{lemma}[Subject reduction]\label{lemma:stlc-subject-reduction}
+    If \(\Gamma \vdash M : \sigma\) and \(M \longtwoheadrightarrow_\beta N\) then \(\Gamma \vdash N : \sigma\)
+\end{lemma}
+\begin{proof}
+    We will prove the result for one-step-\(\beta\)-reduction.
+    We proceed by induction on the case of \(\beta\)-reduction:
+    \begin{enumerate}
+        \item[(Basis)] Suppose \(M \longrightarrow_\beta N\) is of the shape \((\lambda x: \alpha. P)Q \longrightarrow_\beta P[x \mapsto Q]\) so that we have the following judgement \(\Gamma \vdash (\lambda x:\alpha P)Q : \sigma\) with its derivation:
+              \begin{prooftree}
+                  \AxiomC{\(\Gamma,\,x :\alpha \vdash P : \sigma\)}
+                  \UnaryInfC{\(\Gamma \vdash \lambda x :\alpha . P: \alpha \to \sigma\)}
+                  \AxiomC{\(\Gamma \vdash Q : \alpha\)}
+                  \BinaryInfC{\(\Gamma \vdash (\lambda x:\alpha P)Q : \sigma\)}
+              \end{prooftree}
+              Where lemma~\ref{lemma:stlc-subs} (substitution lemma) can be applied on \(\Gamma,\, x :\alpha \vdash P :\sigma\) and \(\Gamma \vdash Q : \alpha\) to get \(\Gamma \vdash P[x \mapsto Q] : \sigma\) as required.
+        \item[(App)] Suppose that is of the shape \(ML \longrightarrow_\beta NL\) with \(M \longrightarrow_\beta N\) as hypothesis. Then \(\Gamma \vdash ML : \sigma\) has the following derivation tree:
+              \begin{prooftree}
+                  \AxiomC{\(\Gamma \vdash L : \alpha\)}
+                  \AxiomC{\(\Gamma \vdash M : \alpha \to \sigma\)}
+                  \BinaryInfC{\(\Gamma \vdash ML : \sigma\)}
+              \end{prooftree}
+              Where we can use the induction hypothesis on \(M \longrightarrow_\beta N\) since we are doing this time around induction on the shape of the one-step-\(\beta\)-reduction to obtain \(\Gamma \vdash N : \alpha \to \sigma\) that allows us to construct the following derivation tree:
+              \begin{prooftree}
+                  \AxiomC{\(\Gamma \vdash L : \alpha\)}
+                  \AxiomC{\(\Gamma \vdash N : \alpha \to \sigma\)}
+                  \BinaryInfC{\(\Gamma \vdash NL : \sigma\)}
+              \end{prooftree}
+              The other option for application, that is \(LM \longrightarrow_\beta LN\) follows an identical argumentation.
+        \item[(Abs)] Suppose now that \(\lambda x: \alpha. M \longrightarrow_\beta \lambda x: \alpha . N\) we then have that \(M \longrightarrow_\beta N\) and with \(\sigma = \alpha \to \beta\) the next derivation:
+              \begin{prooftree}
+                  \AxiomC{\(\Gamma,\, x:\alpha \vdash M : \beta\)}
+                  \UnaryInfC{\(\Gamma \vdash (\lambda x : \alpha. M) : \alpha \to \beta\)}
+              \end{prooftree}
+              Where using the induction hypothesis on the premise we get \(\Gamma,\, x : \alpha \vdash N : \beta\) that in turn:
+              \begin{prooftree}
+                  \AxiomC{\(\Gamma,\, x:\alpha \vdash N : \beta\)}
+                  \UnaryInfC{\(\Gamma \vdash (\lambda x : \alpha. N) : \alpha \to \beta\)}
+              \end{prooftree}
+    \end{enumerate}
+    To end the proof we have to consider the case where there is no \(\beta\)-reduction possible, but that is the case where we already got a redex, and here we are in \(\beta\)-normal form and there is nothing to do.
+\end{proof}
+\begin{theorem}[Strong Normalisation Theorem]
+    Every legal \(M\) is strongly normalizing, that is, there are no infinite reduction paths starting from \(M\).
+\end{theorem}
+\begin{proof}
+    Since we know that \(M\) is a legal term, we have a judgement of the form \(\Gamma \vdash M : \sigma\)
+    We proceed by induction on the shape of the derivation tree for this judgement:
+    \begin{enumerate}
+        \item[(Var)] \(M\) is a variable, therefore it contains no \textit{redex}.
+        \item[(App)] \(M\) is an application lets say \(PQ\), so we have two premises \(\Gamma \vdash P : \alpha \to \beta\) and \(\Gamma \vdash Q: \alpha\) with \(\sigma = \beta\).
+              The induction hypotheses allows us to say that \(P\) and \(Q\) are strongly normalizing and that \(P : \alpha \to \beta\).
+              This means that \(P = \lambda x : \alpha. N\) with \(N: \beta\)
+
+              NOT PROVEN YET! TODO
+        \item[(Abs)] \(M\) here is an abstraction so by definition we get \(\Gamma,\, x: \alpha \vdash M: \beta\) where \(\sigma = \alpha \to \beta\), so we can again use our induction hypotheses.
+    \end{enumerate}
+    We are done, but the proof was really trivial, because our definition for legal terms required them to have a derivation to start with.
+\end{proof}
+
+
+Every free variable in a legal \(\lambda\)-term has to be typed in the environment.
 
 \end{document}
