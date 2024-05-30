@@ -167,7 +167,9 @@ This construct helps us distinguish the variables whose \textit{names} are mere 
     \end{enumerate}
 \end{example}
 
-
+\begin{definition}[Closed term or combinator]\label{def:church-closed-term}
+    A \(\lambda\)-term \(M\) is \textit{closed} if \(\operatorname{FV}(M) = \varnothing\)
+\end{definition}
 
 \section{Renaming, \(\alpha\)-equivalence}
 Once the role of each variable has been identified, the first step towards substitution can be defined. Functions have the property that the variable related to the \(\lambda\)-abstraction can be renamed freely i.e. \(\lambda x. x\) performs the same computation as \(\lambda z. z\), so they should be equivalent. Let us consider the next preliminary definition for this notion of renaming.
@@ -219,7 +221,7 @@ This definition although dodges the given cases doesn't even cover all terms. Le
     Two \textit{terms} \(u\) and \(v\) are equivalent \(u \cong_x v\) under the \textit{equivalence relation} \(\sim_x\) if \(u \sim_x v\) where we used subscripts to be able to differentiate relations.
 \end{definition}
 
-\begin{definition}[\(\alpha\)-conversion or \(\alpha\)-equivalence]
+\begin{definition}[\(\alpha\)-conversion or \(\alpha\)-equivalence]\label{a-equivalence}
     By the following rules:
     \begin{enumerate}
         \item (Safe Substitution) \\
@@ -416,7 +418,7 @@ Once evaluation is defined and calculations can be made using \(\lambda\)-calcul
 
 Examples~\ref{eg:no-normal-form} and \ref{eg:ever-expanding} shows an instance where there is no normal form and \ref{eg:bnf-pathdep} shows one where reaching said form is dependent on the path chosen. The next theorem tells us that although multiple paths can be chosen, the final computation or \(\beta\)-normal form is unique if there exists one.
 
-\begin{theorem}[Church-Rosser]\label{th:c-r}
+\begin{theorem}[Church-Rosser]\label{thm:c-r}
     Let \(M\), \(N_1\) and \(N_2\) be \(\lambda\)-terms such that \(M \longtwoheadrightarrow_\beta N_1\) and \(M \longtwoheadrightarrow_\beta N_2\). Then there exists a \(\lambda\)-term \(N\) such that, up to \(\alpha\)-equivalence, \(N_1 \longtwoheadrightarrow_\beta N\) and \(N_1 \longtwoheadrightarrow_\beta N\).
 \end{theorem}
 
@@ -440,7 +442,7 @@ The proof is more complex that one would expect, there are many proofs published
     }
 \end{figure}
 
-The diamond property is illustrated in figure~\ref{fig:diamond-prop} as the dashed lines. A proof of theorem~\ref{th:c-r} is to prove that \(\longtwoheadrightarrow_\beta\) has the diamond property.
+The diamond property is illustrated in figure~\ref{fig:diamond-prop} as the dashed lines. A proof of theorem~\ref{thm:c-r} is to prove that \(\longtwoheadrightarrow_\beta\) has the diamond property.
 
 \begin{lemma}
     \label{lem:d-prop-trans}
@@ -640,7 +642,7 @@ That allows us to consider \(<\) and \(=\)
 
 \subsection{Pairs, lists and Barendregt numerals}
 Pairs representing cartesian product were defined by Church as:
-\[[M,\,N] = \lambda a. \lambda b. \lambda f. (f a) b\]
+\[\operatorname{pair} = \lambda a. \lambda b. \lambda f. (f a) b\]
 That is a function that takes two arguments, the elements of the pair and returns a function that when it receives a projection as input returns the corresponding element.
 Said projections, \(\operatorname{fst}\) for the first coordinate and \(\operatorname{snd}\) for the second, are defined as:
 \[\operatorname{fst} = \lambda x. \lambda y. x\]
@@ -651,15 +653,15 @@ Said projections, \(\operatorname{fst}\) for the first coordinate and \(\operato
 
 Armed with Church's pairs we can have an alternative definition for the natural numbers by Barendregt:
 \[0 = \lambda x. x\]
-\[n + 1 = [\operatorname{fls}, n]\]
+\[n + 1 = \operatorname{pair} \operatorname{fls} n\]
 Although maybe more elaborated that Church's version it makes the definition of successor and predecessor really simple.
-\[\operatorname{succ} = \lambda n. [\operatorname{fls}, n]\]
+\[\operatorname{succ} = \lambda n. \operatorname{pair} \operatorname{fls} n\]
 \[\operatorname{pred} = \lambda n. z \operatorname{snd}\]
 \[\operatorname{isZero} = \lambda n. n \operatorname{fst}\]
 
 Taken this idea we can define a list:
 \[() = \lambda x. \operatorname{tru}\]
-\[a :: b = [a, b]\]
+\[a :: b = \operatorname{pair} a b\]
 \[\operatorname{hd} = \operatorname{fst}\]
 \[\operatorname{tl} = \operatorname{snd}\]
 \begin{remark}
@@ -687,7 +689,7 @@ It is time to start fixing the shortcomings of \(\lambda\)-calculus in order to 
 \section{Simple types}
 We start with an infinite set of \textit{type variables}: \(\mathbb{V} = \{\alpha, \beta, \gamma, \dots\}\).
 
-\begin{definition}[The set \(\mathbb{T}\) of all simple types]
+\begin{definition}[The set \(\mathbb{T}\) of all simple types]\label{def:stlc-type-cosntructors}
     We define it inductively :
     \begin{enumerate}
         \item (Type Variable) If \(\alpha \in \mathbb{V}\), then \(\alpha \in \mathbb{T}\).
@@ -841,7 +843,7 @@ Alternatively with no math symbols to facilitate comprehension of our first deri
     \end{prooftree}
 \end{example}
 
-\section{Legal terms and evaluation}
+\section{Legal terms and evaluation}\label{sec:stlc-properties}
 We are ready to define what we mean by legal lambda terms in simply typed lambda calculus.
 
 \begin{definition}[Legal \(\lambda\)-terms]
@@ -934,7 +936,7 @@ Not only that, this limitation on the object of discourse to \textit{legal} \(\l
     \end{enumerate}
 \end{proof}
 
-\begin{lemma}[Substitution lemma]\label{lemma:stlc-subs}
+\begin{lemma}[Substitution lemma]\label{lemma:stlc-substitution}
     If \(\Gamma,\, x : \sigma \vdash M : \tau \) and \(\Gamma \vdash N : \sigma\) then \(\Gamma \vdash M[x \mapsto N] : \tau\).
 \end{lemma}
 \begin{proof}
@@ -988,7 +990,7 @@ Not only that, this limitation on the object of discourse to \textit{legal} \(\l
                   \AxiomC{\(\Gamma \vdash Q : \alpha\)}
                   \BinaryInfC{\(\Gamma \vdash (\lambda x:\alpha P)Q : \sigma\)}
               \end{prooftree}
-              Where lemma~\ref{lemma:stlc-subs} (substitution lemma) can be applied on \(\Gamma,\, x :\alpha \vdash P :\sigma\) and \(\Gamma \vdash Q : \alpha\) to get \(\Gamma \vdash P[x \mapsto Q] : \sigma\) as required.
+              Where lemma~\ref{lemma:stlc-substitution} (substitution lemma) can be applied on \(\Gamma,\, x :\alpha \vdash P :\sigma\) and \(\Gamma \vdash Q : \alpha\) to get \(\Gamma \vdash P[x \mapsto Q] : \sigma\) as required.
         \item[(App)] Suppose that is of the shape \(ML \longrightarrow_\beta NL\) with \(M \longrightarrow_\beta N\) as hypothesis. Then \(\Gamma \vdash ML : \sigma\) has the following derivation tree:
               \begin{prooftree}
                   \AxiomC{\(\Gamma \vdash L : \alpha\)}
@@ -1007,7 +1009,7 @@ Not only that, this limitation on the object of discourse to \textit{legal} \(\l
                   \AxiomC{\(\Gamma,\, x:\alpha \vdash M : \beta\)}
                   \UnaryInfC{\(\Gamma \vdash (\lambda x : \alpha. M) : \alpha \to \beta\)}
               \end{prooftree}
-              Where using the induction hypothesis on the premise we get \(\Gamma,\, x : \alpha \vdash N : \beta\) that in turn:
+              Using the induction hypothesis on the premise we get \(\Gamma,\, x : \alpha \vdash N : \beta\) that in turn:
               \begin{prooftree}
                   \AxiomC{\(\Gamma,\, x:\alpha \vdash N : \beta\)}
                   \UnaryInfC{\(\Gamma \vdash (\lambda x : \alpha. N) : \alpha \to \beta\)}
@@ -1015,25 +1017,258 @@ Not only that, this limitation on the object of discourse to \textit{legal} \(\l
     \end{enumerate}
     To end the proof we have to consider the case where there is no \(\beta\)-reduction possible, but that is the case where we already got a redex, and here we are in \(\beta\)-normal form and there is nothing to do.
 \end{proof}
-\begin{theorem}[Strong Normalisation Theorem]
-    Every legal \(M\) is strongly normalizing, that is, there are no infinite reduction paths starting from \(M\).
-\end{theorem}
-\begin{proof}
-    Since we know that \(M\) is a legal term, we have a judgement of the form \(\Gamma \vdash M : \sigma\)
-    We proceed by induction on the shape of the derivation tree for this judgement:
-    \begin{enumerate}
-        \item[(Var)] \(M\) is a variable, therefore it contains no \textit{redex}.
-        \item[(App)] \(M\) is an application lets say \(PQ\), so we have two premises \(\Gamma \vdash P : \alpha \to \beta\) and \(\Gamma \vdash Q: \alpha\) with \(\sigma = \beta\).
-              The induction hypotheses allows us to say that \(P\) and \(Q\) are strongly normalizing and that \(P : \alpha \to \beta\).
-              This means that \(P = \lambda x : \alpha. N\) with \(N: \beta\)
 
-              NOT PROVEN YET! TODO
-        \item[(Abs)] \(M\) here is an abstraction so by definition we get \(\Gamma,\, x: \alpha \vdash M: \beta\) where \(\sigma = \alpha \to \beta\), so we can again use our induction hypotheses.
-    \end{enumerate}
-    We are done, but the proof was really trivial, because our definition for legal terms required them to have a derivation to start with.
+\begin{theorem}[Strong Normalization Theorem]\label{thm:stlc-strong-normalization}
+    Every legal \(M\) is strongly normalizing, that is, there are no infinite reduction paths starting from \(M\).
+    Alternatively every reduction must end in a value.
+\end{theorem}
+
+Proving this theorem is again way harder than it looks since simple induction on the shape of the derivation tree will not work. We are forced to use a method devised by Tait, proof via \textit{logical relations}. Since this same technique will work for our extensions we will prove it on a later chapter and that same proof reduced to the relevant cases will work here.
+\begin{proof}
+    TODO
 \end{proof}
 
+\begin{corollary}[Turing completeness]
+    Simply typed lambda calculus is not Turing complete.
+\end{corollary}
 
-Every free variable in a legal \(\lambda\)-term has to be typed in the environment.
+\begin{definition}[Type soundness or type safety]
+    We say that a type system is sound or safe if the following two properties hold:
+    \begin{itemize}
+        \item (Progress) A well-typed term is either a value or it can be reduced towards a value, i.e. it never gets \textit{stucked}.
+        \item (Preservation) Types for terms are preserved under each evaluation step, i.e. terms cannot go wrong by evaluating.
+    \end{itemize}
+\end{definition}
+
+\begin{theorem}[\(\lambda\!\!\to\) is type safe]
+    The simply typed lambda calculus described in this chapter is sound.
+\end{theorem}
+\begin{proof}
+    Progress derives from theorem~\ref{thm:stlc-strong-normalization}(strong normalization) and preservation is just lemma~\ref{lemma:stlc-subject-reduction} (subject reduction).
+\end{proof}
+
+\section{Encoding}
+The introduction of types came with a lot of limitations we will see in this section that some of our constructions are no longer typeable. In practical examples thid leads to some extensions being needed to obtain a system as expressive as Church's lambda calculus.
+
+\subsection{Church numerals}
+Church's typed numerals are still available.
+\[\text{0 is typeable } \vdash \lambda f: \alpha \to \alpha\,.\, \lambda x : \alpha\,.\, x : (\alpha \to \alpha) \to \alpha\]
+\[\text{1 is typeable }\vdash \lambda f: \alpha \to \alpha\,.\, \lambda x : \alpha\,.\, f x : (\alpha \to \alpha) \to \alpha\]
+\[\vdots\]
+\[\text{n is typable }\vdash \lambda f: \alpha \to \alpha\,.\, \lambda x : \alpha\,.\, f^n x : (\alpha \to \alpha) \to \alpha\]
+So we can define the naturals \(nat_\alpha = (\alpha \to \alpha) \to \alpha\), but beware that there is a different type that corresponds to the naturals for every type \(\alpha\).
+
+\subsection{Conditionals}
+We are in a similar situation with conditionals:
+\[\operatorname{tru} \text{ is typeable } \vdash \lambda x: \alpha\,.\,\lambda y : \alpha\,.\, x: \alpha \to \alpha \to \alpha\]
+\[\operatorname{fls} \text{ is typeable } \vdash \lambda x: \alpha\,.\,\lambda y : \alpha\,.\, y: \alpha \to \alpha \to \alpha\]
+Nonetheless the dependency of \(\operatorname{tru}_\alpha\) and \(\operatorname{fls}_\alpha\) on a type \(\alpha\) makes it both inputs \underline{must} be of the same type, that means, there is no way to type a conditional whose output type is different for each branch. This particular limitation can be abridged by adding product types, as [TODO] did when introducing System F.
+\subsection{Pairs, N-Tuples and Lists}
+The situation is even worse when we turn our attention to pairs and lists.
+Both elements in a pair need to be of the same type for our previous implementation to be typeable.
+\[\operatorname{pair}_\alpha = \lambda a : \alpha, \lambda b : \alpha, \lambda f: \alpha \to \alpha \to \alpha. (fa): \alpha \to \alpha \to (\alpha \to \alpha \to \alpha) \to \alpha\]
+\[\operatorname{fst}_\alpha = \lambda x : \alpha. \lambda y : \alpha. x : \alpha \to \alpha \to \alpha\]
+\[\operatorname{snd}_\alpha = \lambda x : \alpha. \lambda y : \alpha. y : \alpha \to \alpha \to \alpha\]
+
+We can make the same construction with as many elements as we desire to make fixed size arrays.
+
+Our previous implementation for lists is now untypeable, to ilustrate this let us look at our \(\operatorname{hd}\) and \(\operatorname{tl}\), suppose that \(\sigma\) is the list type whose elements are of type \(\alpha\), then \(\operatorname{hd} : \sigma \to \alpha\) while \(\operatorname{tl} : \sigma \to \sigma\).
+
+Yet, let us put some consideration on how we build church numerals based on their Peano representation. Lists are also inductively defined. Instead of zero and a unary function for successor we need nil and a binary cons function. Let us try this:
+\[\operatorname{nil}_{\alpha, \beta} \text{ is typeable } \vdash \lambda \operatorname{c} : \beta \to \alpha \to \alpha \,.\,  \lambda \operatorname{n}: \alpha \,.\, \operatorname{n} : (\beta \to \alpha \to \alpha) \to \alpha \to \alpha\]
+Let us take this type as the list type (dependent on \(\alpha\)) whose elements are of type \(\beta\), abbreviated as \(\operatorname{list_{\alpha, \beta}}\) and let us attempt to encode \(\operatorname{cons}\).
+\[\operatorname{cons_{\alpha, \beta}} \text{ is typeable } \vdash \beta \to \operatorname{list_{\alpha, \beta}} \to \operatorname{list_{\alpha, \beta}}\]
+\[\text{where } \operatorname{cons_{\alpha, \beta}} = \lambda \operatorname{h} : \beta \,.\, \lambda \operatorname{t}: \operatorname{list_{\alpha, \beta}} \,.\, ( \lambda \operatorname{c}: \beta \to \alpha \to \alpha \,.\, \lambda \operatorname{n}: \alpha \,.\, \operatorname{c} \, \operatorname{h} \,(\operatorname{t}\, \operatorname{c}\, \operatorname{n}))\]
+
+We will not bother deriving \(\operatorname{hd}\) and \(\operatorname{tl}\) because we now have to take on account that these are partial functions.
+
+\subsection{Recursion}
+
+Our mechanism for recursion relied heavily on self-application, but any term \(x x\) is now not typeable.
+
+\begin{prooftree}
+    \AxiomC{\(\Gamma,\, x : \alpha \vdash x : \alpha \to \beta\)}
+    \AxiomC{\(\Gamma,\, x : \alpha \vdash x : \alpha\)}
+    \BinaryInfC{\(\Gamma,\, x : \alpha \vdash x x : \beta\)}
+    \UnaryInfC{\(\Gamma \vdash \lambda x : \alpha : \alpha \to \beta\)}
+\end{prooftree}
+
+This would imply \(\alpha = \alpha \to \beta\) and there is no way to for such a type with finite applications of our type constructors (\ref{def:stlc-type-cosntructors}).
+
+But again it is not the case that there exist some other way to encode recursion, by definition recursion can be non-terminating but theorem~\ref{thm:stlc-strong-normalization} told us that we can only encode terminating functions in our simply typed lambda calculus, so there is no recursion in our system.
+
+\section{Conclusions}
+TODO
+
+
+\chapter{Terms Depending on Types}
+
+A recurring issue we have had when encoding in simply typed lambda calculus is that most primitives where dependent on a type, in this chapter our efforts will be towards fixing that.
+
+Let us look back to higher order functions in Church's lambda calculus, for example \(\lambda x. x\) the identity, we do have an equivalent in \(\lambda\!\!\to\) but is not really a function but a family of them, that is, we need to know the type of \(x\) to choose the proper identity. \(id_\sigma = \lambda x : \sigma . x\).
+
+This same problem we have with the following \(twice_\sigma = \lambda f: \sigma \to \sigma. \lambda x: \sigma f (fx)\), that is, the function that applies subsequently a function two times (this only makes sense if said function has the same input and output types) and is again a term dependent on a type.
+
+These new terms that are dependent on types still need to be given a type prior to being evaluated, we will call this second order application, in the sense that for first order the input was a term, and for second order the input is a type. For this reason System F will also be called second order lambda calculus, abbreviated as \(\lambda\)2.
+
+We want to be able to update our typing rules so that we can assign a unique type to these \(\Gamma \vdash id : \sigma\), in other words, we need some notation to say "the type of the identity is \(\alpha \to \alpha\) for every possible type \(\alpha\).
+
+
+\section{Syntax revisited for \(\lambda 2\)}
+
+We extend the syntax for types to include our new requirement, let us denote \(\forall \alpha : * \,.\, \alpha \to \alpha\) for the type given to a term that takes as input an arbitrary type \(\alpha\) and outputs a term whose type is  \(\alpha \to \alpha\). Here \(*\) behaves as a way to denote that there are no restrictions on \(\alpha\) besides that it is a type, i.e. the "type" of all types.
+\begin{definition}[Types in \(\lambda 2\)]
+    \[\mathbb{T}2 = \mathbb{V} \,|\, (\mathbb{T}2 \to \mathbb{T}2) \,|\, (\forall \mathbb{V} : *\,. \mathbb{T}2)\]
+\end{definition}
+
+
+\begin{definition}[Terms in \(\lambda 2\)]
+    \[\Lambda_{\mathbb{T}2} = V \,|\, (\Lambda_{\mathbb{T}2} \Lambda_{\mathbb{T}2}) \,|\, (\Lambda_{\mathbb{T}2} {\mathbb{T}2}) \,|\, (\lambda V: {\mathbb{T}2}\,.\, \Lambda_{\mathbb{T}2}) \,|\, (\lambda \mathbb{V}: * \,.\,\Lambda_{\mathbb{T}2}) \]
+\end{definition}
+
+\begin{notation}\(\)
+    \begin{itemize}
+        \item Outermost parenthesis may be omitted.
+        \item Successive applications are implicitly from left to right.
+        \item Application takes precedence over \(\lambda\) abstraction.
+        \item Function types (\(\to\)) take precedence over \(\forall\) abstraction.
+        \item Successive abstractions, of any same kind, are implicitly from right to left.
+        \item \(\forall x: *\) may be abbreviated to \(\forall x\).
+        \item \(\lambda x: *\) may be abbreviated to \(\lambda x\).
+        \item In some cases, a syntax distinction between first and second order abstraction can be usefull, we will use capital \(\Lambda\) for second order abstraction as in \(\Lambda \alpha : *\) and reserve \(\lambda\) for the first order equivalent.
+    \end{itemize}
+\end{notation}
+
+\begin{example} \(\)
+    \begin{enumerate}
+        \item \(x\) being \(x\) a term variable is a term.
+        \item \(x y\) being \(x\) and \(y\) term variables is a first order application.
+        \item \(\Lambda \alpha \,.\, \lambda x : \alpha \,.\, x \) stands for \(\Lambda \alpha \,.\, (\lambda x : \alpha \,.\, x) \)
+        \item \((\Lambda \alpha\,.\, \lambda x : \alpha \,.\, x) \beta\) is a second order application of the general identity to the concrete type \(\beta\) i.e. it evaluates to \(\lambda x: \beta. x\).
+        \item \((\lambda x: \alpha x)\) is a first order abstraction for the identity of a given type.
+        \item \((\Lambda \alpha \,.\, \lambda x :\alpha \,.\, x)\) is a second order abstraction for the identity of any type.
+        \item \(\forall \alpha \,.\, \alpha \to \alpha\) stands for \(\forall \alpha \,.\, (\alpha \to \alpha)\)
+    \end{enumerate}
+\end{example}
+
+Let us define free type variables, \(\operatorname{FTV(\sigma)}\), as being the analogue of free term variables but for occurrences of \(\forall \alpha : *\) this definition is just checking that there are no free variables (of any kind) that our context is not aware of.
+\newpage
+
+\begin{definition}[Contexts in \(\lambda2\)]
+    Inductively constructed:
+    \begin{enumerate}
+        \item Basis \\ \(\varnothing\) is a \(\lambda2\) context. \label{def:l2-context-basis}
+        \item Free Type Variables \\  \(\Gamma, \alpha: *\) is a context if \(\alpha \in \mathbb{V}\) and \(\alpha \not\in \operatorname{dom}(\Gamma)\) \label{def:l2-free-type-variable}
+        \item Free Term Variables \\ \(\Gamma, x : \sigma\) is a context if \(x \in V\), \(x \not\in \Gamma\), \(\sigma \in \mathbb{T}2\) such that for every free type variable \(\alpha\) in \(\sigma\) we have \(\alpha \in \operatorname{dom}(\Gamma)\). \label{def:l2-free-term-variable}
+    \end{enumerate}
+\end{definition}
+
+
+\begin{example}\(\)\label{ex:l2-context-examples}
+    \begin{enumerate}
+        \item \(\varnothing\) is a context by (\ref{def:l2-context-basis}).
+        \item \(\alpha : * \) is a context by (\ref{def:l2-free-type-variable}).
+        \item \(x : \sigma\) is a context by (\ref{def:l2-free-term-variable}).
+        \item \(\alpha: *\,,\, \beta : *\,,\, x : \alpha \to \beta\) is a context by (\ref{def:l2-free-term-variable}).
+        \item On the other hand its permutation \(\alpha: *\,,\, x: \alpha \to \beta \,.\, \beta: *\), is not a context by (\ref{def:l2-free-term-variable}) since the type variable \(\beta\) was free when \(x: \alpha \to \beta\). \label{ex:l2-context-permutation}
+        \item \(\alpha: *\,, \alpha: *\,\) is not a context by (\ref{def:l2-free-type-variable}) since \(\alpha: *  \in \operatorname{dom}(\Gamma)\)
+    \end{enumerate}
+\end{example}
+
+\begin{definition}[Derivation rules for \(\lambda2\)] \(\)
+    \begin{enumerate}
+        \item[(var)]
+              \begin{prooftree}
+                  \AxiomC{\(\Gamma \vdash x : \alpha \quad \text{if }\Gamma \text{ is a }\lambda2\text{-context and }x: \alpha \in \Gamma\)}
+              \end{prooftree}
+        \item[(app)] \begin{prooftree}
+                  \AxiomC{\(\Gamma \vdash M : \alpha \to \beta\)}
+                  \AxiomC{\(\Gamma \vdash N : \alpha\)}
+                  \BinaryInfC{\(\Gamma \vdash MN : \beta\)}
+              \end{prooftree}
+        \item[(abs)] \begin{prooftree}
+                  \AxiomC{\(\Gamma,\, x :\alpha \vdash M : \beta\)}
+                  \UnaryInfC{\(\Gamma \vdash M : \alpha \to \beta\)}
+              \end{prooftree}
+        \item[(form)]
+              \begin{prooftree}
+                  \AxiomC{\(\Gamma \vdash \alpha : * \quad \text{ if} \begin{cases} \Gamma\text{ is a }\lambda2\text{-context} \\ \alpha \in \mathbb{T}2 \\ \forall \sigma \in FTV(B) \text{ s.t. } \sigma \in \operatorname{dom}(\Gamma) \end{cases}\)}
+              \end{prooftree}
+        \item[(app\(_2\))]
+              \begin{prooftree}
+                  \AxiomC{\(\Gamma \vdash M : (\forall \alpha : *\,.\, A)\)}
+                  \AxiomC{\(\Gamma \vdash B : *\)}
+                  \BinaryInfC{\(\Gamma \vdash M B : A[\alpha \mapsto B]\)}
+              \end{prooftree}
+        \item[(abs\(_2\))]
+              \begin{prooftree}
+                  \AxiomC{\(\Gamma,\, \alpha : * \vdash M : A \)}
+                  \UnaryInfC{\(\Gamma \vdash \Lambda \alpha : *\,.\, M : \forall \alpha : *\,.\, A\)}
+              \end{prooftree}
+    \end{enumerate}
+\end{definition}
+
+\begin{example}\(\)
+    \begin{enumerate}
+        \item We have the following derivation for the polymorphic identity in \(\lambda2\):
+              \begin{prooftree}
+                  \AxiomC{\(\Gamma,\, \alpha : *,\, x : \alpha \vdash x : \alpha\)}
+                  \UnaryInfC{\(\Gamma,\, \alpha  : * \vdash \lambda x : \alpha \,.\, x : \alpha \to \alpha \)}
+                  \UnaryInfC{\(\Gamma \vdash \lambda \alpha \,.\, \lambda s : \alpha \,.\, x : \forall \alpha \,.\, \alpha \to \alpha\)}
+              \end{prooftree}
+        \item The type of natural numbers using church encoding by the following derivation for one is \(\forall \alpha \,.\, (\alpha \to \alpha) \to \alpha \to \alpha\):
+              \begin{prooftree}
+                  \def\defaultHypSeparation{\hskip .1in}
+                  \AxiomC{\(\Gamma,\, \alpha  : *,\, s : \alpha \to \alpha,\, z : \alpha \vdash s : \alpha \to \alpha\)}
+                  \AxiomC{\(\Gamma,\, \alpha  : *,\, s : \alpha \to \alpha,\, z : \alpha \vdash z : \alpha \)}
+                  \BinaryInfC{\(\Gamma,\, \alpha  : *,\, s : \alpha \to \alpha,\, z : \alpha \vdash sz : \alpha\)}
+                  \UnaryInfC{\(\Gamma,\, \alpha  : *,\, s : \alpha \to \alpha \vdash \lambda z \,.\, sz : \alpha \to \alpha\)}
+                  \UnaryInfC{\(\Gamma,\, \alpha  : * \vdash \lambda s: \alpha \to \alpha \,.\, \lambda z: \alpha \,.\, sz : (\alpha \to \alpha) \to \alpha \to \alpha\)}
+                  \UnaryInfC{\(\Gamma\vdash \lambda \alpha \,.\, \lambda s: \alpha \to \alpha \,.\, \lambda z: \alpha \,.\, sz : \forall \alpha \,.\, (\alpha \to \alpha) \to \alpha \to \alpha\)}
+              \end{prooftree}
+    \end{enumerate}
+\end{example}
+
+With our new understanding of derivations, let us revisit now \(\alpha\)-conversions to make sure we account for the new constructors.
+
+\begin{definition}[\(\alpha\)-equivalence]\label{def:l2-a-equivalence}
+    We take the same rules from definition~\ref{a-equivalence} and add the next one to account for renaming of type variables.
+    \begin{enumerate}
+        \item[1b.] (Type abstraction renaming) \\
+              \(\Lambda \sigma: * \,.\, M \cong_\alpha \Lambda \tau: *\,.\, M[\sigma \mapsto \tau]\) provided \(\tau\) does not occur in \(M\).
+        \item[1c.] (Type judgement renaming) \\
+              \(\forall \sigma: *\,.\, M \cong_\alpha \forall \tau: *\,.\, M[\sigma \mapsto \tau]\) provided \(\tau\) does not occur in \(M\).
+    \end{enumerate}
+
+\end{definition}
+The same must now be done for \(\beta\)-reduction.
+
+\begin{definition}[\(\beta\)-reduction]\label{def:l2-b-reduction}
+    We add the respective base case for second order abstraction:
+    \begin{enumerate}
+        \item[1b.] (Basis, type version) \\
+              \((\Lambda \alpha : *\,.\, M) T \longrightarrow_\beta M[\alpha \mapsto T]\)
+    \end{enumerate}
+
+\end{definition}
+
+\begin{example}\(\)
+    \begin{enumerate}
+        \item \(\lambda \sigma \,.\, \lambda x : \sigma \to \sigma \cong_\alpha \lambda \tau \,.\, \lambda x : \tau \to \tau\)
+        \item \(\forall \sigma \,.\, \forall \tau \,.\, \sigma \to \tau \cong_\alpha \forall \tau \,.\, \forall \sigma \,.\, \tau \to \sigma\)
+        \item \((\lambda \alpha \,.\, \lambda x: \alpha \to \alpha) \sigma \longrightarrow_\beta \lambda x : \sigma \to \sigma\)
+    \end{enumerate}
+\end{example}
+
+\section{Properties of \(\lambda\)2}
+Every theorem from section~\ref{sec:stlc-properties} still holds except for \ref{lemma:stlc-context-perm} that as mentioned in example~\ref{ex:l2-context-examples}~\ref{ex:l2-context-permutation} now requires the permutation to be a \(\lambda2\)-context, i.e. type variables must be defined prior to any term variable of said type.
+
+Proofs will not be revisited since they just have to be expanded to our new rules for derivation and \(\beta\)-reduction.
+
+\section{Conclusions}
+TODO
+
+\chapter{Types Depending on Types}
+
 
 \end{document}
