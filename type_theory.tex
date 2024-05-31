@@ -1101,7 +1101,7 @@ But again it is not the case that there exist some other way to encode recursion
 TODO
 
 
-\chapter{Terms Depending on Types}
+\chapter{Terms Depending on Types}\label{ch:l2}
 
 A recurring issue we have had when encoding in simply typed lambda calculus is that most primitives where dependent on a type, in this chapter our efforts will be towards fixing that.
 
@@ -1116,13 +1116,12 @@ We want to be able to update our typing rules so that we can assign a unique typ
 
 \section{Syntax revisited for \(\lambda 2\)}
 
-We extend the syntax for types to include our new requirement, let us denote \(\forall \alpha : * \,.\, \alpha \to \alpha\) for the type given to a term that takes as input an arbitrary type \(\alpha\) and outputs a term whose type is  \(\alpha \to \alpha\). Here \(*\) behaves as a way to denote that there are no restrictions on \(\alpha\) besides that it is a type, i.e. the "type" of all types.
-\begin{definition}[Types in \(\lambda 2\)]
+\begin{definition}[Types in \(\lambda 2\)]\label{def:l2-types}
     \[\mathbb{T}2 = \mathbb{V} \,|\, (\mathbb{T}2 \to \mathbb{T}2) \,|\, (\forall \mathbb{V} : *\,. \mathbb{T}2)\]
 \end{definition}
 
 
-\begin{definition}[Terms in \(\lambda 2\)]
+\begin{definition}[Terms in \(\lambda 2\)]\label{def:l2-terms}
     \[\Lambda_{\mathbb{T}2} = V \,|\, (\Lambda_{\mathbb{T}2} \Lambda_{\mathbb{T}2}) \,|\, (\Lambda_{\mathbb{T}2} {\mathbb{T}2}) \,|\, (\lambda V: {\mathbb{T}2}\,.\, \Lambda_{\mathbb{T}2}) \,|\, (\lambda \mathbb{V}: * \,.\,\Lambda_{\mathbb{T}2}) \]
 \end{definition}
 
@@ -1150,6 +1149,8 @@ We extend the syntax for types to include our new requirement, let us denote \(\
         \item \(\forall \alpha \,.\, \alpha \to \alpha\) stands for \(\forall \alpha \,.\, (\alpha \to \alpha)\)
     \end{enumerate}
 \end{example}
+
+We extend the syntax for types to include our new requirement, let us denote \(\forall \alpha : * \,.\, \alpha \to \alpha\) for the type given to a term that takes as input an arbitrary type \(\alpha\) and outputs a term whose type is  \(\alpha \to \alpha\). Here \(*\) behaves as a way to denote that there are no restrictions on \(\alpha\) besides that it is a type, i.e. the "type" of all types.
 
 Let us define free type variables, \(\operatorname{FTV(\sigma)}\), as being the analogue of free term variables but for occurrences of \(\forall \alpha : *\) this definition is just checking that there are no free variables (of any kind) that our context is not aware of.
 \newpage
@@ -1188,7 +1189,7 @@ Let us define free type variables, \(\operatorname{FTV(\sigma)}\), as being the 
               \end{prooftree}
         \item[(abs)] \begin{prooftree}
                   \AxiomC{\(\Gamma,\, x :\alpha \vdash M : \beta\)}
-                  \UnaryInfC{\(\Gamma \vdash M : \alpha \to \beta\)}
+                  \UnaryInfC{\(\Gamma \vdash \lambda x \,.\, M : \alpha \to \beta\)}
               \end{prooftree}
         \item[(form)]
               \begin{prooftree}
@@ -1267,8 +1268,93 @@ Proofs will not be revisited since they just have to be expanded to our new rule
 
 \section{Conclusions}
 TODO
+maybe mention that \(\lambda x. x x\) is typable, but \(\Omega\) is not but deciding this is not possible.
 
-\chapter{Types Depending on Types}
+\chapter{Types Depending on Types}\label{ch:lw}
 
+In the last chapter we turned our attention to types depending on terms to help polymorphic terms to be an intrinsic part of our calculus.
+
+To make the foundations a bit easier we will ignore all second order extensions added in chapter~\ref{ch:l2} and go back to simply typed lambda calculus. This way instead of sequentially constructing each extension on top of each other we explore how each extension affects our initial construction in order to use that to build a compound extension is a reflection on how type theory and category theory are related that we will not be able to explore but is recommended for the reader [sources]
+
+Let us focus on the next extension we want to include, in previous chapters we have used abbreviations for types, such as \(\operatorname{nat_\alpha} := (\alpha \to \alpha) \to \alpha \to \alpha\). Our goal is to make this type dependent type part of our calculus.
+
+Let us attempt to assign a type to \(\operatorname{nat}\), it takes a type as an input and returns another type, so it makes sense that \(\operatorname{nat} : * \to *\). Expanding on this \(\operatorname{list_{\alpha, \beta}}\) was dependent on two different types, so that \(\operatorname{list} : * \to * \to *\). We would like to expand our notion of types to include those \textit{type constructors}, that is, make a new classification for types that in some way behave like functions and return types themselves.
+
+We want to be able to evaluate them such as \[\operatorname{nat} \sigma = (\lambda \alpha \,.\, (\alpha \to \alpha) \to \alpha \to \alpha)\, \sigma \longrightarrow_\beta (\sigma \to \sigma) \to \sigma \to \sigma\] If so expressions like \(\operatorname{list} \operatorname{nat} \operatorname{bool} = (\lambda \beta \,.\, \lambda \alpha \,.\, (\beta \alpha \to \alpha) \to \alpha \to \alpha) (\lambda \alpha \,.\, (\alpha \to \alpha) \to \alpha) ( \lambda \alpha \,.\, (\alpha \to \alpha \to \alpha) \to \alpha \to \alpha \to \alpha)\) could be evaluated as part of our calculus, that is, eventually the hard work will be done by a computer.
+
+We will denote this extension as \(\lambda\underline{\omega}\)
+
+\section{Syntax revisited for \(\lambda \underline{\omega}\)}
+Our first goal is to distinguish this new type constructor from types themselves, to that end we introduce the following:
+
+\begin{definition}[Kinds]\label{def:lw-kinds}
+    We give its definition as an abstract syntax:
+    \[\mathbb{K}\underline{\omega} = * \,|\, (\mathbb{K}\underline{\omega} \rightarrow \mathbb{K}\underline{\omega})\]
+\end{definition}
+\begin{notation}\(\)
+    \begin{itemize}
+        \item Outermost parenthesis may be omitted.
+        \item Kinds are right-associative.
+        \item To make a visual distinction \(\Rightarrow\) will be used for kinds even though we are always able to understand from the context whether something is a type constructor or a function type term i.e. \(\lambda x : \alpha \to \alpha\) from \(\lambda \alpha : * \Rightarrow *\).
+    \end{itemize}
+\end{notation}
+\begin{definition}[Types, \(\mathbb{T}\underline{\omega}\)]
+    Defined by the following abstract syntax:
+    \[\mathbb{T}\underline{\omega} = \mathbb{V} \,|\, (\mathbb{T}\underline{\omega} \to \mathbb{T}\underline{\omega}) \,|\, (\lambda \mathbb{V} : \mathbb{K}\underline{\omega} \,.\, \mathbb{T}\underline{\omega}) \,|\,  \]
+\end{definition}
+Just like we did when on definition~\ref{def:l2-terms} we have introduced types that are not valid e.g. \(\alpha \beta\) does not make sense if \(\alpha: *\), we will require derivation rules that guarantee that.
+
+\begin{definition}[Terms, \(\Lambda\underline{\omega}\)]\label{def:lw-terms}
+    Defined by the following abstract syntax:
+    \[\Lambda\underline{\omega} = V \,|\, (\lambda x : \mathbb{T}\underline{\omega} \,.\, \Lambda\underline{\omega}) \,|\, (\Lambda\underline{\omega} \Lambda\underline{\omega})\]
+\end{definition}
+
+\begin{definition}[Derivation rules for \(\lambda\underline{\omega}\)] \(\)
+    \begin{enumerate}
+        \item[(var\(_k\))]\begin{prooftree}
+                  \AxiomC{\(\Gamma \vdash X : A \text{ if } X : A \in \Gamma\)}
+              \end{prooftree}
+        \item[(app\(_k\))]\begin{prooftree}
+                  \AxiomC{\(\Gamma \vdash \alpha : A \Rightarrow B\)}
+                  \AxiomC{\(\Gamma \vdash \beta : A\)}
+                  \BinaryInfC{\(\Gamma \vdash \alpha \, \beta : B\)}
+              \end{prooftree}
+        \item[(abs\(_k\))]\begin{prooftree}
+                  \AxiomC{\(\Gamma,\, X : A \vdash \alpha : B \)}
+                  \UnaryInfC{\(\Gamma \vdash \lambda X : A \,.\, \alpha : A \Rightarrow B\)}
+              \end{prooftree}
+        \item[(arr\(_k\))]\begin{prooftree}
+                  \AxiomC{\(\Gamma \vdash \alpha : *\)}
+                  \AxiomC{\(\Gamma \vdash \beta : *\)}
+                  \BinaryInfC{\(\Gamma \vdash \alpha \to \beta : *\)}
+              \end{prooftree}
+        \item[(var)]\begin{prooftree}
+                  \AxiomC{\(\Gamma \vdash x : \alpha \text{ if } x : \alpha \in \Gamma\)}
+              \end{prooftree}
+        \item[(app)]\begin{prooftree}
+                  \AxiomC{\(\Gamma M : \alpha \to \beta\)}
+                  \AxiomC{\(\Gamma N : \alpha \)}
+                  \BinaryInfC{\(\Gamma \vdash MN : \beta\)}
+              \end{prooftree}
+        \item[(abs)]\begin{prooftree}
+                  \AxiomC{\(\Gamma \vdash \alpha : *\)}
+                  \AxiomC{\(\Gamma,\, x : \alpha \vdash M : \beta\)}
+                  \BinaryInfC{\(\Gamma \vdash \lambda x : \alpha \,.\, M : \alpha \to \beta\)}
+              \end{prooftree}
+        \item[(conv)]\begin{prooftree}
+                  \AxiomC{\(\Gamma \vdash M : \sigma\)}
+                  \AxiomC{\(\Gamma \vdash \tau : *\)}
+                  \RightLabel{If \(\sigma \cong_\beta \tau\)}
+                  \BinaryInfC{\(\Gamma \vdash M : \tau\)}
+              \end{prooftree}
+    \end{enumerate}
+\end{definition}
+
+\section{derivations a la nederpelt}
+Just as we extended the syntax for types with \(*\) to denote the type of all types, we introduce \(\square\) to denote the type of all kinds.
+
+\begin{definition}[Derivation rules for \(\lambda\underline{\omega}\)]
+
+\end{definition}
 
 \end{document}
