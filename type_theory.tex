@@ -5,6 +5,7 @@
 \usepackage{amsmath}
 \usepackage{tikz}
 \usepackage{bussproofs}
+\usepackage[margin=2.5cm]{geometry}
 \newtheoremstyle{break}{\topsep}{\topsep}{\itshape}{}{\bfseries}{}{\newline}{}
 \theoremstyle{break}
 \newtheorem{theorem}{Theorem}[section]
@@ -1153,7 +1154,6 @@ We want to be able to update our typing rules so that we can assign a unique typ
 We extend the syntax for types to include our new requirement, let us denote \(\forall \alpha : * \,.\, \alpha \to \alpha\) for the type given to a term that takes as input an arbitrary type \(\alpha\) and outputs a term whose type is  \(\alpha \to \alpha\). Here \(*\) behaves as a way to denote that there are no restrictions on \(\alpha\) besides that it is a type, i.e. the "type" of all types.
 
 Let us define free type variables, \(\operatorname{FTV(\sigma)}\), as being the analogue of free term variables but for occurrences of \(\forall \alpha : *\) this definition is just checking that there are no free variables (of any kind) that our context is not aware of.
-\newpage
 
 \begin{definition}[Contexts in \(\lambda2\)]
     Inductively constructed:
@@ -1219,7 +1219,6 @@ Let us define free type variables, \(\operatorname{FTV(\sigma)}\), as being the 
               \end{prooftree}
         \item The type of natural numbers using church encoding by the following derivation for one is \(\forall \alpha \,.\, (\alpha \to \alpha) \to \alpha \to \alpha\):
               \begin{prooftree}
-                  \def\defaultHypSeparation{\hskip .1in}
                   \AxiomC{\(\Gamma,\, \alpha  : *,\, s : \alpha \to \alpha,\, z : \alpha \vdash s : \alpha \to \alpha\)}
                   \AxiomC{\(\Gamma,\, \alpha  : *,\, s : \alpha \to \alpha,\, z : \alpha \vdash z : \alpha \)}
                   \BinaryInfC{\(\Gamma,\, \alpha  : *,\, s : \alpha \to \alpha,\, z : \alpha \vdash sz : \alpha\)}
@@ -1276,13 +1275,11 @@ In the last chapter we turned our attention to types depending on terms to help 
 
 To make the foundations a bit easier we will ignore all second order extensions added in chapter~\ref{ch:l2} and go back to simply typed lambda calculus. This way instead of sequentially constructing each extension on top of each other we explore how each extension affects our initial construction in order to use that to build a compound extension is a reflection on how type theory and category theory are related that we will not be able to explore but is recommended for the reader [sources]
 
-Let us focus on the next extension we want to include, in previous chapters we have used abbreviations for types, such as \(\operatorname{nat_\alpha} := (\alpha \to \alpha) \to \alpha \to \alpha\). Our goal is to make this type dependent type part of our calculus.
+Let us focus on the next extension we want to include, types depending on types, in previous chapters we have used abbreviations for types, such as \(\operatorname{nat_\alpha} := (\alpha \to \alpha) \to \alpha \to \alpha\). Our goal is to make this type dependent type part of our calculus, the \(\lambda\underline{\omega}\).
 
 Let us attempt to assign a type to \(\operatorname{nat}\), it takes a type as an input and returns another type, so it makes sense that \(\operatorname{nat} : * \to *\). Expanding on this \(\operatorname{list_{\alpha, \beta}}\) was dependent on two different types, so that \(\operatorname{list} : * \to * \to *\). We would like to expand our notion of types to include those \textit{type constructors}, that is, make a new classification for types that in some way behave like functions and return types themselves.
 
 We want to be able to evaluate them such as \[\operatorname{nat} \sigma = (\lambda \alpha \,.\, (\alpha \to \alpha) \to \alpha \to \alpha)\, \sigma \longrightarrow_\beta (\sigma \to \sigma) \to \sigma \to \sigma\] If so expressions like \(\operatorname{list} \operatorname{nat} \operatorname{bool} = (\lambda \beta \,.\, \lambda \alpha \,.\, (\beta \alpha \to \alpha) \to \alpha \to \alpha) (\lambda \alpha \,.\, (\alpha \to \alpha) \to \alpha) ( \lambda \alpha \,.\, (\alpha \to \alpha \to \alpha) \to \alpha \to \alpha \to \alpha)\) could be evaluated as part of our calculus, that is, eventually the hard work will be done by a computer.
-
-We will denote this extension as \(\lambda\underline{\omega}\)
 
 \section{Syntax revisited for \(\lambda \underline{\omega}\)}
 Our first goal is to distinguish this new type constructor from types themselves, to that end we introduce the following:
@@ -1350,11 +1347,59 @@ Just like we did when on definition~\ref{def:l2-terms} we have introduced types 
     \end{enumerate}
 \end{definition}
 
-\section{derivations a la nederpelt}
-Just as we extended the syntax for types with \(*\) to denote the type of all types, we introduce \(\square\) to denote the type of all kinds.
+\begin{example}\(\)
+    \begin{enumerate}
+        \item Nat as a type constructor.
+              \begin{prooftree}
+                  \AxiomC{\(\alpha : *,\,\beta : * \vdash \alpha : *\)}
+                  \AxiomC{\(\alpha : * ,\,\beta : * \vdash \alpha : *\)}
+                  \BinaryInfC{\(\alpha : * ,\,\beta : * \vdash \alpha \rightarrow \alpha: *\)}
+                  \AxiomC{\(\alpha : * ,\,\beta : * \vdash \alpha : *\)}
+                  \BinaryInfC{\(\alpha : * ,\,\beta : * \vdash (\alpha \rightarrow \alpha) \rightarrow \alpha: *\)}
+                  \UnaryInfC{\(\beta : * \vdash \lambda \alpha : * \,.\, (\alpha \to \alpha) \to \alpha : * \Rightarrow *\)}
+                  \AxiomC{\(\beta : * \vdash \beta : *\)}
+                  \BinaryInfC{\(\beta : * \vdash (\lambda \alpha : * \,.\, ( \alpha \to \alpha ) \to \alpha ) \beta : *\)}
+              \end{prooftree}
+        \item List as a type constructor.
+              \begin{prooftree}
+                  \def\defaultHypSeparation{\hskip .2 cm}
+                  \AxiomC{\(\beta : *,\, \alpha : * \vdash \beta : *\)}
+                  \AxiomC{\(\beta : *,\, \alpha : * \vdash \alpha : *\)}
+                  \BinaryInfC{\(\beta : *,\, \alpha : * \vdash \beta \to \alpha : *\)}
+                  \AxiomC{\(\beta : *,\, \alpha : * \vdash \alpha : *\)}
+                  \BinaryInfC{\(\beta : *,\, \alpha : * \vdash \beta \to \alpha \to \alpha : * \)}
+                  \AxiomC{\(\beta : *,\, \alpha : * \vdash \alpha : *\)}
+                  \BinaryInfC{\(\beta : *,\, \alpha : * \vdash (\beta \to \alpha \to \alpha) \to \alpha : *\)}
+                  \AxiomC{\(\beta: *, \, \alpha : * \vdash \alpha : *\)}
+                  \BinaryInfC{\(\beta : *,\, \alpha : * \vdash (\beta \to \alpha \to \alpha) \to \alpha \to \alpha : * \)}
+                  \UnaryInfC{\( \beta : * \vdash (\beta \to \alpha \to \alpha) \to \alpha \to \alpha : * \Rightarrow * \)}
+                  \UnaryInfC{\(\vdash \beta: *\,.\, \alpha : * \,.\, (\beta \to \alpha \to \alpha) \to \alpha \to \alpha : * \Rightarrow * \Rightarrow *\)}
+              \end{prooftree}
+        \item \(\operatorname{List} (\operatorname{Nat} \alpha) \alpha\)  as a type.
+              \begin{prooftree}
+                  \AxiomC{\(\alpha : * \vdash \operatorname{List} : * \Rightarrow * \Rightarrow *\)}
+                  \AxiomC{\(\alpha : * \vdash \operatorname{Nat} : * \Rightarrow *\)}
+                  \AxiomC{\(\alpha : * \vdash \alpha : *\)}
+                  \BinaryInfC{\(\vdash \operatorname{Nat} \alpha: *\)}
+                  \BinaryInfC{\(\alpha : * \vdash \operatorname{List} (\operatorname{Nat} \alpha) : * \Rightarrow *\)}
+                  \AxiomC{\(\alpha : * \vdash \alpha : *\)}
+                  \BinaryInfC{\(\alpha : * \vdash \operatorname{List} (\operatorname{Nat} \alpha) \alpha: *\)}
+              \end{prooftree}
+    \end{enumerate}
+\end{example}
 
-\begin{definition}[Derivation rules for \(\lambda\underline{\omega}\)]
+\section{Properties of \(\lambda\underline{\omega}\)}
+The system \(\lambda\underline{\omega}\) satisfies all properties from section~\ref{sec:stlc-properties} except for \ref{lemma:stlc-unique-types} where we have to account for \(\beta\)-equivalence.
 
+\begin{definition}[Uniqueness of types up to \(\beta\)-equivalence]
+    If \(\Gamma \vdash A : B\) and \(\Gamma \vdash A: C\), then \(B \cong_\beta C\).
 \end{definition}
+\proof
+For all possible derivations, except for rule (conv), we get  by a similar argument as in ~\ref{lemma:stlc-unique-types} that \(B = C\) what implies \(B \cong_\beta C\), in the case where we got the (conv) rule we get \(B \cong_\beta C\).
+\section{Conclusions}
+TODO
+
+\chapter{Types Depending on Terms}
+
 
 \end{document}
