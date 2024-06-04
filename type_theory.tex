@@ -5,6 +5,7 @@
 \usepackage{amsmath}
 \usepackage{tikz}
 \usepackage{bussproofs}
+\usepackage{flagderiv}
 \usepackage[margin=2.5cm]{geometry}
 \newtheoremstyle{break}{\topsep}{\topsep}{\itshape}{}{\bfseries}{}{\newline}{}
 \theoremstyle{break}
@@ -780,19 +781,23 @@ In the particular case of \textit{simply typed lambda calculus} we will, we are 
     \end{enumerate}
 \end{example}
 
+\begin{definition}[Tree-style derivation]
+    We will often present our derivations in what is known as \textit{tree-style} i.e. it will be following a \textit{hypothesis}-\textit{conclussion} style where a number of \textit{hypotheses} or \textit{premises} appear above a horizontal line and the \textit{conclusion} is written below it as follows:
+    \begin{prooftree}
+        \AxiomC{hypothesis 1}
+        \AxiomC{hypothesis 2}
+        \AxiomC{\(\dots\)}
+        \AxiomC{hypothesis n}
+        \QuaternaryInfC{conclusion}
+    \end{prooftree}
+\end{definition}
 
-Now we just need to know the rules to make such assertions, we will present them as a \textit{derivation system} and will be following a \textit{hypothesis}-\textit{conclussion} style where a number of \textit{hypotheses} or \textit{premises} appear above a horizontal line and the \textit{conclusion} is written below it as follows:
-
-\begin{prooftree}
-    \AxiomC{hypothesis 1}
-    \AxiomC{hypothesis 2}
-    \AxiomC{\(\dots\)}
-    \AxiomC{hypothesis n}
-    \QuaternaryInfC{conclusion}
-\end{prooftree}
 \begin{notation}
     When there are no hypotheses the horizontal line can be omitted
 \end{notation}
+
+Now we just need to know the rules to make such assertions.
+
 \begin{definition}[Derivation Rules for \(\lambda\!\!\to\)]\label{def:d-rules-stlc}
     \(\)
     \begin{enumerate}
@@ -830,19 +835,54 @@ Alternatively with no math symbols to facilitate comprehension of our first deri
     \end{enumerate}
 \end{example}
 
-\begin{example} \(\)\\
-    Prove \(x : \delta \to \delta \to \alpha,\, y : \gamma \to \alpha,\, z:\alpha \to \beta \vdash \lambda u : \delta. \lambda v:\gamma. z(yv):\delta \to \gamma \to \beta\). Let us abbreviate \(x : \delta \to \delta \to \alpha,\, y : \gamma \to \alpha,\, z:\alpha \to \beta\) to \(\Gamma\) to allow a printed format.
-    \begin{prooftree}
-        \def\defaultHypSeparation{\hskip .1in}
-        \AxiomC{\(\Gamma,\, p: \delta,\, q: \gamma \vdash z : \alpha \to \beta\)}
-        \AxiomC{\(\Gamma,\, p: \delta,\, q: \gamma \vdash y: \gamma \to \alpha\)}
-        \AxiomC{\(\Gamma,\, p: \delta,\, q: \gamma \vdash q:\gamma\)}
-        \BinaryInfC{\(\Gamma,\, p: \delta,\, q: \gamma \vdash yq:\alpha\)}
-        \BinaryInfC{\(\Gamma,\, p: \delta,\, q: \gamma \vdash z(yq):\beta\)}
-        \UnaryInfC{\(\Gamma,\, p: \delta \vdash \lambda v:\gamma. z(yv):\gamma \to \beta\)}
-        \UnaryInfC{\(\Gamma \vdash \lambda u : \delta. \lambda v:\gamma. z(yv):\delta \to \gamma \to \beta\)}
-    \end{prooftree}
+\begin{example} \(\)
+    \begin{enumerate}
+        \item \(\Gamma \vdash \lambda f: \alpha \to \alpha \,.\, \lambda x: \alpha \,.\, f (f x) : (\alpha \to \alpha) \to \alpha \to \alpha\) has the following derivation:
+              \begin{prooftree}
+                  \AxiomC{\(\Gamma,\, f : \alpha \to \alpha,\, x: \alpha \vdash f : \alpha \to \alpha\)}
+                  \AxiomC{\(\Gamma,\, f : \alpha \to \alpha,\, x: \alpha \vdash x : \alpha\)}
+                  \BinaryInfC{\(\Gamma,\, f : \alpha \to \alpha,\, x: \alpha \vdash f x : \alpha\)}
+                  \AxiomC{\(\Gamma,\, f : \alpha \to \alpha,\, x: \alpha \vdash f : \alpha \to \alpha\)}
+                  \BinaryInfC{\(\Gamma,\, f : \alpha \to \alpha,\, x: \alpha \vdash f (f x) : \alpha\)}
+                  \UnaryInfC{\(\Gamma,\, f : \alpha \to \alpha \vdash \lambda x: \alpha \,.\, f (f x) : \alpha \to \alpha\)}
+                  \UnaryInfC{\(\Gamma \vdash \lambda f : \alpha \to \alpha \,.\, \lambda x: \alpha \,.\, f (f x) : (\alpha \to \alpha) \to \alpha \to \alpha\)}
+              \end{prooftree}
+        \item Prove \(x : \delta \to \delta \to \alpha,\, y : \gamma \to \alpha,\, z:\alpha \to \beta \vdash \lambda u : \delta. \lambda v:\gamma. z(yv):\delta \to \gamma \to \beta\). \\Let us abbreviate \(x : \delta \to \delta \to \alpha,\, y : \gamma \to \alpha,\, z:\alpha \to \beta\) to \(\Gamma\) to allow a printed format.
+              \begin{prooftree}
+                  \AxiomC{\(\Gamma,\, p: \delta,\, q: \gamma \vdash z : \alpha \to \beta\)}
+                  \AxiomC{\(\Gamma,\, p: \delta,\, q: \gamma \vdash y: \gamma \to \alpha\)}
+                  \AxiomC{\(\Gamma,\, p: \delta,\, q: \gamma \vdash q:\gamma\)}
+                  \BinaryInfC{\(\Gamma,\, p: \delta,\, q: \gamma \vdash yq:\alpha\)}
+                  \BinaryInfC{\(\Gamma,\, p: \delta,\, q: \gamma \vdash z(yq):\beta\)}
+                  \UnaryInfC{\(\Gamma,\, p: \delta \vdash \lambda v:\gamma. z(yv):\gamma \to \beta\)}
+                  \UnaryInfC{\(\Gamma \vdash \lambda u : \delta. \lambda v:\gamma. z(yv):\delta \to \gamma \to \beta\)}
+              \end{prooftree}
+    \end{enumerate}
 \end{example}
+
+As we have just witnessed derivations in tree-style often take too much horizontal space, alternatively we can present them in \textit{flag-style} when the context is \(\varnothing\).
+
+\begin{definition}[Flag-style derivation]
+    We display a \textit{flag} (a rectangle with a pole) for each addition to our context, in such a way that all statements next to the \textit{pole} have the contents of the \textit{flag} appended to its context, it lends itself to a more logical style of proof where our hypotheses can be easily found within the flags and our conclusions to the left of the poles.
+\end{definition}
+
+\begin{example}
+    We will rewrite the first example in flag-style to showcase its advantages.
+    \begin{flagderiv}
+        \assume{f}{f : \alpha \to \alpha}{}
+        \assume{x}{x : \alpha}{}
+        \step{l4}{x : \alpha}{(var) on \ref{x}}
+        \step{l3}{f : \alpha \to \alpha}{(var) on \ref{f}}
+        \step{l2}{f x : \alpha}{(app) on \ref{l3} and \ref{l4}}
+        \step{l1}{f (f x) : \alpha}{(app) on \ref{l2} and \ref{l3}}
+        \conclude{l0}{\lambda f : \alpha \to \alpha \,.\, \lambda x: \alpha \,.\, f (f x) : \alpha \to \alpha}{(abst) on \ref{l1}}
+        \conclude{}{\lambda f : \alpha \to \alpha \,.\, \lambda x: \alpha \,.\, f (f x) : (\alpha \to \alpha) \to \alpha \to \alpha}{(abst) on \ref{l0}}
+    \end{flagderiv}
+\end{example}
+
+
+
+
 
 \section{Legal terms and evaluation}\label{sec:stlc-properties}
 We are ready to define what we mean by legal lambda terms in simply typed lambda calculus.
@@ -1048,22 +1088,48 @@ Proving this theorem is again way harder than it looks since simple induction on
     Progress derives from theorem~\ref{thm:stlc-strong-normalization}(strong normalization) and preservation is just lemma~\ref{lemma:stlc-subject-reduction} (subject reduction).
 \end{proof}
 
+\section{PAT, propositions-as-types, proofs-as-terms}
+Typed systems add a very interesting feature to our lambda calculus that is, we are able to encode logical predicates as types via the Curry-Howard Isomorphism.
+
+More exactly, we can show that a proposition is true by exhibiting an element of the type corresponding to that proposition i.e. showing that its type is inhabited.
+
+Simply typed lambda calculus allows to encode a very limited subset of logical predicates, implication, yet it is enough to introduce the concept and give an example.
+
+Consider the proposition \(A \implies B \implies A\), proving this is true corresponds to showing that the type \(A \to B \to A\) is inhabited i.e. to find an element of this type \(\vdash M : A \to B \to A\). The following derivation in flag-style shows us an inhabitant:
+
+\begin{flagderiv}
+    \assume{x}{x : A}{}
+    \assume{y}{y : B}{}
+    \step{varx}{x : A}{(var) on \ref{x}}
+    \conclude{f1}{\lambda y : B \,.\, x : B \to A}{(abs) on \ref{varx}}
+    \conclude{}{\lambda x : A \,.\, \lambda y : B \,.\, x : A \to B \to C}{(abs) on \ref{f1}}
+\end{flagderiv}
+
+This can be translated back to a demonstration for the proposition as:
+\begin{enumerate}
+    \item [(1)] Assume \(x\) is a proof of \(A\).
+    \item [(2)] Assume \(y\) is a proof of \(B\).
+    \item [(3)] Then \(x\) is by definition a proof of \(A\).
+    \item [(4)] The function that takes in \(y\) and returns \(x\) maps a proof of \(B\) to a proof of \(A\).
+    \item [(5)] The function that takes in \(x\) and returns the function that takes in \(y\) and returns \(x\) maps a proof of \(A\) to a proof of \(B \to A\).
+\end{enumerate}
+
 \section{Encoding}
-The introduction of types came with a lot of limitations we will see in this section that some of our constructions are no longer typeable. In practical examples thid leads to some extensions being needed to obtain a system as expressive as Church's lambda calculus.
+The introduction of types came with a lot of limitations we will see in this section that some of our constructions are no longer typeable. In practical examples this leads to some extensions being needed to obtain a system as expressive as Church's lambda calculus.
 
 \subsection{Church numerals}
 Church's typed numerals are still available.
 \[\text{0 is typeable } \vdash \lambda f: \alpha \to \alpha\,.\, \lambda x : \alpha\,.\, x : (\alpha \to \alpha) \to \alpha\]
 \[\text{1 is typeable }\vdash \lambda f: \alpha \to \alpha\,.\, \lambda x : \alpha\,.\, f x : (\alpha \to \alpha) \to \alpha\]
 \[\vdots\]
-\[\text{n is typable }\vdash \lambda f: \alpha \to \alpha\,.\, \lambda x : \alpha\,.\, f^n x : (\alpha \to \alpha) \to \alpha\]
+\[\text{n is typeable }\vdash \lambda f: \alpha \to \alpha\,.\, \lambda x : \alpha\,.\, f^n x : (\alpha \to \alpha) \to \alpha\]
 So we can define the naturals \(nat_\alpha = (\alpha \to \alpha) \to \alpha\), but beware that there is a different type that corresponds to the naturals for every type \(\alpha\).
 
 \subsection{Conditionals}
 We are in a similar situation with conditionals:
 \[\operatorname{tru} \text{ is typeable } \vdash \lambda x: \alpha\,.\,\lambda y : \alpha\,.\, x: \alpha \to \alpha \to \alpha\]
 \[\operatorname{fls} \text{ is typeable } \vdash \lambda x: \alpha\,.\,\lambda y : \alpha\,.\, y: \alpha \to \alpha \to \alpha\]
-Nonetheless the dependency of \(\operatorname{tru}_\alpha\) and \(\operatorname{fls}_\alpha\) on a type \(\alpha\) makes it both inputs \underline{must} be of the same type, that means, there is no way to type a conditional whose output type is different for each branch. This particular limitation can be abridged by adding product types, as [TODO] did when introducing System F.
+Nonetheless the dependency of \(\operatorname{tru}_\alpha\) and \(\operatorname{fls}_\alpha\) on a type \(\alpha\) makes it both inputs \underline{must} be of the same type, that means, there is no way to type a conditional whose output type is different for each branch. This particular limitation can be abridged by adding sum types.
 \subsection{Pairs, N-Tuples and Lists}
 The situation is even worse when we turn our attention to pairs and lists.
 Both elements in a pair need to be of the same type for our previous implementation to be typeable.
@@ -1073,7 +1139,7 @@ Both elements in a pair need to be of the same type for our previous implementat
 
 We can make the same construction with as many elements as we desire to make fixed size arrays.
 
-Our previous implementation for lists is now untypeable, to ilustrate this let us look at our \(\operatorname{hd}\) and \(\operatorname{tl}\), suppose that \(\sigma\) is the list type whose elements are of type \(\alpha\), then \(\operatorname{hd} : \sigma \to \alpha\) while \(\operatorname{tl} : \sigma \to \sigma\).
+Our previous implementation for lists is now untypeable, to illustrate this let us look at our \(\operatorname{hd}\) and \(\operatorname{tl}\), suppose that \(\sigma\) is the list type whose elements are of type \(\alpha\), then \(\operatorname{hd} : \sigma \to \alpha\) while \(\operatorname{tl} : \sigma \to \sigma\).
 
 Yet, let us put some consideration on how we build church numerals based on their Peano representation. Lists are also inductively defined. Instead of zero and a unary function for successor we need nil and a binary cons function. Let us try this:
 \[\operatorname{nil}_{\alpha, \beta} \text{ is typeable } \vdash \lambda \operatorname{c} : \beta \to \alpha \to \alpha \,.\,  \lambda \operatorname{n}: \alpha \,.\, \operatorname{n} : (\beta \to \alpha \to \alpha) \to \alpha \to \alpha\]
@@ -1118,7 +1184,7 @@ We want to be able to update our typing rules so that we can assign a unique typ
 \section{Syntax revisited for \(\lambda 2\)}
 
 \begin{definition}[Types in \(\lambda 2\)]\label{def:l2-types}
-    \[\mathbb{T}2 = \mathbb{V} \,|\, (\mathbb{T}2 \to \mathbb{T}2) \,|\, (\forall \mathbb{V} : *\,. \mathbb{T}2)\]
+    \[\mathbb{T}2 = \mathbb{V} \,|\, (\mathbb{T}2 \to \mathbb{T}2) \,|\, (\Pi \mathbb{V} : *\,. \mathbb{T}2)\]
 \end{definition}
 
 
@@ -1133,7 +1199,7 @@ We want to be able to update our typing rules so that we can assign a unique typ
         \item Application takes precedence over \(\lambda\) abstraction.
         \item Function types (\(\to\)) take precedence over \(\forall\) abstraction.
         \item Successive abstractions, of any same kind, are implicitly from right to left.
-        \item \(\forall x: *\) may be abbreviated to \(\forall x\).
+        \item \(\Pi x: *\) may be abbreviated to \(\forall x\).
         \item \(\lambda x: *\) may be abbreviated to \(\lambda x\).
         \item In some cases, a syntax distinction between first and second order abstraction can be usefull, we will use capital \(\Lambda\) for second order abstraction as in \(\Lambda \alpha : *\) and reserve \(\lambda\) for the first order equivalent.
     \end{itemize}
@@ -1143,11 +1209,11 @@ We want to be able to update our typing rules so that we can assign a unique typ
     \begin{enumerate}
         \item \(x\) being \(x\) a term variable is a term.
         \item \(x y\) being \(x\) and \(y\) term variables is a first order application.
-        \item \(\Lambda \alpha \,.\, \lambda x : \alpha \,.\, x \) stands for \(\Lambda \alpha \,.\, (\lambda x : \alpha \,.\, x) \)
+        \item \(\Lambda \alpha \,.\, \lambda x : \alpha \,.\, x \) stands for \(\lambda \alpha : * \,.\, (\lambda x : \alpha \,.\, x) \)
         \item \((\Lambda \alpha\,.\, \lambda x : \alpha \,.\, x) \beta\) is a second order application of the general identity to the concrete type \(\beta\) i.e. it evaluates to \(\lambda x: \beta. x\).
         \item \((\lambda x: \alpha x)\) is a first order abstraction for the identity of a given type.
         \item \((\Lambda \alpha \,.\, \lambda x :\alpha \,.\, x)\) is a second order abstraction for the identity of any type.
-        \item \(\forall \alpha \,.\, \alpha \to \alpha\) stands for \(\forall \alpha \,.\, (\alpha \to \alpha)\)
+        \item \(\forall \alpha \,.\, \alpha \to \alpha\) stands for \(\Pi \alpha : * \,.\, (\alpha \to \alpha)\)
     \end{enumerate}
 \end{example}
 
@@ -1197,14 +1263,14 @@ Let us define free type variables, \(\operatorname{FTV(\sigma)}\), as being the 
               \end{prooftree}
         \item[(app\(_2\))]
               \begin{prooftree}
-                  \AxiomC{\(\Gamma \vdash M : (\forall \alpha : *\,.\, A)\)}
+                  \AxiomC{\(\Gamma \vdash M : (\Pi \alpha : *\,.\, A)\)}
                   \AxiomC{\(\Gamma \vdash B : *\)}
                   \BinaryInfC{\(\Gamma \vdash M B : A[\alpha \mapsto B]\)}
               \end{prooftree}
         \item[(abs\(_2\))]
               \begin{prooftree}
                   \AxiomC{\(\Gamma,\, \alpha : * \vdash M : A \)}
-                  \UnaryInfC{\(\Gamma \vdash \Lambda \alpha : *\,.\, M : \forall \alpha : *\,.\, A\)}
+                  \UnaryInfC{\(\Gamma \vdash \Lambda \alpha : *\,.\, M : \Pi \alpha : *\,.\, A\)}
               \end{prooftree}
     \end{enumerate}
 \end{definition}
@@ -1237,7 +1303,7 @@ With our new understanding of derivations, let us revisit now \(\alpha\)-convers
         \item[1b.] (Type abstraction renaming) \\
               \(\Lambda \sigma: * \,.\, M \cong_\alpha \Lambda \tau: *\,.\, M[\sigma \mapsto \tau]\) provided \(\tau\) does not occur in \(M\).
         \item[1c.] (Type judgement renaming) \\
-              \(\forall \sigma: *\,.\, M \cong_\alpha \forall \tau: *\,.\, M[\sigma \mapsto \tau]\) provided \(\tau\) does not occur in \(M\).
+              \(\Pi \sigma: *\,.\, M \cong_\alpha \forall \tau: *\,.\, M[\sigma \mapsto \tau]\) provided \(\tau\) does not occur in \(M\).
     \end{enumerate}
 
 \end{definition}
@@ -1267,7 +1333,7 @@ Proofs will not be revisited since they just have to be expanded to our new rule
 
 \section{Conclusions}
 TODO
-maybe mention that \(\lambda x. x x\) is typable, but \(\Omega\) is not but deciding this is not possible.
+maybe mention that \(\lambda x. x x\) is typeable, but \(\Omega\) is not but deciding this is not possible.
 
 \chapter{Types Depending on Types}\label{ch:lw}
 
@@ -1347,7 +1413,7 @@ Just like we did when on definition~\ref{def:l2-terms} we have introduced types 
     \end{enumerate}
 \end{definition}
 
-\begin{example}\(\)
+\begin{example}
     \begin{enumerate}
         \item Nat as a type constructor.
               \begin{prooftree}
@@ -1400,6 +1466,34 @@ For all possible derivations, except for rule (conv), we get  by a similar argum
 TODO
 
 \chapter{Types Depending on Terms}
+To close up all possible dependencies we are yet to account for types depending on terms, once again we take the simply typed lambda calculus as starting point.
+
+We will consider the reader has some basic knowledge of what an Abstract Data Type is (ADT for short). Informally it is some kind of blueprint for the operations relevant for a type.
+
+To illustrate the possibilities let us consider a very simple application. Suppose you have the following specification for a list type whose elements are of type \(\operatorname{T}\):
+\begin{alignat*}{3}
+     & \operatorname{nil}   & \quad : \quad & \operatorname{List}                                              \\
+     & \operatorname{cons}  & \quad : \quad & \operatorname{T} \to \operatorname{List} \to \operatorname{List} \\
+     & \operatorname{hd}    & \quad : \quad & \operatorname{List} \to \operatorname{T}                         \\
+     & \operatorname{tl}    & \quad : \quad & \operatorname{List} \to \operatorname{List}                      \\
+     & \operatorname{isNil} & \quad : \quad & \operatorname{List} \to \operatorname{Bool}
+\end{alignat*}
+If the list type were to take on account how many elements the list currently have, we'd be able to specify the following.
+\begin{alignat*}{3}
+     & \operatorname{nil}  & \quad :\quad & \operatorname{List} 0                                                                                                          \\
+     & \operatorname{cons} & \quad :\quad & \forall n : \operatorname{Nat}\,.\, \operatorname{T} \to \operatorname{List} n \to \operatorname{List} (\operatorname{succ} n) \\
+     & \operatorname{hd}   & \quad :\quad & \forall n : \operatorname{Nat}\,.\, \operatorname{List} n \to \operatorname{T}                                                 \\
+     & \operatorname{tl}   & \quad :\quad & \forall n : \operatorname{Nat}\,.\, \operatorname{List} (\operatorname{succ} n) \to \operatorname{List}                        \\
+\end{alignat*}
+This version contains more information, in particular we do not even need \(\operatorname{isNil}\) since the length is coded inside the \(\operatorname{List}\) type. Tighter type constraints help us while checking whether our implementations are correct or not.
+
+While this should be more than enough motivation for including types depending on terms, its biggest perk has been ignored.
+
+
+
+\section{Syntax revisited for \(\lambda P\)}
+
+
 
 
 \end{document}
