@@ -719,7 +719,7 @@ We can alternatively describe our types as a grammar: \(\mathbb{T} = \mathbb{V}\
 \end{definition}
 
 We now need to redefine our \(\lambda\)-terms accounting for this.
-\begin{definition}[Pre-typed \(\lambda\)-terms, \(\Lambda_\mathbb{T}\)]
+\begin{definition}[Pre-typed \(\lambda\)-terms, \(\Lambda_\mathbb{T}\)]\label{def:stlc-terms}
     Defined as a grammar by:
     \[\Lambda_\mathbb{T} = V | ((\Lambda_\mathbb{T}(\Lambda_\mathbb{T})|(\lambda V : \mathbb{T}.\Lambda_\mathbb{T})\]
 \end{definition}
@@ -1088,7 +1088,7 @@ Proving this theorem is again way harder than it looks since simple induction on
     Progress derives from theorem~\ref{thm:stlc-strong-normalization}(strong normalization) and preservation is just lemma~\ref{lemma:stlc-subject-reduction} (subject reduction).
 \end{proof}
 
-\section{PAT, propositions-as-types, proofs-as-terms}
+\section{PAT, propositions-as-types, proofs-as-terms}\label{sec:stlc-pat}
 Typed systems add a very interesting feature to our lambda calculus that is, we are able to encode logical predicates as types via the Curry-Howard Isomorphism.
 
 More exactly, we can show that a proposition is true by exhibiting an element of the type corresponding to that proposition i.e. showing that its type is inhabited.
@@ -1348,49 +1348,36 @@ Let us attempt to assign a type to \(\operatorname{nat}\), it takes a type as an
 We want to be able to evaluate them such as \[\operatorname{nat} \sigma = (\lambda \alpha \,.\, (\alpha \to \alpha) \to \alpha \to \alpha)\, \sigma \longrightarrow_\beta (\sigma \to \sigma) \to \sigma \to \sigma\] If so expressions like \(\operatorname{list} \operatorname{nat} \operatorname{bool} = (\lambda \beta \,.\, \lambda \alpha \,.\, (\beta \alpha \to \alpha) \to \alpha \to \alpha) (\lambda \alpha \,.\, (\alpha \to \alpha) \to \alpha) ( \lambda \alpha \,.\, (\alpha \to \alpha \to \alpha) \to \alpha \to \alpha \to \alpha)\) could be evaluated as part of our calculus, that is, eventually the hard work will be done by a computer.
 
 \section{Syntax revisited for \(\lambda \underline{\omega}\)}
+
 Our first goal is to distinguish this new type constructor from types themselves, to that end we introduce the following:
 
 \begin{definition}[Kinds]\label{def:lw-kinds}
     We give its definition as an abstract syntax:
-    \[\mathbb{K}\underline{\omega} = * \,|\, (\mathbb{K}\underline{\omega} \rightarrow \mathbb{K}\underline{\omega})\]
+    \[\mathbb{K}\underline{\omega} = * \,|\, (\mathbb{K}\underline{\omega} \Rightarrow \mathbb{K}\underline{\omega})\]
 \end{definition}
+
+We will use a different notation for kinds, although it can seem arbitrary helps us when stating a set of derivation rules. This way we can be more concrete on the derivation rules themselves and get shorter derivations.
+
 \begin{notation}\(\)
     \begin{itemize}
         \item Outermost parenthesis may be omitted.
         \item Kinds are right-associative.
-        \item To make a visual distinction \(\Rightarrow\) will be used for kinds even though we are always able to understand from the context whether something is a type constructor or a function type term i.e. \(\lambda x : \alpha \to \alpha\) from \(\lambda \alpha : * \Rightarrow *\).
     \end{itemize}
 \end{notation}
+
 \begin{definition}[Types, \(\mathbb{T}\underline{\omega}\)]
     Defined by the following abstract syntax:
-    \[\mathbb{T}\underline{\omega} = \mathbb{V} \,|\, (\mathbb{T}\underline{\omega} \to \mathbb{T}\underline{\omega}) \,|\, (\lambda \mathbb{V} : \mathbb{K}\underline{\omega} \,.\, \mathbb{T}\underline{\omega}) \,|\,  \]
+    \[\mathbb{T}\underline{\omega} = \mathbb{V} \,|\, (\mathbb{T}\underline{\omega} \to \mathbb{T}\underline{\omega}) \,|\, (\lambda \mathbb{V} :: \mathbb{K}\underline{\omega} \,.\, \mathbb{T}\underline{\omega}) \,|\,  \]
 \end{definition}
-Just like we did when on definition~\ref{def:l2-terms} we have introduced types that are not valid e.g. \(\alpha \beta\) does not make sense if \(\alpha: *\), we will require derivation rules that guarantee that.
+Just like we did when on definition~\ref{def:l2-terms} we have introduced types that are not valid e.g. \(\alpha \beta\) does not make sense if \(\alpha: *\), we will require derivation rules that guarantee that is enforced.
 
 \begin{definition}[Terms, \(\Lambda\underline{\omega}\)]\label{def:lw-terms}
     Defined by the following abstract syntax:
-    \[\Lambda\underline{\omega} = V \,|\, (\lambda x : \mathbb{T}\underline{\omega} \,.\, \Lambda\underline{\omega}) \,|\, (\Lambda\underline{\omega} \Lambda\underline{\omega})\]
+    \[\Lambda\underline{\omega} = V \,|\, (\Lambda\underline{\omega} \Lambda\underline{\omega}) \,|\, (\lambda V : \mathbb{T}\underline{\omega} \,.\, \Lambda\underline{\omega})\]
 \end{definition}
 
 \begin{definition}[Derivation rules for \(\lambda\underline{\omega}\)] \(\)
     \begin{enumerate}
-        \item[(var\(_k\))]\begin{prooftree}
-                  \AxiomC{\(\Gamma \vdash X : A \text{ if } X : A \in \Gamma\)}
-              \end{prooftree}
-        \item[(app\(_k\))]\begin{prooftree}
-                  \AxiomC{\(\Gamma \vdash \alpha : A \Rightarrow B\)}
-                  \AxiomC{\(\Gamma \vdash \beta : A\)}
-                  \BinaryInfC{\(\Gamma \vdash \alpha \, \beta : B\)}
-              \end{prooftree}
-        \item[(abs\(_k\))]\begin{prooftree}
-                  \AxiomC{\(\Gamma,\, X : A \vdash \alpha : B \)}
-                  \UnaryInfC{\(\Gamma \vdash \lambda X : A \,.\, \alpha : A \Rightarrow B\)}
-              \end{prooftree}
-        \item[(arr\(_k\))]\begin{prooftree}
-                  \AxiomC{\(\Gamma \vdash \alpha : *\)}
-                  \AxiomC{\(\Gamma \vdash \beta : *\)}
-                  \BinaryInfC{\(\Gamma \vdash \alpha \to \beta : *\)}
-              \end{prooftree}
         \item[(var)]\begin{prooftree}
                   \AxiomC{\(\Gamma \vdash x : \alpha \text{ if } x : \alpha \in \Gamma\)}
               \end{prooftree}
@@ -1400,56 +1387,77 @@ Just like we did when on definition~\ref{def:l2-terms} we have introduced types 
                   \BinaryInfC{\(\Gamma \vdash MN : \beta\)}
               \end{prooftree}
         \item[(abs)]\begin{prooftree}
-                  \AxiomC{\(\Gamma \vdash \alpha : *\)}
+                  \AxiomC{\(\Gamma \vdash \alpha :: *\)}
                   \AxiomC{\(\Gamma,\, x : \alpha \vdash M : \beta\)}
                   \BinaryInfC{\(\Gamma \vdash \lambda x : \alpha \,.\, M : \alpha \to \beta\)}
               \end{prooftree}
         \item[(conv)]\begin{prooftree}
                   \AxiomC{\(\Gamma \vdash M : \sigma\)}
-                  \AxiomC{\(\Gamma \vdash \tau : *\)}
+                  \AxiomC{\(\Gamma \vdash \tau :: *\)}
                   \RightLabel{If \(\sigma \cong_\beta \tau\)}
                   \BinaryInfC{\(\Gamma \vdash M : \tau\)}
               \end{prooftree}
+        \item[(var\(_k\))]\begin{prooftree}
+                  \AxiomC{\(\Gamma \vdash X :: A \text{ if } X :: A \in \Gamma\)}
+              \end{prooftree}
+        \item[(app\(_k\))]\begin{prooftree}
+                  \AxiomC{\(\Gamma \vdash \alpha :: A \Rightarrow B\)}
+                  \AxiomC{\(\Gamma \vdash \beta :: A\)}
+                  \BinaryInfC{\(\Gamma \vdash \alpha \, \beta :: B\)}
+              \end{prooftree}
+        \item[(abs\(_k\))]\begin{prooftree}
+                  \AxiomC{\(\Gamma,\, X :: A \vdash \alpha :: B \)}
+                  \UnaryInfC{\(\Gamma \vdash \lambda X :: A \,.\, \alpha :: A \Rightarrow B\)}
+              \end{prooftree}
+        \item[(arr\(_k\))]\begin{prooftree}
+                  \AxiomC{\(\Gamma \vdash \alpha :: *\)}
+                  \AxiomC{\(\Gamma \vdash \beta :: *\)}
+                  \BinaryInfC{\(\Gamma \vdash \alpha \to \beta :: *\)}
+              \end{prooftree}
     \end{enumerate}
 \end{definition}
+
+\begin{remark}
+    Suppose we did not use a special notation for denoting the type of a kind, then we would need to add conditions for our rules such as 'if X is a kind' or 'if \(x\) is a term'.
+\end{remark}
 
 \begin{example}
     \begin{enumerate}
         \item Nat as a type constructor.
               \begin{prooftree}
-                  \AxiomC{\(\alpha : *,\,\beta : * \vdash \alpha : *\)}
-                  \AxiomC{\(\alpha : * ,\,\beta : * \vdash \alpha : *\)}
-                  \BinaryInfC{\(\alpha : * ,\,\beta : * \vdash \alpha \rightarrow \alpha: *\)}
-                  \AxiomC{\(\alpha : * ,\,\beta : * \vdash \alpha : *\)}
-                  \BinaryInfC{\(\alpha : * ,\,\beta : * \vdash (\alpha \rightarrow \alpha) \rightarrow \alpha: *\)}
-                  \UnaryInfC{\(\beta : * \vdash \lambda \alpha : * \,.\, (\alpha \to \alpha) \to \alpha : * \Rightarrow *\)}
-                  \AxiomC{\(\beta : * \vdash \beta : *\)}
-                  \BinaryInfC{\(\beta : * \vdash (\lambda \alpha : * \,.\, ( \alpha \to \alpha ) \to \alpha ) \beta : *\)}
+                  \AxiomC{\(\alpha :: *,\,\beta :: * \vdash \alpha :: *\)}
+                  \AxiomC{\(\alpha :: * ,\,\beta :: * \vdash \alpha :: *\)}
+                  \BinaryInfC{\(\alpha :: * ,\,\beta :: * \vdash \alpha \rightarrow \alpha:: *\)}
+                  \AxiomC{\(\alpha :: * ,\,\beta :: * \vdash \alpha :: *\)}
+                  \BinaryInfC{\(\alpha :: * ,\,\beta :: * \vdash (\alpha \rightarrow \alpha) \rightarrow \alpha:: *\)}
+                  \UnaryInfC{\(\beta :: * \vdash \lambda \alpha :: * \,.\, (\alpha \to \alpha) \to \alpha :: * \Rightarrow *\)}
+                  \AxiomC{\(\beta :: * \vdash \beta :: *\)}
+                  \BinaryInfC{\(\beta :: * \vdash (\lambda \alpha :: * \,.\, ( \alpha \to \alpha ) \to \alpha ) \beta :: *\)}
               \end{prooftree}
         \item List as a type constructor.
               \begin{prooftree}
                   \def\defaultHypSeparation{\hskip .2 cm}
-                  \AxiomC{\(\beta : *,\, \alpha : * \vdash \beta : *\)}
-                  \AxiomC{\(\beta : *,\, \alpha : * \vdash \alpha : *\)}
-                  \BinaryInfC{\(\beta : *,\, \alpha : * \vdash \beta \to \alpha : *\)}
-                  \AxiomC{\(\beta : *,\, \alpha : * \vdash \alpha : *\)}
-                  \BinaryInfC{\(\beta : *,\, \alpha : * \vdash \beta \to \alpha \to \alpha : * \)}
-                  \AxiomC{\(\beta : *,\, \alpha : * \vdash \alpha : *\)}
-                  \BinaryInfC{\(\beta : *,\, \alpha : * \vdash (\beta \to \alpha \to \alpha) \to \alpha : *\)}
-                  \AxiomC{\(\beta: *, \, \alpha : * \vdash \alpha : *\)}
-                  \BinaryInfC{\(\beta : *,\, \alpha : * \vdash (\beta \to \alpha \to \alpha) \to \alpha \to \alpha : * \)}
-                  \UnaryInfC{\( \beta : * \vdash (\beta \to \alpha \to \alpha) \to \alpha \to \alpha : * \Rightarrow * \)}
-                  \UnaryInfC{\(\vdash \beta: *\,.\, \alpha : * \,.\, (\beta \to \alpha \to \alpha) \to \alpha \to \alpha : * \Rightarrow * \Rightarrow *\)}
+                  \AxiomC{\(\beta :: *,\, \alpha :: * \vdash \beta :: *\)}
+                  \AxiomC{\(\beta :: *,\, \alpha :: * \vdash \alpha :: *\)}
+                  \BinaryInfC{\(\beta :: *,\, \alpha :: * \vdash \beta \to \alpha :: *\)}
+                  \AxiomC{\(\beta :: *,\, \alpha :: * \vdash \alpha :: *\)}
+                  \BinaryInfC{\(\beta :: *,\, \alpha :: * \vdash \beta \to \alpha \to \alpha :: * \)}
+                  \AxiomC{\(\beta :: *,\, \alpha :: * \vdash \alpha :: *\)}
+                  \BinaryInfC{\(\beta :: *,\, \alpha :: * \vdash (\beta \to \alpha \to \alpha) \to \alpha :: *\)}
+                  \AxiomC{\(\beta:: *, \, \alpha :: * \vdash \alpha :: *\)}
+                  \BinaryInfC{\(\beta :: *,\, \alpha :: * \vdash (\beta \to \alpha \to \alpha) \to \alpha \to \alpha :: * \)}
+                  \UnaryInfC{\( \beta :: * \vdash (\beta \to \alpha \to \alpha) \to \alpha \to \alpha :: * \Rightarrow * \)}
+                  \UnaryInfC{\(\vdash \beta:: *\,.\, \alpha :: * \,.\, (\beta \to \alpha \to \alpha) \to \alpha \to \alpha :: * \Rightarrow * \Rightarrow *\)}
               \end{prooftree}
         \item \(\operatorname{List} (\operatorname{Nat} \alpha) \alpha\)  as a type.
               \begin{prooftree}
-                  \AxiomC{\(\alpha : * \vdash \operatorname{List} : * \Rightarrow * \Rightarrow *\)}
-                  \AxiomC{\(\alpha : * \vdash \operatorname{Nat} : * \Rightarrow *\)}
-                  \AxiomC{\(\alpha : * \vdash \alpha : *\)}
-                  \BinaryInfC{\(\vdash \operatorname{Nat} \alpha: *\)}
-                  \BinaryInfC{\(\alpha : * \vdash \operatorname{List} (\operatorname{Nat} \alpha) : * \Rightarrow *\)}
-                  \AxiomC{\(\alpha : * \vdash \alpha : *\)}
-                  \BinaryInfC{\(\alpha : * \vdash \operatorname{List} (\operatorname{Nat} \alpha) \alpha: *\)}
+                  \AxiomC{\(\alpha :: * \vdash \operatorname{List} :: * \Rightarrow * \Rightarrow *\)}
+                  \AxiomC{\(\alpha :: * \vdash \operatorname{Nat} :: * \Rightarrow *\)}
+                  \AxiomC{\(\alpha :: * \vdash \alpha :: *\)}
+                  \BinaryInfC{\(\vdash \operatorname{Nat} \alpha:: *\)}
+                  \BinaryInfC{\(\alpha :: * \vdash \operatorname{List} (\operatorname{Nat} \alpha) :: * \Rightarrow *\)}
+                  \AxiomC{\(\alpha :: * \vdash \alpha :: *\)}
+                  \BinaryInfC{\(\alpha :: * \vdash \operatorname{List} (\operatorname{Nat} \alpha) \alpha:: *\)}
               \end{prooftree}
     \end{enumerate}
 \end{example}
@@ -1478,22 +1486,127 @@ To illustrate the possibilities let us consider a very simple application. Suppo
      & \operatorname{tl}    & \quad : \quad & \operatorname{List} \to \operatorname{List}                      \\
      & \operatorname{isNil} & \quad : \quad & \operatorname{List} \to \operatorname{Bool}
 \end{alignat*}
-If the list type were to take on account how many elements the list currently have, we'd be able to specify the following.
+
+If we were to allow the type \(\operatorname{List}\) to depend on its length we would have a family of types \(\operatorname{List}_i \) where each member of the family denotes the lists of \(i\) elements. If we were to consider this family of types as a permitted type for our type system, we would have the following extended signature:
 \begin{alignat*}{3}
-     & \operatorname{nil}  & \quad :\quad & \operatorname{List} 0                                                                                                          \\
-     & \operatorname{cons} & \quad :\quad & \forall n : \operatorname{Nat}\,.\, \operatorname{T} \to \operatorname{List} n \to \operatorname{List} (\operatorname{succ} n) \\
-     & \operatorname{hd}   & \quad :\quad & \forall n : \operatorname{Nat}\,.\, \operatorname{List} n \to \operatorname{T}                                                 \\
-     & \operatorname{tl}   & \quad :\quad & \forall n : \operatorname{Nat}\,.\, \operatorname{List} (\operatorname{succ} n) \to \operatorname{List}                        \\
+     & \operatorname{nil}  & \quad :\quad & \operatorname{List} 0                                                                                                      \\
+     & \operatorname{cons} & \quad :\quad & \Pi n : \operatorname{Nat}\,.\, \operatorname{T} \to \operatorname{List} n \to \operatorname{List} (\operatorname{succ} n) \\
+     & \operatorname{hd}   & \quad :\quad & \Pi n : \operatorname{Nat}\,.\, \operatorname{List} n \to \operatorname{T}                                                 \\
+     & \operatorname{tl}   & \quad :\quad & \Pi n : \operatorname{Nat}\,.\, \operatorname{List} (\operatorname{succ} n) \to \operatorname{List}                        \\
 \end{alignat*}
 This version contains more information, in particular we do not even need \(\operatorname{isNil}\) since the length is coded inside the \(\operatorname{List}\) type. Tighter type constraints help us while checking whether our implementations are correct or not.
 
 While this should be more than enough motivation for including types depending on terms, its biggest perk has been ignored.
 
+Recall when proofs-as-terms were first presented in section~\ref{sec:stlc-pat}, at that point we paid little attention to it since we only had implication at our disposal, but consider what types depending on terms could add to this.
 
+Consider \(S_l\) to be a proposition for each \(List\) that tells whether said list is sorted, using the propositions-as-types analogue, this is itself a type depending on the term \(l\) i.e. \(\forall l : \operatorname{List} \,.\, S_l\) is the logical predicate 'to be sorted' for lists.
+
+This is an encoding of \(\forall x \in X\) where we take \(x\) as an element of a bigger set \(X\), the \textit{universal quantifier} our logical framework was missing. We are able to code a very simple logic, \textit{minimal predicate logic} in this system. This is why it is commonly called \(\lambda P\) where the 'P' stands for predicate.
 
 \section{Syntax revisited for \(\lambda P\)}
+We will use the same three distinctions from \(\lambda\underline{\omega}\) with small modifications. We first take the terms just as they were introduced in \ref{def:stlc-terms}.
+
+\begin{definition}[Terms, \(\Lambda\underline{\omega}\)]\label{def:lp-terms}
+    Defined by the following abstract syntax:
+    \[\Lambda_P = V \,|\, (\Lambda_P \Lambda_P) \,|\, (\lambda V : \mathbb{T}_P \,.\, \Lambda_P)\]
+\end{definition}
+We still need to differentiate proper types from type constructors for our inference rules to that end we reintroduce kinds.
+\begin{definition}[Kinds]\label{def:lp-kinds}
+    We give its definition as an abstract syntax:
+    \[\mathbb{K}_P = * \,|\, (\mathbb{T}_P \Rightarrow \mathbb{K}_P)\]
+\end{definition}
+\begin{notation}\(\)
+    \begin{itemize}
+        \item Outermost parenthesis may be omitted.
+        \item Kinds are right-associative.
+        \item To make a visual distinction \(\Rightarrow\) will be used for kinds even though we are always able to understand from the context whether something is a type constructor or a function type term i.e. \(\lambda x : \alpha \to \alpha\) from \(\lambda \alpha : * \Rightarrow *\).
+    \end{itemize}
+\end{notation}
+
+One interesting difference here is that \(\to\)-types are no longer included. In previous chapters we always had \( \alpha \to \beta\) as the type of terms that when given an element of type \(\alpha\) return an element of type \(\beta\). Here that role can be performed just by taking the term in the \(\Pi\) abstraction not dependent on the abstracted value i.e. \(\lambda x : \alpha. M\) where \(x \not \in \operatorname{FV}(M)\)
+
+\begin{definition}[Types, \(\mathbb{T}\underline{\omega}\)]
+    Defined by the following abstract syntax:
+    \[\mathbb{T}\underline{\omega} = \mathbb{V} \,|\, (\lambda \mathbb{V} : \mathbb{K}\underline{\omega} \,.\, \mathbb{T}\underline{\omega})\]
+\end{definition}
+Just like we did when on definition~\ref{def:l2-terms} we have introduced types that are not valid e.g. \(\alpha \beta\) does not make sense if \(\alpha: *\), we will require derivation rules that guarantee that.
 
 
+\begin{definition}[Derivation rules for \(\lambda\underline{\omega}\)] \(\)
+    \begin{enumerate}
+        \item[(var\(_k\))]\begin{prooftree}
+                  \AxiomC{\(\Gamma \vdash X :: A \text{ if } X :: A \in \Gamma\)}
+              \end{prooftree}
+        \item[(app\(_k\))]\begin{prooftree}
+                  \AxiomC{\(\Gamma,\, x : \alpha \vdash M :: \alpha \Rightarrow \beta\)}
+                  \AxiomC{\(\Gamma \vdash N : \alpha \)}
+                  \BinaryInfC{\(\Gamma \vdash MN :: \beta [ x \mapsto N]\)}
+              \end{prooftree}
+        \item[(abs\(_k\))]\begin{prooftree}
+                  \AxiomC{\(\Gamma,\, x : \alpha \vdash M :: A\)}
+                  \UnaryInfC{\(\Gamma \vdash \Pi x : \alpha \,.\, M :: \alpha \Rightarrow A\)}
+              \end{prooftree}
+        \item[(var)]\begin{prooftree}
+                  \AxiomC{\(\Gamma \vdash x : \alpha \text{ if } x : \alpha \in \Gamma\)}
+              \end{prooftree}
+        \item[(app)]\begin{prooftree}
+                  \AxiomC{\(\Gamma \vdash M : \Pi x : \alpha. B\)}
+                  \AxiomC{\(\Gamma \vdash N : \alpha\)}
+                  \BinaryInfC{\(\Gamma \vdash MN : B[x \mapsto N]\)}
+              \end{prooftree}
+        \item[(abs)]\begin{prooftree}
+                  \AxiomC{\(\Gamma,\, x : \alpha \vdash \beta : B \)}
+                  \UnaryInfC{\(\Gamma \vdash \lambda x : \alpha \,.\, \beta : \Pi x: \alpha\,.\, B\)}
+              \end{prooftree}
+        \item[(conv??)]\begin{prooftree}
+                  \AxiomC{\(\Gamma \vdash M : \sigma\)}
+                  \AxiomC{\(\Gamma \vdash \tau :: *\)}
+                  \RightLabel{If \(\sigma \cong_\beta \tau\)}
+                  \BinaryInfC{\(\Gamma \vdash M : \tau\)}
+              \end{prooftree}
+    \end{enumerate}
+\end{definition}
+\begin{example}
+    \begin{enumerate}
+        \item Let us try to prove something easy at first \(\forall x \in A \quad P_x \implies P_x\):
+    \end{enumerate}
+\end{example}
 
+\chapter{Calculus of Constructions}
+At this point we have introduced all individual extensions that together conform what is called as the \textit{lambda cube}. We will skip intermediate extensions and go ahead with the 'top' of the cube, the Calculus of Constructions or \(\lambda C\)
+
+We will allow all previous extensions virtually equating the role of types and terms, therefore we can just reason about \textit{expressions}.
+
+\begin{definition}[Expresions in \(\lambda C\)]
+
+\end{definition}
+\begin{figure}
+    \centering
+    \caption{Lambda Cube}
+    \label{fig:lambda-cube}
+    \begin{tikzpicture}
+        \node (S) at (0, 0) {\(\lambda\!\!\to\)};
+        \node (F) at (5, 0) {\(\lambda 2\)};
+        \node (C) at (0, 5) {\(\lambda P\)};
+        \node (W) at (3, 2) {\(\lambda\underline{\omega}\)};
+        \node (FW) at (8, 2) {};
+        \node (CW) at (3, 7) {};
+        \node (CF) at (5, 5) {};
+        \node (CC) at (8, 7) {\(\lambda C\)};
+        \draw[->] (S) -- (F);
+        \draw[->] (S) -- (C);
+        \draw[->, dashed] (S) -- (W);
+        \draw[->, dashed] (W) -- (FW);
+        \draw[->, dashed] (W) -- (CW);
+        \draw[->] (C) -- (CW);
+        \draw[->] (F) -- (FW);
+        \draw[->] (C) -- (CF);
+        \draw[->] (F) -- (CF);
+        \draw[->] (CF) -- (CC);
+        \draw[->] (FW) -- (CC);
+        \draw[->] (CW) -- (CC);
+    \end{tikzpicture}
+\end{figure}
 
 \end{document}
