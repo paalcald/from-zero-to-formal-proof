@@ -1,4 +1,5 @@
 \documentclass[fleqn]{book}
+\usepackage{graphicx}
 \usepackage{parskip}
 \usepackage{amssymb}
 \usepackage{amsthm}
@@ -20,6 +21,9 @@
 \newtheorem{example}[theorem]{\translatable{Examples}{Ejemplos}}
 \newtheorem{lemma}[theorem]{\translatable{Lemma}{Lema}}
 \newtheorem{corollary}[theorem]{\translatable{Corollary}{Corolario}}
+\newenvironment{scprooftree}[1]%
+  {\gdef\scalefactor{#1}\begin{center}\proofSkipAmount \leavevmode}%
+  {\scalebox{\scalefactor}{\DisplayProof}\proofSkipAmount \end{center} }
 \newcommand{\longtwoheadrightarrow}
      {\relbar\joinrel\twoheadrightarrow}
 \title{\translatable{Type Theory}{Teoria de Tipos}}
@@ -86,6 +90,7 @@ Nuestro primer paso será obtener una teoría simple que nos permita representar
     {Nuestra base puede ser cualquier colección, no hay necesidad para los conjuntos propios de la teoría de conjuntos ya que no tenen relevancia en nuestros cálculos son meramente etiquetas. Caracteres, números, cadenas de 1s y 0s etc. Tomaremos las variables comunmente usadas en matemáticas \(x, x_0, x_1 , \dots , x_n , a \dots\).}
 \end{remark}
 \begin{notation}
+    \label{not:utlc-basic}
     \translatable
     {The following conventions can be used in order to remove excess writing.}
     {Las siguientes convenciones pueden ser usadas para ahorrar escritura.}
@@ -146,6 +151,7 @@ Nuestro primer paso será obtener una teoría simple que nos permita representar
 \end{remark}
 
 \begin{notation}
+    \label{not:utlc-tree}
     \translatable
     {The labeling on the nodes will denote the constructor used.}
     {El etiquetado en los nodos denotará el constructor usado.}
@@ -1330,7 +1336,9 @@ We start with an infinite set of \textit{type variables}: \(\mathbb{V} = \{\alph
 
 We can alternatively describe our types as a grammar: \(\mathbb{T} = \mathbb{V}\,|\, \mathbb{T} \to \mathbb{T}\).
 \begin{notation} \(\)
+    \label{not:stlc-basic}
     \begin{enumerate}
+        \item Every previous notation from ~\ref{not:utlc-basic}
         \item Greek alphabet in lower case will be used for types.
         \item Latin alphabet in lower case will be used for (ordinary) variables.
         \item Outermost parenthesis may be omitted.
@@ -1353,6 +1361,7 @@ We now need to redefine our \(\lambda\)-terms accounting for this.
     \[\Lambda_\mathbb{T} = V | ((\Lambda_\mathbb{T}(\Lambda_\mathbb{T})|(\lambda V : \mathbb{T}.\Lambda_\mathbb{T})\]
 \end{definition}
 \begin{notation}
+    \label{not:stlc-bound-types}
     The types of \textit{bound variables} will be given immediately after their appearance as in \(\lambda x : \alpha . x\).
 \end{notation}
 Let us consider in regular calculus the division function for natural numbers \(f(x, y) = \frac{x}{y}\), the way to make sense of it at \(y = 0\) is to say that is not defined at that point, that is, its type is \(f : \mathbb{N} \times ()\mathbb{N} \setminus \{0\}\).
@@ -1770,6 +1779,14 @@ Not only that, this limitation on the object of discourse to \textit{legal} \(\l
     Progress derives from theorem~\ref{thm:stlc-strong-normalization}(strong normalization) and preservation is just lemma~\ref{lemma:stlc-subject-reduction} (subject reduction).
 \end{proof}
 
+\subsection{The three big questions in type theory}
+Most questions regarding a judgement in type theory revolve arround the following three notions.
+\begin{enumerate}
+    \item[Typability] Find out wether a term \(t\) is legal, i.e. to find a context \(\Gamma\) and a type \(\sigma\) such that \(\Gamma \vdash t : \sigma\).
+    \item[Type-Checking] Given a term \(t\), a type \(\sigma\) and a context \(\Gamma\) check that \(\Gamma \vdash t : \sigma\) is legal.
+    \item[Term Finding] Given a context \(\Gamma\) and a type \(\sigma\) check that there exists a term \(t\) such that the type \(\sigma\) is inhabited.
+\end{enumerate}
+
 \section{PAT, propositions-as-types, proofs-as-terms}\label{sec:stlc-pat}
 Typed systems add a very interesting feature to our lambda calculus that is, we are able to encode logical predicates as types via the Curry-Howard Isomorphism.
 
@@ -1846,11 +1863,46 @@ This would imply \(\alpha = \alpha \to \beta\) and there is no way to for such a
 
 But again it is not the case that there exist some other way to encode recursion, by definition recursion can be non-terminating but theorem~\ref{thm:stlc-strong-normalization} told us that we can only encode terminating functions in our simply typed lambda calculus, so there is no recursion in our system.
 
+
 \section{Conclusions}
-TODO
+We have finished the first goal of out journey towards encoding logical propositions. The simply typed lambda calculus allows us to encode a wide range of mathematical objects, still there have a lot of limitations if compared with the most extended mathematical foundations of set theory, towards that end we will expand the capabilities of typed lambda calculus exploring the lambda cube.
 
+There are a lot more extensions that can be included depending on the goal that we will not be able to explore. Nonetheless special attention should be put on \textit{substructural type systems} from the computing standpoint since they help us encode memory allocation and thus write safer code.
 
-\chapter{Terms Depending on Types}\label{ch:l2}
+This and more extensions can be found in |Pierce, Benjamin C. (ed.). Advanced Topics in Types and Programming Languages (PDF). MIT Press. pp. 3–43. ISBN 0-262-16228-8 |
+
+\chapter{Intermediate extensions an the lambda cube}
+At this point we will introduce all individual extensions that together conform what is called as the \textit{lambda cube} Figure~\ref{fig:lambda-cube}. We will not elaborate too much on intermediate extensions to focus on the Calculus of Constructions or \(\lambda C\) in the next chapter, nonetheless how all extensions are formed and what they intend to provide is of enough importance to justify nome atention.
+
+\begin{figure}
+    \centering
+    \caption{Lambda Cube}
+    \label{fig:lambda-cube}
+    \begin{tikzpicture}
+        \node (S) at (0, 0) {\(\lambda\!\!\to\)};
+        \node (F) at (5, 0) {\(\lambda 2\)};
+        \node (C) at (0, 5) {\(\lambda P\)};
+        \node (W) at (3, 2) {\(\lambda\underline{\omega}\)};
+        \node (FW) at (8, 2) {};
+        \node (CW) at (3, 7) {};
+        \node (CF) at (5, 5) {};
+        \node (CC) at (8, 7) {\(\lambda C\)};
+        \draw[->] (S) -- (F);
+        \draw[->] (S) -- (C);
+        \draw[->, dashed] (S) -- (W);
+        \draw[->, dashed] (W) -- (FW);
+        \draw[->, dashed] (W) -- (CW);
+        \draw[->] (C) -- (CW);
+        \draw[->] (F) -- (FW);
+        \draw[->] (C) -- (CF);
+        \draw[->] (F) -- (CF);
+        \draw[->] (CF) -- (CC);
+        \draw[->] (FW) -- (CC);
+        \draw[->] (CW) -- (CC);
+    \end{tikzpicture}
+\end{figure}
+
+\section{Terms Depending on Types, \(\lambda 2\)}\label{ch:l2}
 
 A recurring issue we have had when encoding in simply typed lambda calculus is that most primitives where dependent on a type, in this chapter our efforts will be towards fixing that.
 
@@ -1863,7 +1915,7 @@ These new terms that are dependent on types still need to be given a type prior 
 We want to be able to update our typing rules so that we can assign a unique type to these \(\Gamma \vdash id : \sigma\), in other words, we need some notation to say "the type of the identity is \(\alpha \to \alpha\) for every possible type \(\alpha\).
 
 
-\section{Syntax revisited for \(\lambda 2\)}
+\subsection{Syntax revisited for \(\lambda 2\)}
 
 \begin{definition}[Types in \(\lambda 2\)]\label{def:l2-types}
     \[\mathbb{T}2 = \mathbb{V} \,|\, (\mathbb{T}2 \to \mathbb{T}2) \,|\, (\Pi \mathbb{V} : *\,. \mathbb{T}2)\]
@@ -1875,6 +1927,7 @@ We want to be able to update our typing rules so that we can assign a unique typ
 \end{definition}
 
 \begin{notation}\(\)
+    \label{not:l2-basic}
     \begin{itemize}
         \item Outermost parenthesis may be omitted.
         \item Successive applications are implicitly from left to right.
@@ -2008,16 +2061,12 @@ The same must now be done for \(\beta\)-reduction.
     \end{enumerate}
 \end{example}
 
-\section{Properties of \(\lambda\)2}
+\subsection{Properties of \(\lambda\)2}
 Every theorem from section~\ref{sec:stlc-properties} still holds except for \ref{lemma:stlc-context-perm} that as mentioned in example~\ref{ex:l2-context-examples}~\ref{ex:l2-context-permutation} now requires the permutation to be a \(\lambda2\)-context, i.e. type variables must be defined prior to any term variable of said type.
 
 Proofs will not be revisited since they just have to be expanded to our new rules for derivation and \(\beta\)-reduction.
 
-\section{Conclusions}
-TODO
-maybe mention that \(\lambda x. x x\) is typeable, but \(\Omega\) is not but deciding this is not possible.
-
-\chapter{Types Depending on Types}\label{ch:lw}
+\section{Types Depending on Types, \(\lambda_{\underline{\omega}}\)}\label{ch:lw}
 
 In the last chapter we turned our attention to types depending on terms to help polymorphic terms to be an intrinsic part of our calculus.
 
@@ -2029,7 +2078,7 @@ Let us attempt to assign a type to \(\operatorname{nat}\), it takes a type as an
 
 We want to be able to evaluate them such as \[\operatorname{nat} \sigma = (\lambda \alpha \,.\, (\alpha \to \alpha) \to \alpha \to \alpha)\, \sigma \longrightarrow_\beta (\sigma \to \sigma) \to \sigma \to \sigma\] If so expressions like \(\operatorname{list} \operatorname{nat} \operatorname{bool} = (\lambda \beta \,.\, \lambda \alpha \,.\, (\beta \alpha \to \alpha) \to \alpha \to \alpha) (\lambda \alpha \,.\, (\alpha \to \alpha) \to \alpha) ( \lambda \alpha \,.\, (\alpha \to \alpha \to \alpha) \to \alpha \to \alpha \to \alpha)\) could be evaluated as part of our calculus, that is, eventually the hard work will be done by a computer.
 
-\section{Syntax revisited for \(\lambda \underline{\omega}\)}
+\subsection{Syntax revisited for \(\lambda \underline{\omega}\)}
 
 Our first goal is to distinguish this new type constructor from types themselves, to that end we introduce the following:
 
@@ -2041,6 +2090,7 @@ Our first goal is to distinguish this new type constructor from types themselves
 We will use a different notation for kinds, although it can seem arbitrary helps us when stating a set of derivation rules. This way we can be more concrete on the derivation rules themselves and get shorter derivations.
 
 \begin{notation}\(\)
+    \label{not:kinds}
     \begin{itemize}
         \item Outermost parenthesis may be omitted.
         \item Kinds are right-associative.
@@ -2117,8 +2167,8 @@ Just like we did when on definition~\ref{def:l2-terms} we have introduced types 
                   \BinaryInfC{\(\beta :: * \vdash (\lambda \alpha :: * \,.\, ( \alpha \to \alpha ) \to \alpha ) \beta :: *\)}
               \end{prooftree}
         \item List as a type constructor.
-              \begin{prooftree}
-                  \def\defaultHypSeparation{\hskip .2 cm}
+              \begin{scprooftree}{.9}
+                  \def\defaultHypSeparation{\hskip .02 cm}
                   \AxiomC{\(\beta :: *,\, \alpha :: * \vdash \beta :: *\)}
                   \AxiomC{\(\beta :: *,\, \alpha :: * \vdash \alpha :: *\)}
                   \BinaryInfC{\(\beta :: *,\, \alpha :: * \vdash \beta \to \alpha :: *\)}
@@ -2130,7 +2180,7 @@ Just like we did when on definition~\ref{def:l2-terms} we have introduced types 
                   \BinaryInfC{\(\beta :: *,\, \alpha :: * \vdash (\beta \to \alpha \to \alpha) \to \alpha \to \alpha :: * \)}
                   \UnaryInfC{\( \beta :: * \vdash (\beta \to \alpha \to \alpha) \to \alpha \to \alpha :: * \Rightarrow * \)}
                   \UnaryInfC{\(\vdash \beta:: *\,.\, \alpha :: * \,.\, (\beta \to \alpha \to \alpha) \to \alpha \to \alpha :: * \Rightarrow * \Rightarrow *\)}
-              \end{prooftree}
+              \end{scprooftree}
         \item \(\operatorname{List} (\operatorname{Nat} \alpha) \alpha\)  as a type.
               \begin{prooftree}
                   \AxiomC{\(\alpha :: * \vdash \operatorname{List} :: * \Rightarrow * \Rightarrow *\)}
@@ -2144,7 +2194,7 @@ Just like we did when on definition~\ref{def:l2-terms} we have introduced types 
     \end{enumerate}
 \end{example}
 
-\section{Properties of \(\lambda\underline{\omega}\)}
+\subsection{Properties of \(\lambda\underline{\omega}\)}
 The system \(\lambda\underline{\omega}\) satisfies all properties from section~\ref{sec:stlc-properties} except for \ref{lemma:stlc-unique-types} where we have to account for \(\beta\)-equivalence.
 
 \begin{definition}[Uniqueness of types up to \(\beta\)-equivalence]
@@ -2152,10 +2202,8 @@ The system \(\lambda\underline{\omega}\) satisfies all properties from section~\
 \end{definition}
 \proof
 For all possible derivations, except for rule (conv), we get  by a similar argument as in ~\ref{lemma:stlc-unique-types} that \(B = C\) what implies \(B \cong_\beta C\), in the case where we got the (conv) rule we get \(B \cong_\beta C\).
-\section{Conclusions}
-TODO
 
-\chapter{Types Depending on Terms}
+\section{Types Depending on Terms, \(\lambda P\)}\label{ch:lp}
 To close up all possible dependencies we are yet to account for types depending on terms, once again we take the simply typed lambda calculus as starting point.
 
 We will consider the reader has some basic knowledge of what an Abstract Data Type is (ADT for short). Informally it is some kind of blueprint for the operations relevant for a type.
@@ -2186,48 +2234,48 @@ Consider \(S_l\) to be a proposition for each \(List\) that tells whether said l
 
 This is an encoding of \(\forall x \in X\) where we take \(x\) as an element of a bigger set \(X\), the \textit{universal quantifier} our logical framework was missing. We are able to code a very simple logic, \textit{minimal predicate logic} in this system. This is why it is commonly called \(\lambda P\) where the 'P' stands for predicate.
 
-\section{Syntax revisited for \(\lambda P\)}
+\subsection{Syntax revisited for \(\lambda P\)}
 We will use the same three distinctions from \(\lambda\underline{\omega}\) with small modifications. We first take the terms just as they were introduced in \ref{def:stlc-terms}.
 
-\begin{definition}[Terms, \(\Lambda\underline{\omega}\)]\label{def:lp-terms}
+\begin{definition}[Terms, \(\Lambda P\)]\label{def:lp-terms}
     Defined by the following abstract syntax:
     \[\Lambda_P = V \,|\, (\Lambda_P \Lambda_P) \,|\, (\lambda V : \mathbb{T}_P \,.\, \Lambda_P)\]
 \end{definition}
 We still need to differentiate proper types from type constructors for our inference rules to that end we reintroduce kinds.
 \begin{definition}[Kinds]\label{def:lp-kinds}
     We give its definition as an abstract syntax:
-    \[\mathbb{K}_P = * \,|\, (\mathbb{T}_P \Rightarrow \mathbb{K}_P)\]
+    \[\mathbb{K}_P = * \,|\, (\mathbb{T}_P \to \mathbb{K}_P)\]
 \end{definition}
 \begin{notation}\(\)
+    \label{not:lp-basic}
     \begin{itemize}
         \item Outermost parenthesis may be omitted.
         \item Kinds are right-associative.
-        \item To make a visual distinction \(\Rightarrow\) will be used for kinds even though we are always able to understand from the context whether something is a type constructor or a function type term i.e. \(\lambda x : \alpha \to \alpha\) from \(\lambda \alpha : * \Rightarrow *\).
     \end{itemize}
 \end{notation}
 
 One interesting difference here is that \(\to\)-types are no longer included. In previous chapters we always had \( \alpha \to \beta\) as the type of terms that when given an element of type \(\alpha\) return an element of type \(\beta\). Here that role can be performed just by taking the term in the \(\Pi\) abstraction not dependent on the abstracted value i.e. \(\lambda x : \alpha. M\) where \(x \not \in \operatorname{FV}(M)\)
 
-\begin{definition}[Types, \(\mathbb{T}\underline{\omega}\)]
+\begin{definition}[Types, \(\mathbb{T}_{P}\)]
     Defined by the following abstract syntax:
-    \[\mathbb{T}\underline{\omega} = \mathbb{V} \,|\, (\lambda \mathbb{V} : \mathbb{K}\underline{\omega} \,.\, \mathbb{T}\underline{\omega})\]
+    \[\mathbb{T}_P = \mathbb{V} \,|\, (\Pi \mathbb{V} : \mathbb{K}_P \,.\, \mathbb{T}_P)\]
 \end{definition}
 Just like we did when on definition~\ref{def:l2-terms} we have introduced types that are not valid e.g. \(\alpha \beta\) does not make sense if \(\alpha: *\), we will require derivation rules that guarantee that.
 
 
-\begin{definition}[Derivation rules for \(\lambda\underline{\omega}\)] \(\)
+\begin{definition}[Derivation rules for \(\lambda P\)] \(\)
     \begin{enumerate}
         \item[(var\(_k\))]\begin{prooftree}
                   \AxiomC{\(\Gamma \vdash X :: A \text{ if } X :: A \in \Gamma\)}
               \end{prooftree}
         \item[(app\(_k\))]\begin{prooftree}
-                  \AxiomC{\(\Gamma,\, x : \alpha \vdash M :: \alpha \Rightarrow \beta\)}
+                  \AxiomC{\(\Gamma,\, x : \alpha \vdash M :: \alpha \rightarrow \beta\)}
                   \AxiomC{\(\Gamma \vdash N : \alpha \)}
                   \BinaryInfC{\(\Gamma \vdash MN :: \beta [ x \mapsto N]\)}
               \end{prooftree}
         \item[(abs\(_k\))]\begin{prooftree}
                   \AxiomC{\(\Gamma,\, x : \alpha \vdash M :: A\)}
-                  \UnaryInfC{\(\Gamma \vdash \Pi x : \alpha \,.\, M :: \alpha \Rightarrow A\)}
+                  \UnaryInfC{\(\Gamma \vdash \Pi x : \alpha \,.\, M :: \alpha \to A\)}
               \end{prooftree}
         \item[(var)]\begin{prooftree}
                   \AxiomC{\(\Gamma \vdash x : \alpha \text{ if } x : \alpha \in \Gamma\)}
@@ -2241,7 +2289,7 @@ Just like we did when on definition~\ref{def:l2-terms} we have introduced types 
                   \AxiomC{\(\Gamma,\, x : \alpha \vdash \beta : B \)}
                   \UnaryInfC{\(\Gamma \vdash \lambda x : \alpha \,.\, \beta : \Pi x: \alpha\,.\, B\)}
               \end{prooftree}
-        \item[(conv??)]\begin{prooftree}
+        \item[(conv)]\begin{prooftree}
                   \AxiomC{\(\Gamma \vdash M : \sigma\)}
                   \AxiomC{\(\Gamma \vdash \tau :: *\)}
                   \RightLabel{If \(\sigma \cong_\beta \tau\)}
@@ -2249,46 +2297,175 @@ Just like we did when on definition~\ref{def:l2-terms} we have introduced types 
               \end{prooftree}
     \end{enumerate}
 \end{definition}
-\begin{example}
-    \begin{enumerate}
-        \item Let us try to prove something easy at first \(\forall x \in A \quad P_x \implies P_x\):
-    \end{enumerate}
-\end{example}
+
+At this point we would list all properties and theorems involving this extension along with examples but this time we will postpone it along with the logical encodings it provides. The motif is simple, we are really close to our goal of forming a system able to encode propositional logic when we put all extensions together and this detour could be confusing because of the limitations \(\lambda C\) provides such as no terms depending on either terms or types.
 
 \chapter{Calculus of Constructions}
-At this point we have introduced all individual extensions that together conform what is called as the \textit{lambda cube}. We will skip intermediate extensions and go ahead with the 'top' of the cube, the Calculus of Constructions or \(\lambda C\)
-
+\section{Syntax for \(\lambda C\)}
 We will allow all previous extensions virtually equating the role of types and terms, therefore we can just reason about \textit{expressions}.
 
-\begin{definition}[Expresions in \(\lambda C\)]
+These \textit{expressions} also include what we used to clasify as kinds, let us denote \(\mathcal{P}\) for the kind(or type) of all types (the letter 'P' here stands for \textit{propositions} since we will focus on a terms as propositions, propositions as proofs approach) while \(\mathcal{U}\) (where 'U' stands for \textit{universe}) will denote the kind(or type) of \(\mathcal{P}\) as to avoid circularity.
 
+\begin{remark}
+    Is often common to find literature using \(\star\) instead of \(\mathcal{P}\) and \(\square\) instead of \(\mathcal{U}\)
+\end{remark}
+\begin{definition}[Expresions in \(\lambda C\)]
+    \[\mathcal{E} = V \,|\, \mathcal{P} \,|\, \mathcal{U} \,|\, (\mathcal{E}\mathcal{E}) \,|\, (\lambda V:\mathcal{E}\,.\,\mathcal{E}) \,|\, (\Pi V: \mathcal{E}\,.\,\mathcal{E})\]
 \end{definition}
-\begin{figure}
-    \centering
-    \caption{Lambda Cube}
-    \label{fig:lambda-cube}
-    \begin{tikzpicture}
-        \node (S) at (0, 0) {\(\lambda\!\!\to\)};
-        \node (F) at (5, 0) {\(\lambda 2\)};
-        \node (C) at (0, 5) {\(\lambda P\)};
-        \node (W) at (3, 2) {\(\lambda\underline{\omega}\)};
-        \node (FW) at (8, 2) {};
-        \node (CW) at (3, 7) {};
-        \node (CF) at (5, 5) {};
-        \node (CC) at (8, 7) {\(\lambda C\)};
-        \draw[->] (S) -- (F);
-        \draw[->] (S) -- (C);
-        \draw[->, dashed] (S) -- (W);
-        \draw[->, dashed] (W) -- (FW);
-        \draw[->, dashed] (W) -- (CW);
-        \draw[->] (C) -- (CW);
-        \draw[->] (F) -- (FW);
-        \draw[->] (C) -- (CF);
-        \draw[->] (F) -- (CF);
-        \draw[->] (CF) -- (CC);
-        \draw[->] (FW) -- (CC);
-        \draw[->] (CW) -- (CC);
-    \end{tikzpicture}
-\end{figure}
+
+The usual notations are mantained as in Notations~\ref{not:utlc-basic}, ~\ref{not:stlc-basic} and ~\ref{not:l2-basic}.
+
+\begin{definition}[Derivation rules for \(\lambda C\)] \(\)
+    \begin{enumerate}
+        \item[(sort)]\begin{prooftree}
+                  \AxiomC{\(\varnothing \vdash \mathcal{P} : \mathcal{U}\)}
+              \end{prooftree}
+        \item[(var)]\begin{prooftree}
+                  \AxiomC{\(\Gamma \vdash A : \mathcal{K} \)}
+                  \RightLabel{If \(x \not\in \Gamma\)}
+                  \UnaryInfC{\(\Gamma,\, x : A \vdash x : A \)}
+              \end{prooftree}
+        \item[(weak)]\begin{prooftree}
+                  \AxiomC{\(\Gamma \vdash A : B\)}
+                  \AxiomC{\(\Gamma \vdash C : \mathcal{K}\)}
+                  \RightLabel{If \(x \not\in \Gamma\)}
+                  \BinaryInfC{\(\Gamma,\,x : C \vdash A : B\)}
+              \end{prooftree}
+        \item[(form)]\begin{prooftree}
+                  \AxiomC{\(\Gamma \vdash A : \mathcal{K}\)}
+                  \AxiomC{\(\Gamma,\, x : A \vdash B : \mathcal{L}\)}
+                  \BinaryInfC{\(\Gamma \vdash \Pi x : A \,.\,B : \mathcal{L}\)}
+              \end{prooftree}
+        \item[(appl)]\begin{prooftree}
+                  \AxiomC{\(\Gamma \vdash M : \Pi x : A . B \)}
+                  \AxiomC{\(\Gamma \vdash N : A\)}
+                  \BinaryInfC{\(\Gamma \vdash MN : B[x \mapsto N]\)}
+              \end{prooftree}
+        \item[(abst)]\begin{prooftree}
+                  \AxiomC{\(\Gamma,\, x : A \vdash M : B\)}
+                  \AxiomC{\(\Gamma \vdash \Pi x : A . B : \mathcal{K}\)}
+                  \BinaryInfC{\(\Gamma \vdash \lambda x : A \,.\, M : \Pi x : A . B\)}
+              \end{prooftree}
+        \item[(conv)]\begin{prooftree}
+                  \AxiomC{\(\Gamma \vdash A : B\)}
+                  \AxiomC{\(\Gamma \vdash C : \mathcal{K}\)}
+                  \RightLabel{If \(B \cong_{\beta} C\)}
+                  \BinaryInfC{\(\Gamma \vdash A : C\)}
+              \end{prooftree}
+    \end{enumerate}
+\end{definition}
+\begin{remark}
+    For some rules, such as (var) we would multiple versions of it.
+    \begin{enumerate}
+        \item[(\(var_{\mathcal{U}}\))]\begin{prooftree}
+                  \AxiomC{\(\Gamma \vdash \mathcal{P} : \mathcal{U}\)}
+                  \RightLabel{If \(\mathcal{P} \not\in \Gamma\)}
+                  \UnaryInfC{\(\Gamma,\, \alpha : \mathcal{P} \vdash \alpha : \mathcal{P}\)}
+              \end{prooftree}
+        \item[(\(var_{\mathcal{P}}\))]\begin{prooftree}
+                  \AxiomC{\(\Gamma \vdash \alpha : \mathcal{P}\)}
+                  \RightLabel{If \(a \not\in \Gamma\)}
+                  \UnaryInfC{\(\Gamma,\, a : \alpha \vdash a : \alpha\)}
+              \end{prooftree}
+    \end{enumerate}
+    In the case of (form) we would need 4 of them but we can avoid duplication by allowing \(\mathcal{K}\) and \(\mathcal{L}\) to range over \(\mathcal{P}\) and \(\mathcal{U}\).
+\end{remark}
+
+\begin{definition}[Legal expression]
+    An expresion \(M\) in \(\lambda C\) is \textit{legal} if is either \textit{typeable} or \textit{inhabited}(recall that \(M\) could be a type) i.e. if there exist a context and an \textit{expression} \(N\) such that either \(\Gamma \vdash M : N\) or \(\Gamma \vdash N : M\).
+\end{definition}
+
+\section{Properties of \(\lambda C\)}
+Most lemmas and theorems from previous extensions of the lambda cube hold, nonetheless their proofs get more time consuming.
+
+Since the methods are mostly similar we will skip those steps, the interested reader is encouraged to read [T. Coquand, Gérard Huet. The calculus of constructions. RR-0530, INRIA. 1986. ffinria-00076024f] for more details.
+
+\begin{theorem}[Church-Rosser Theorem]
+    \label{thm:coc-cr}
+    Let \(M\), \(N_1\) and \(N_2\) be expressions such that \(M \Longrightarrow_{\beta} N_1\) and \(M \Longrightarrow_{\beta} N_2\), then there exists \(N_3\) such that \(N_1 \Longrightarrow_{\beta} N_3\) and \(N_2 \Longrightarrow_{\beta} N_3\).
+\end{theorem}
+
+\begin{theorem}[Strong Normalization Theorem]
+    Every legal expresion \(M\) is strongly normalizing.
+\end{theorem}
+
+\begin{theorem}[Decidability of Typability and Type Checking]
+    In \(\lambda C\) and all other systems in the lambda cube the questions of \textit{well-typedness} and \(type checking\) are decidable i.e. it's possible to device an algorithm for solving them automatically.
+\end{theorem}
+
+\begin{theorem}[Undecidability of Term Finding]
+    In \(\lambda C\), as opposed to \(\lambda\!\!\to\) and \(\lambda_{\underline{\omega}}\), term finding is undecidable, what makes sense since that would mean there is an algorithm to find the proof of any proposition.
+\end{theorem}
+
+\section{Encoding logical propositions in \(\lambda C\)}
+We will reason about them from a PAT standpoint, the reader used to classical logic may find some rules excedingly complex nonetheless while talking about predicates we use propositional logic.
+\subsection{Universal Quantifier, \(\forall\)}
+Let us start with the simplest of them all, \(\forall x \in X. P(x)\).
+
+Consider \(\Pi x : X \to P x \), inhabitants of this type map elements of \(X\) to elements of \(P x\) as intended.
+
+\[\forall x \in X\,.\, P(x) \equiv \Pi x : X \,.\, P x\]
+
+\subsection{Implication, \(\implies\)}
+We need to show that if \(A\) is inhabited then \(B\) is so, we will consider the type \(\Pi x : A \,.\, B\) with \(A\) and \(B\) independent.
+
+Let \(M\) be an inhabitant of \(\Pi x : A \,.\, B\) and \(a\) be an inhabitant of \(A\) by the \((appl)\) rule \(MA : B[x \mapsto a]\), since \(A\) and \(B\) are independent, then \(MA : B\).
+
+We conclude that if \(\Pi x : A \,.\, B\) is inhabited we have a way given a proof of \(A\) to obtain a proof of \(B\).
+
+\[A \implies B \equiv \Pi x : A \,.\, B\]
+\subsection{Conjunction, \(\land\)}
+For \(A \land B\) to be inhabited we need both to be inhabited.
+
+Consider \(f : (\Pi C : \mathcal{P} \,.\,( A \longrightarrow B \longrightarrow C ) \longrightarrow C)\) by the \((appl)\) rule if we apply it to any type \(f C : (A \longrightarrow B \longrightarrow C) \longrightarrow C\) inhabitants of this type are proofs of \((A \longrightarrow B \longrightarrow C ) \longrightarrow C\).
+
+That is, they take proofs of \(A \longrightarrow B \to C\) and map them to proofs of \(C\), but for arbitrary \(C\) this is inly posible if \(A\) and \(B\) are inhabited.
+
+\[A \land B \equiv \Pi C : \mathcal{P}\,.\, ( A \longrightarrow B \longrightarrow C ) \longrightarrow C)\]
+
+\subsection{Disjunction, \(\lor\)}
+We take a different approach to encode disjunction, think about how we eliminate a disjunction in propositional logic.
+
+\begin{prooftree}
+    \AxiomC{\(A \lor B\)}
+    \AxiomC{\(A \implies C \)}
+    \AxiomC{\(B \implies C \)}
+    \LeftLabel{\(\lor\)-elim}
+    \TrinaryInfC{\(C\)}
+\end{prooftree}
+
+Now we consider \(\Pi C : \mathcal{P} \,.\, (A \longrightarrow C) \longrightarrow (B \longrightarrow C) \longrightarrow C\) that just as in the case for conjunction is only true for arbitraty \(C\) if \(A \lor B\)
+
+\[A \lor B \equiv \Pi C : \mathcal{P} \,.\, (A \longrightarrow C) \longrightarrow (B \longrightarrow C) \longrightarrow C\]
+
+\subsection{Absurdity, \(\bot\)}
+From logic we know \textit{ex falso quodlibet} translated as \textit{from falsity, everything}, that is, the principle of explosion as prooven by William os Soissons. That is, we attempt to create an element of a type that if it was to be inhabited, any other type would be inhabited.
+
+Lets consider then \(\Pi A: \mathcal{P}\,.\, A\) this type's inhabitants by the \((appl)\) rule would take any proposition \(A\) and return an inhabitant of \(A\), this is exactly what we are looking for.
+
+\[\bot \equiv \Pi A : \mathcal{P}\,.\, A\]
+
+\subsection{Negation}
+In order to encode negation we first need to consider its logical definition, \(\neg A\) is defined as \(A \implies \bot\).
+
+We already know how to encode bot and implication therefore:
+
+\[\neg A \equiv \Pi x : A \,.\, (\Pi B: \mathcal{P} \,.\, B)\]
+
+\subsection{Existential Quantifier}
+Once again if we intend to make our encoding for propositional logic it gets a bit more complicated than just negating the universal qualifier. Still it is easy if we, as we did for disjunction, use the elimination rule from logic.
+
+\begin{prooftree}
+    \AxiomC{\(\exists x \in A P(x)\)}
+    \AxiomC{\(\forall x \in A ( P(x) \implies B)\)}
+    \LeftLabel{\(\exists\)-elim}
+    \BinaryInfC{\(B\)}
+\end{prooftree}
+
+And once again we use our trick for arbitrary \(B\) to obtain \(\Pi B : \mathcal{P} \,.\, \Pi x : A \,.\, P x \longrightarrow B\).
+
+\[\exists x \in A P(x) \equiv \Pi B : \mathcal{P} \,.\, \Pi x : A \,.\, P x \longrightarrow B\]
+
+\section{Conclusion}
 
 \end{document}
