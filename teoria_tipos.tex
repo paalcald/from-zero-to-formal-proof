@@ -1411,15 +1411,10 @@ Definimos las variables libres de un tipo, \(\operatorname{FTV(\sigma)}\), como 
     \end{enumerate}
 \end{example}
 
-Con nuestra nueva comprensión de las derivaciones, revisemos ahora las \(\alpha\)-conversiones para asegurarnos de que tomamos en cuenta los nuevos constructores.
+La definición de \(\alpha\)-equivalencia sigue siendo válida para términos gracias a la sobrecarga de notación para aplicaciones de primer o segundo orden (recordemos que el uso de \(\Lambda\) es sólo para facilitar la comprensión). Sin embargo seria aconsejable ampliarla para juicios.
+
 \begin{definition}[\(\alpha\)-equivalencia]\label{def:l2-a-equivalence}
-    Tomamos las mismas reglas de la definición~\ref{a-equivalence} y añadimos las siguientes para tener en cuenta el renombramiento de variables de tipo.
-    \begin{enumerate}
-        \item[1b] (Renombramiento en abstracciones) \\
-              \(\Lambda \sigma: * \,.\, M \cong_\alpha \Lambda \tau: *\,.\, M[\sigma \mapsto \tau]\) siempre que \(\tau\) no ocurra en \(M\).
-        \item[1c] (Renombramiento en juicios) \\
-              \(\Pi \sigma: *\,.\, M \cong_\alpha \forall \tau: *\,.\, M[\sigma \mapsto \tau]\) siempre que \(\tau\) no ocurra en \(M\).
-    \end{enumerate}
+    \(\Pi \sigma: *\,.\, M \cong_\alpha \forall \tau: *\,.\, M[\sigma \mapsto \tau]\) siempre que \(\tau\) no ocurra en \(M\).
 \end{definition}
 
 Lo mismo debe hacerse ahora para la \(\beta\)-reducción.
