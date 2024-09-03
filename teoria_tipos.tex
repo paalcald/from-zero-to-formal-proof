@@ -1,10 +1,12 @@
-\documentclass[fleqn]{book}
+\documentclass[12pt]{ucmthesis}
+\usepackage[spanish]{babel}
 \usepackage{graphicx}
 \usepackage{parskip}
 \usepackage{amssymb}
 \usepackage{amsthm}
 \usepackage{amsmath}
 \usepackage{tikz}
+\usetikzlibrary{babel}
 \usepackage{bussproofs}
 \usepackage{flagderiv}
 \usepackage[margin=2.5cm]{geometry}
@@ -12,7 +14,7 @@
 \theoremstyle{break}
 \newtheorem{theorem}{Teorema}[section]
 \theoremstyle{remark}
-\newtheorem{remark}[theorem]{Anotación}
+\newtheorem{remark}[theorem]{Observación}
 \newtheorem{notation}[theorem]{Notación}
 \theoremstyle{break}
 \newtheorem{definition}[theorem]{Definición}
@@ -27,8 +29,14 @@
      {\relbar\joinrel\twoheadrightarrow}
 \title{Teoría de Tipos}
 \author{Pablo C. Alcalde}
+\college{Facultad de Ciencias Matemáticas}  %your college
+\degree{Grado en Matemáticas}     %the degree
+\degreedate{Septiembre de 2024}         %the degree date
 \begin{document}
 \maketitle{}
+\begin{romanpages}          % start roman page numbering
+    \tableofcontents
+\end{romanpages}          % start roman page numbering
 
 \chapter{Lambda Cálculo no Tipado}
 \section{Intuición}
@@ -87,7 +95,7 @@ Necesitaremos una colección de variables con las que operar, nos servirá por a
         \item \(\lambda x . (x x)\) es una \textit{\(\lambda\)-abstracción} construida por la \textit{aplicación} de \(x\) sobre \(y\).
     \end{enumerate}
 \end{example}
-Ahora somos capaces de representar funciones en \(\lambda\)-cálculo pero algunas representaciones parecen corresponder a la misma función, corregiremos esto en la próxima sección.
+
 
 \begin{figure}
     \centering
@@ -191,17 +199,17 @@ Una vez que se ha identificado el papel de cada variable, se puede definir el pr
 \end{definition}
 
 Una observación detallada muestra que esta definición puede fallar en los siguientes casos:
+
 \begin{enumerate}
     \item \(y \in\operatorname{FV}(M)\). \\
-          Si \(y\) ya es una variable libre en \(M\), aplanaremos su significado e.g. sea \(M = y\), entonces \(\lambda x.y[x \mapsto y] = \lambda y.y\), pero este reemplazo convirtió la expresión que dado cualquier valor devuelve \(y\) en la identidad.
+          Si \(y\) ya es una variable libre en \(M\), aplanaremos su significado e.g. sea \(M = y\), entonces tendremos \(\lambda x.y[x \mapsto y] = \lambda y.y\), pero este reemplazo convirtió la expresión que dado cualquier valor devuelve \(y\) en la identidad.
     \item \(y \in\operatorname{BV}(M)\). \\
-          Si \(y\) ya está ligada en una abstracción \(M\), perderá su ámbito e.g. sea \(M = \lambda y. x\), entonces \(\lambda x.\lambda y. x[x \mapsto y] = \lambda y.\lambda y. y\), pero este reemplazo convirtió la expresión que dadas dos entradas siempre devuelve la primera en una que, dadas dos entradas, devuelve la segunda.
+          Si \(y\) ya está ligada en una abstracción \(M\), perderá su ámbito e.g. sea \(M = \lambda y. x\), entonces tendremos \(\lambda x.\lambda y. x[x \mapsto y] = \lambda y.\lambda y. y\), pero este reemplazo convirtió la expresión que dadas dos entradas siempre devuelve la primera en una que, dadas dos entradas, devuelve la segunda.
 \end{enumerate}
 
 Así que definamos una sustitución segura que, de forma preliminar, excluya estos casos.
 
 \begin{definition}[Sustitución segura; (\(=_\alpha\))]\label{def:safe-subs}
-    \label{safe-substitution}
     \[
         \lambda x. M =_\alpha \lambda y. M[x \mapsto y] \text{ dado que } y \not\in \operatorname{FV}(P) \cup \operatorname{BV}(P)
     \]
@@ -214,7 +222,7 @@ Refresquemos algunas nociones matemáticas antes de extender esta definición a 
 \end{definition}
 
 \begin{remark}
-    Tenga en cuenta que nuevamente no usamos conjuntos, ya que solo necesitamos un producto cartesiano finito y eso si esta incluido en nuestra idea primitiva de una colección.
+    Tenga en cuenta que nuevamente no usamos conjuntos, ya que solo necesitamos un producto cartesiano finito y eso si está incluido en nuestra idea primitiva de una colección.
 \end{remark}
 
 \begin{definition}[Relación de equivalencia, \(\sim\)]
@@ -290,6 +298,8 @@ Ten en cuenta que usamos la \(\alpha\)-conversión, es decir, si se nos pide sus
 \end{example}
 
 Dado que esta sustitución coincide con la sustitución segura, la sobrecarga de notación está justificada y la extensión de la sustitución a todos los \(\lambda\)-términos está completa.
+
+Hasta ahora éramos capaces de razonar que dos \(\lambda\)-términos representaban la misma función, ahora tenemos una manera matemática de caracterizar estas funciones.
 
 \section{Evaluación, \(\beta\)-reducción}
 
@@ -411,12 +421,11 @@ Una vez que la evaluación está definida y se pueden realizar cálculos utiliza
 \begin{example}
     \(\)
     \begin{enumerate}
-        \item \label{eg:no-normal-form} \(\Omega = (\lambda x. x x)(\lambda x. x x)\) no tiene forma \(\beta\)-normal.
-        \item \label{eg:ever-expanding} Sea \(\Delta = \lambda x. x x x\), entonces \(\Delta \Delta \cong \Delta \Delta \Delta \cong \dots \) no tiene forma \(\beta\)-normal.
+        \item \(\Omega = (\lambda x. x x)(\lambda x. x x)\) no tiene forma \(\beta\)-normal. \label{eg:no-normal-form}
+        \item Sea \(\Delta = \lambda x. x x x\), entonces \(\Delta \Delta \cong \Delta \Delta \Delta \cong \dots \) no tiene forma \(\beta\)-normal. \label{eg:ever-expanding}
         \item \((\lambda xyz.xyz)(\lambda x.x x)(\lambda x.x)\) tiene \(\lambda x . x\) como su forma \(\beta\)-normal.
         \item \((\lambda xy.x y y)(\lambda xy.x)(\lambda xy.y)\) tiene \(\lambda xy.y\) como su forma \(\beta\)-normal.
-        \item \label{eg:bnf-pathdep}
-              \((\lambda x.y)((\lambda x.x x)(\lambda x. x x))\) tiene \(y\) como su forma \(\beta\) y es débilmente normalizable, ya que \\ \((\lambda x.y)((\lambda x.x x)(\lambda x. x x)) \longrightarrow_\beta (\lambda x.y)((\lambda x.x x)(\lambda x. x x))\).
+        \item \((\lambda x.y)((\lambda x.x x)(\lambda x. x x))\) tiene \(y\) como su forma \(\beta\) y es débilmente normalizable, ya que \\ \((\lambda x.y)((\lambda x.x x)(\lambda x. x x)) \longrightarrow_\beta (\lambda x.y)((\lambda x.x x)(\lambda x. x x))\). \label{eg:bnf-pathdep}
     \end{enumerate}
 \end{example}
 
@@ -436,14 +445,16 @@ La demostración es más compleja de lo que uno esperaría, hay muchas demostrac
     \centering
     \caption{La propiedad diamante.}
     \label{fig:diamond-prop}
-    \usetikzlibrary{graphs}
-    \tikz {
-    \node (a) at (0, 1) {a};
-    \node (b) at (-1, 0) {b};
-    \node (c) at (1, 0) {c};
-    \node (d) at (0, -1) {d};
-    \graph { (a) -> {(b) ->[dashed] (d), (c) ->[dashed] (d)}};
-    }
+    \begin{tikzpicture}
+        \node (a) at (0, 1) {a};
+        \node (b) at (-1, 0) {b};
+        \node (c) at (1, 0) {c};
+        \node (d) at (0, -1) {d};
+        \draw[->] (a) -- (b);
+        \draw[->] (a) -- (c);
+        \draw[->, dashed] (b) -- (d);
+        \draw[->, dashed] (c) -- (d);
+    \end{tikzpicture}
 \end{figure}
 
 La propiedad diamante se ilustra en la figura~\ref{fig:diamond-prop} como las líneas discontinuas. Una demostración del teorema~\ref{thm:c-r} es demostrar que \(\longtwoheadrightarrow_\beta\) tiene la propiedad diamante.
@@ -1170,7 +1181,10 @@ La mayoría de las preguntas relacionadas con un juicio en teoría de tipos gira
     \item[Búsqueda de Términos] Dado un contexto \(\Gamma\) y un tipo \(\sigma\), verificar que existe un término \(t\) tal que el tipo \(\sigma\) está habitado.
 \end{enumerate}
 
-\section{PAT, proposiciones-como-tipos, demostraciones-como-términos}\label{sec:stlc-pat}
+\section{El isomorfismo de Curry-Howard, PAT}
+\label{sec:stlc-pat}
+
+Las siglas PAT vienen del inglés ya que coinciden con "propositions as types" y con "proofs as terms" que quieren decir "proposiciones como tipos" y "demostraciones como términos".
 
 Los sistemas tipados añaden una característica muy interesante a nuestro \(\lambda\)-cálculo, que es la capacidad de codificar predicados lógicos como tipos mediante el Isomorfismo Curry-Howard.
 
@@ -1354,41 +1368,51 @@ Definimos las variables libres de un tipo, \(\operatorname{FTV(\sigma)}\), como 
         \item \(\alpha : * \) es un contexto según (\ref{def:l2-free-type-variable}).
         \item \(x : \sigma\) es un contexto según (\ref{def:l2-free-term-variable}).
         \item \(\alpha: *\,,\, \beta : *\,,\, x : \alpha \to \beta\) es un contexto según (\ref{def:l2-free-term-variable}).
-        \item Por otro lado, su permutación \(\alpha: *\,,\, x: \alpha \to \beta \,.\, \beta: *\), no es un contexto según (\ref{def:l2-free-term-variable}) ya que la variable \(\beta\) era libre cuando \(x: \alpha \to \beta\). \label{ex:l2-context-permutation}
+        \item Por otro lado, su permutación \(\alpha: *\,,\, x: \alpha \to \beta \,.\, \beta: *\), no es un contexto según (\ref{def:l2-free-term-variable}), ya que la variable \(\beta\) era libre cuando \(x: \alpha \to \beta\). \label{ex:l2-context-permutation}
         \item \(\alpha: *\,, \alpha: *\,\) no es un contexto según (\ref{def:l2-free-type-variable}), ya que \(\alpha: *  \in \operatorname{dom}(\Gamma)\)
     \end{enumerate}
 \end{example}
 \begin{definition}[Reglas de derivación para \(\lambda2\)] \(\)
-    \begin{enumerate}
-        \item[(var)]
-              \begin{prooftree}
-                  \AxiomC{\(\Gamma \vdash x : \alpha \quad \text{si } \Gamma \text{ es un contexto de }\lambda2 \text{ y } x: \alpha \in \Gamma\)}
-              \end{prooftree}
-        \item[(app)] \begin{prooftree}
-                  \AxiomC{\(\Gamma \vdash M : \alpha \to \beta\)}
-                  \AxiomC{\(\Gamma \vdash N : \alpha\)}
-                  \BinaryInfC{\(\Gamma \vdash MN : \beta\)}
-              \end{prooftree}
-        \item[(abs)] \begin{prooftree}
-                  \AxiomC{\(\Gamma,\, x :\alpha \vdash M : \beta\)}
-                  \UnaryInfC{\(\Gamma \vdash \lambda x \,.\, M : \alpha \to \beta\)}
-              \end{prooftree}
-        \item[(form)]
-              \begin{prooftree}
-                  \AxiomC{\(\Gamma \vdash \alpha : * \quad \text{si} \begin{cases} \Gamma\text{ es un contexto de }\lambda2 \\ \alpha \in \mathbb{T}2 \\ \forall \sigma \in FTV(B) \text{ tal que } \sigma \in \operatorname{dom}(\Gamma) \end{cases}\)}
-              \end{prooftree}
-        \item[(app\(_2\))]
-              \begin{prooftree}
-                  \AxiomC{\(\Gamma \vdash M : (\Pi \alpha : *\,.\, A)\)}
-                  \AxiomC{\(\Gamma \vdash B : *\)}
-                  \BinaryInfC{\(\Gamma \vdash M B : A[\alpha \mapsto B]\)}
-              \end{prooftree}
-        \item[(abs\(_2\))]
-              \begin{prooftree}
-                  \AxiomC{\(\Gamma,\, \alpha : * \vdash M : A \)}
-                  \UnaryInfC{\(\Gamma \vdash \Lambda \alpha : *\,.\, M : \Pi \alpha : *\,.\, A\)}
-              \end{prooftree}
-    \end{enumerate}
+    \begin{center}
+        \begin{tabular}{|c c|}
+            \hline \noalign{\vskip 1mm}
+            (var)       &
+            \AxiomC{\(\Gamma \vdash x : \alpha \quad \text{si } \Gamma \text{ es un contexto de }\lambda2 \text{ y } x: \alpha \in \Gamma\)}
+            \DisplayProof
+            \\ & \\
+            (app)       &
+            \AxiomC{\(\Gamma \vdash M : \alpha \to \beta\)}
+            \AxiomC{\(\Gamma \vdash N : \alpha\)}
+            \BinaryInfC{\(\Gamma \vdash MN : \beta\)}
+            \DisplayProof
+            \\ & \\
+            (abs)       &
+            \AxiomC{\(\Gamma,\, x :\alpha \vdash M : \beta\)}
+            \UnaryInfC{\(\Gamma \vdash \lambda x \,.\, M : \alpha \to \beta\)}
+            \DisplayProof
+            \\ & \\
+            (form)      &
+            \(\Gamma \vdash \alpha : * \quad \text{si} \begin{cases} \Gamma\text{ es un contexto de }\lambda2 \\ \alpha \in \mathbb{T}2 \\ \forall \sigma \in FTV(B) \text{ tal que } \sigma \in \operatorname{dom}(\Gamma) \end{cases}\)
+            \\ & \\
+            (app\(_2\)) &
+            \AxiomC{\(\Gamma \vdash M : (\Pi \alpha : *\,.\, A)\)}
+            \AxiomC{\(\Gamma \vdash B : *\)}
+            \BinaryInfC{\(\Gamma \vdash M B : A[\alpha \mapsto B]\)}
+            \DisplayProof
+            \\ & \\
+            (app\(_2\)) &
+            \AxiomC{\(\Gamma \vdash M : (\Pi \alpha : *\,.\, A)\)}
+            \AxiomC{\(\Gamma \vdash B : *\)}
+            \BinaryInfC{\(\Gamma \vdash M B : A[\alpha \mapsto B]\)}
+            \DisplayProof
+            \\ & \\
+            (abs\(_2\)) &
+            \AxiomC{\(\Gamma,\, \alpha : * \vdash M : A \)}
+            \UnaryInfC{\(\Gamma \vdash \Lambda \alpha : *\,.\, M : \Pi \alpha : *\,.\, A\)}
+            \DisplayProof
+            \\ & \\ \hline
+        \end{tabular}
+    \end{center}
 \end{definition}
 
 \begin{example}\(\)
@@ -1411,9 +1435,9 @@ Definimos las variables libres de un tipo, \(\operatorname{FTV(\sigma)}\), como 
     \end{enumerate}
 \end{example}
 
-La definición de \(\alpha\)-equivalencia sigue siendo válida para términos gracias a la sobrecarga de notación para aplicaciones de primer o segundo orden (recordemos que el uso de \(\Lambda\) es sólo para facilitar la comprensión). Sin embargo seria aconsejable ampliarla para juicios.
+La definición de \(\alpha\)-equivalencia sigue siendo válida para términos gracias a la sobrecarga de notación para aplicaciones de primer o segundo orden (recordemos que el uso de \(\Lambda\) es sólo para facilitar la comprensión). Sin embargo en el \(\lambda\)-cálculo de tipado simple es necesarío de manera adicional ampliar la definición para juicios.
 
-\begin{definition}[\(\alpha\)-equivalencia]\label{def:l2-a-equivalence}
+\begin{definition}[\(\alpha\)-equivalencia (de juicios)]\label{def:l2-a-equivalence}
     \(\Pi \sigma: *\,.\, M \cong_\alpha \forall \tau: *\,.\, M[\sigma \mapsto \tau]\) siempre que \(\tau\) no ocurra en \(M\).
 \end{definition}
 
