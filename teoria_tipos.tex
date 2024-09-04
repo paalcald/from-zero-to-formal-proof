@@ -51,7 +51,7 @@ Así seremos capaces de \textit{abstraer} un cómputo respecto a un parámetro o
     Ya que el \(\lambda\) cálculo se centra en las funciones queremos que estas sean su principal constituyente i.e. en lugar de \(f(x) = x + 1\) escribiremos \(f = \lambda\,x.\, x + 1\) y diremos que \(f\) es la función que toma un valor de entrada y devuelve un valor de salida que es el valor dado más uno.
 \end{notation}
 
-Un ávido lector probablemente se ha dado cuenta de que en este texto estamos tratando de evitar usar palabras como \textit{números} o \textit{conjuntos} que son familiares para muchos. La razón es que el \(\lambda\)-cálculo fué introducido por Alonzo Church en los años 30 como una teoría para fundamentar las matemáticas capáz de codificar todos estos conceptos sin necesitar basarse en ellos, es por eso que definirla en función a ellos parece privar al \(\lambda\)-cálculo de uno de sus mayores méritos.
+Un ávido lector probablemente se ha dado cuenta de que en este texto estamos tratando de evitar usar palabras como \textit{números} o \textit{conjuntos} que son familiares para muchos. La razón es que el \(\lambda\)-cálculo fué introducido por Alonzo Church en los años 30 como una teoría para fundamentar las matemáticas capáz de codificar todos estos conceptos sin necesitar basarse en ellos \cite{church:foundations}, es por eso que definirla en función a ellos parece privar al \(\lambda\)-cálculo de uno de sus mayores méritos.
 
 \section{Las bases, los \(\lambda\)-términos.}
 En primer lugar hemos de definir todas las construcciones posibles o \(\lambda\)-términos, lo haremos de manera inductiva i.e. daremos unos términos que harán de base y sobre estos definiremos ciertas reglas para dar lugar a términos más complejos.
@@ -226,7 +226,7 @@ Refresquemos algunas nociones matemáticas antes de extender esta definición a 
 \end{remark}
 
 \begin{definition}[Relación de equivalencia, \(\sim\)]
-    Se dice que una relación binaria es una relación de equivalencia si y solo si es \textit{reflexiva}, \textit{simétrica} y \textit{transitiva}.
+    Se dice que una relación binaria es una relación de equivalencia si y solo si esta es \textit{reflexiva}, \textit{simétrica} y \textit{transitiva}.
     \begin{itemize}
         \item (Reflexividad) \(\forall x \in X \quad x \sim x\)
         \item (Simetría) \(\forall x, y \in X \quad x \sim y \text{ si y solo si } y \sim x\)
@@ -238,7 +238,7 @@ Refresquemos algunas nociones matemáticas antes de extender esta definición a 
     Dos \textit{términos} \(u\) y \(v\) son equivalentes \(u \cong_x v\) bajo la \textit{relación de equivalencia} \(\sim_x\) si \(u \sim_x v\) donde usamos subíndices para poder diferenciar las relaciones.
 \end{definition}
 
-\begin{definition}[\(\alpha\)-conversión o \(\alpha\)-equivalencia]\label{a-equivalence}
+\begin{definition}[\(\alpha\)-conversión o \(\alpha\)-equivalencia]\label{def:utlc-a-equivalence}
     Por las siguientes reglas:
     \begin{enumerate}
         \item (Sustitución segura) \\
@@ -305,7 +305,7 @@ Hasta ahora éramos capaces de razonar que dos \(\lambda\)-términos representab
 
 Ahora que somos capaces de construir funciones e identificar las que comparten significado, es momento de evaluarlas. Por ejemplo, la identidad aplicada a cualquier término devuelve ese término, es decir, existe una \textit{relación de equivalencia} \(\cong\), tal que \((\lambda x. x) M \cong M\).
 
-\begin{definition}[\(\beta\)-reducción monopaso, \(\longrightarrow_\beta\)] \label{def:one-step-b-red}
+\begin{definition}[\(\beta\)-reducción monopaso, \(\longrightarrow_\beta\)] \label{def:utlc-one-step-b-red}
     Inductivamente, por las siguientes reglas:
     \begin{enumerate}
         \item (Base) \((\lambda x . M)N \longrightarrow_\beta M[x \mapsto N]\)
@@ -341,7 +341,7 @@ El último ejemplo muestra que aún tenemos algunos problemas con nuestro sistem
 
 Si nos centramos en las matemáticas detrás de nuestro modelo, pretendemos razonar sobre si ciertos \textit{términos} reducen al mismo \textit{contractum} para tratar los términos como \textit{equivalentes}, sin embargo, para tal fin necesitamos una \textit{relación de equivalencia}. La \(\beta\)-reducción no es ni \textit{reflexiva}, \textit{simétrica} ni \textit{transitiva}. Consideremos en su lugar la aplicación de cero o más \(\beta\)-reducciones en sucesión.
 
-\begin{definition}[\(\beta\)-reducción en cero o más pasos, \(\longtwoheadrightarrow_\beta\)]
+\begin{definition}[\(\beta\)-reducción en cero o más pasos, \(\longtwoheadrightarrow_\beta\)]\label{def:utlc-b-red}
     \(M \longtwoheadrightarrow_\beta N\) si existe una \textit{cadena} de \(\beta\)-reducciones comenzando con \(M\) y terminando en \(N\), es decir, existe un \( n \ge 0\) y términos \(M_0\) a \(M_n\) tales que \(M_0 = M\), \(M_n = N\) y para todo \(i\) en medio tenemos \(M_i \longrightarrow_\beta M_{i + 1}\)
 \end{definition}
 
@@ -435,7 +435,7 @@ Los ejemplos~\ref{eg:no-normal-form} y \ref{eg:ever-expanding} muestran instanci
     Sean \(M\), \(N_1\) y \(N_2\) \(\lambda\)-términos tales que \(M \longtwoheadrightarrow_\beta N_1\) y \(M \longtwoheadrightarrow_\beta N_2\). Entonces existe un \(\lambda\)-término \(N\) tal que, salvo \(\alpha\)-equivalencia, se tiene \(N_1 \longtwoheadrightarrow_\beta N\) y \(N_2 \longtwoheadrightarrow_\beta N\).
 \end{theorem}
 
-La demostración es más compleja de lo que uno esperaría, hay muchas demostraciones publicadas, la demostración de Tait y Martin-Löf es quizás la más simple, ya que solo hace un análisis de casos sobre todas las posibilidades, pero en este texto hemos elegido una diferente publicada por Masako Takahashi que, aunque se basa en ella, intenta reducir los casos de análisis.
+La demostración es más compleja de lo que uno esperaría, hay muchas demostraciones publicadas, la demostración de Tait y Martin-Löf que se puede ver en \cite{baren:c-r-proof} es quizás la más simple, ya que solo hace un análisis de casos sobre todas las posibilidades, pero en este texto hemos elegido una diferente publicada por Masako Takahashi \cite{TAKAHASHI1995120} que, aunque se basa en ella, intenta reducir los casos de análisis.
 
 \begin{definition}[Propiedad diamante]
     Una relación binaria \(\longrightarrow\) tiene la \textit{propiedad diamante} si, siempre que \(a \longrightarrow b\) y \(a \longrightarrow c\), existe algún \(d\) tal que \(b \longrightarrow d\) y \(c \longrightarrow d\).
@@ -644,13 +644,14 @@ Derivemos algunos operadores básicos como \textit{and}, \textit{or} y \textit{n
 \[or = \lambda a. \lambda b. a \operatorname{tru} b\]
 
 \subsection{Números de Church}
-Recordemos la caracterización de Peano de los números naturales como \(0\) y sus sucesores. Eso nos ayuda a entender la codificación de Church de los números naturales:
+Recordemos la caracterización de Peano de los números naturales como \(1\) y sus sucesores
+\cite{peano1889arithmetices}, pero consideremos \(0\) y sus sucesores. Eso nos ayuda a entender la codificación de Church de los números naturales \cite{church:lambda-conversion}:
 \[0 = \lambda s. \lambda z. z\]
 \[1 = \lambda s. \lambda z. s z\]
 \[2 = \lambda s. \lambda z. s (s z)\]
 \[\dots\]
 
-Esto nos permite derivar lo siguiente para las operaciones algebraicas básicas, como las definió Rosser:
+Y nos permite derivar lo siguiente para las operaciones algebraicas básicas:
 \[succ = \lambda n. \lambda s. \lambda z. s (n s z)\]
 \[(+) = \lambda m. \lambda n. \lambda s. \lambda z. m s (n s z)\]
 \[(*) = \lambda m. \lambda n. \lambda s. \lambda z. m (n s) z\]
@@ -658,7 +659,7 @@ Esto nos permite derivar lo siguiente para las operaciones algebraicas básicas,
 E incluso la sorprendentemente difícil función de predecesor.
 \[pred = \lambda n. \lambda s. \lambda z. n (\lambda g. \lambda h. h (g s))(\lambda u. z)(\lambda u.u)\]
 \[(-) = \lambda m. \lambda n. (n pred) m\]
-Eso nos permite considerar \(<\) y \(=\)
+Eso nos permite considerar \(<\) y \(=\).
 
 \subsection{Pares, listas y números de Barendregt}
 Los pares que representan el producto cartesiano fueron definidos por Church como:
@@ -671,7 +672,7 @@ Dichas proyecciones, \(\operatorname{fst}\) para la primera coordenada y \(\oper
     Estas son exactamente las mismas que \(\operatorname{tru}\) y \(\operatorname{fls}\).
 \end{remark}
 
-Armados con los pares de Church, podemos tener una definición alternativa para los números naturales según Barendregt:
+Armados con los pares de Church, podemos tener una definición alternativa para los números naturales según Barendregt \cite{baren:lc-w-types}:
 \[0 = \lambda x. x\]
 \[n + 1 = \operatorname{pair} \operatorname{fls} n\]
 Aunque quizá más elaborada que la versión de Church, hace que la definición del sucesor y el predecesor sean realmente simples.
@@ -758,7 +759,7 @@ Consideremos una implementación de la división \( f(n,m) = \text{ si }n \geq m
 \end{remark}
 
 \section{Juicios y reglas de derivación}
-Podríamos permitir la creación de expresiones que sigan las \textit{reglas de tipado}, de esa manera todo término \textit{mal tipado} simplemente no existiría. No obstante, resulta que con frecuencia en aplicaciones prácticas las funciones se llaman con entradas incorrectas, por lo que la pregunta "¿está bien tipado este término?" es de gran importancia.
+Podríamos permitir la creación de expresiones que sigan las \textit{reglas de tipado}, de esa manera todo término \textit{mal tipado} simplemente no existiría. No obstante, resulta que con frecuencia en aplicaciones prácticas las funciones se llaman con entradas incorrectas, por lo que la pregunta <<¿está bien tipado este término?>> es de gran importancia.
 Estas preguntas, fuera de los propios \(\lambda\)-términos, requieren una abstracción superior, necesitamos \textit{afirmar} la veracidad de una declaración, para ello necesitamos introducir \textit{juicios} en nuestro sistema.
 
 \begin{definition}[Juicio]
@@ -829,32 +830,36 @@ En el caso particular del \textit{\(\lambda\)-cálculo simplemente tipado}, esta
 Ahora solo necesitamos conocer las reglas para hacer tales afirmaciones.
 
 \begin{definition}[Reglas de derivación para \(\lambda\!\!\to\)]\label{def:d-rules-stlc}
-    \(\)
-    \begin{enumerate}
-        \item[(Variables)]
-              \centering
-              \(\Gamma \vdash x : \alpha \text{ si } x : \alpha \text{ está en }\Gamma\)
-        \item[(Aplicación)]
-              \begin{prooftree}
-                  \AxiomC{\(\Gamma \vdash M : \alpha \to \beta\)}
-                  \AxiomC{\(\Gamma \vdash N : \alpha\)}
-                  \BinaryInfC{\(\Gamma \vdash MN : \beta\)}
-              \end{prooftree}
-        \item[(Abstracción)]
-              \begin{prooftree}
-                  \AxiomC{\(\Gamma,\, x : \alpha \vdash M : \beta\)}
-                  \UnaryInfC{\(\Gamma \vdash \lambda x : \alpha. M: \alpha \to \beta\)}
-              \end{prooftree}
-    \end{enumerate}
+    Tenemos las siguientes reglas:
+    \begin{center}
+        \begin{tabular}{|cc|}
+            \hline \noalign{\vskip 1mm}
+            (Var) &
+            \(\Gamma \vdash x : \alpha \text{ si } x : \alpha \text{ está en }\Gamma\)
+            \\ & \\
+            (App) &
+            \AxiomC{\(\Gamma \vdash M : \alpha \to \beta\)}
+            \AxiomC{\(\Gamma \vdash N : \alpha\)}
+            \BinaryInfC{\(\Gamma \vdash MN : \beta\)}
+            \DisplayProof
+            \\ & \\
+            (Abs) &
+            \AxiomC{\(\Gamma,\, x : \alpha \vdash M : \beta\)}
+            \UnaryInfC{\(\Gamma \vdash \lambda x : \alpha. M: \alpha \to \beta\)}
+            \DisplayProof
+            \\ & \\
+            \hline
+        \end{tabular}
+    \end{center}
 \end{definition}
 
 Alternativamente, expresado sin símbolos matemáticos para facilitar la comprensión de nuestro primer árbol de derivación:
 
-\begin{enumerate}
-    \item [(Var)] Es demostrable que cualquier variable en un contexto es del tipo que está listado en su contexto.
-    \item [(App)] Sea \(f\) de tipo flecha \(\alpha \to \beta\), se puede probar que \(f\) aplicada a cualquier elemento \(a\) de tipo \(\alpha\) devuelve un elemento de tipo \(\beta\), básicamente la función \(f\) lo prometió en el contexto.
-    \item [(Abs)] Supongamos que una variable \(x\) de tipo \(\alpha\) aparece en nuestro término \(M\) de tipo \(\beta\), el tipo de \(M\) no cambiaría si utilizáramos otro elemento de \(\alpha\) distinto de \(x\), por lo que podemos abstraer dicho \(x\). Esto nos permite eliminarlo de nuestro contexto, al mismo tiempo que nuestro término se convierte en una función que, dado cualquier elemento que comparta el tipo con \(x\) (\(\alpha\)), devolverá un elemento del mismo tipo de \(M\) (\(\beta\)).
-\end{enumerate}
+\begin{itemize}
+    \item (Var). Es demostrable que cualquier variable en un contexto es del tipo que está listado en su contexto.
+    \item (App). Sea \(f\) de tipo flecha \(\alpha \to \beta\), se puede probar que \(f\) aplicada a cualquier elemento \(a\) de tipo \(\alpha\) devuelve un elemento de tipo \(\beta\), básicamente la función \(f\) lo prometió en el contexto.
+    \item (Abs). Supongamos que una variable \(x\) de tipo \(\alpha\) aparece en nuestro término \(M\) de tipo \(\beta\), el tipo de \(M\) no cambiaría si utilizáramos otro elemento de \(\alpha\) distinto de \(x\), por lo que podemos abstraer dicho \(x\). Esto nos permite eliminarlo de nuestro contexto, al mismo tiempo que nuestro término se convierte en una función que, dado cualquier elemento que comparta el tipo con \(x\) (\(\alpha\)), devolverá un elemento del mismo tipo de \(M\) (\(\beta\)).
+\end{itemize}
 
 \begin{example} \(\)
     \begin{enumerate}
@@ -866,7 +871,7 @@ Alternativamente, expresado sin símbolos matemáticos para facilitar la compren
 \begin{example} \(\)
     \begin{enumerate}
         \item \(\Gamma \vdash \lambda f: \alpha \to \alpha \,.\, \lambda x: \alpha \,.\, f (f x) : (\alpha \to \alpha) \to \alpha \to \alpha\) tiene la siguiente derivación:
-              \begin{prooftree}
+              \begin{scprooftree}{0.9}
                   \AxiomC{\(\Gamma,\, f : \alpha \to \alpha,\, x: \alpha \vdash f : \alpha \to \alpha\)}
                   \AxiomC{\(\Gamma,\, f : \alpha \to \alpha,\, x: \alpha \vdash x : \alpha\)}
                   \BinaryInfC{\(\Gamma,\, f : \alpha \to \alpha,\, x: \alpha \vdash f x : \alpha\)}
@@ -874,7 +879,7 @@ Alternativamente, expresado sin símbolos matemáticos para facilitar la compren
                   \BinaryInfC{\(\Gamma,\, f : \alpha \to \alpha,\, x: \alpha \vdash f (f x) : \alpha\)}
                   \UnaryInfC{\(\Gamma,\, f : \alpha \to \alpha \vdash \lambda x: \alpha \,.\, f (f x) : \alpha \to \alpha\)}
                   \UnaryInfC{\(\Gamma \vdash \lambda f : \alpha \to \alpha \,.\, \lambda x: \alpha \,.\, f (f x) : (\alpha \to \alpha) \to \alpha \to \alpha\)}
-              \end{prooftree}
+              \end{scprooftree}
         \item Demuestra \(x : \delta \to \delta \to \alpha,\, y : \gamma \to \alpha,\, z:\alpha \to \beta \vdash \lambda u : \delta. \lambda v:\gamma. z(yv):\delta \to \gamma \to \beta\). \\ Abreviaremos \(x : \delta \to \delta \to \alpha,\, y : \gamma \to \alpha,\, z:\alpha \to \beta\) como \(\Gamma\) para facilitar la visualización.
               \begin{prooftree}
                   \AxiomC{\(\Gamma,\, p: \delta,\, q: \gamma \vdash z : \alpha \to \beta\)}
@@ -1048,7 +1053,7 @@ No solo eso, esta limitación en el objeto de discurso a los \(\lambda\)-términ
     Vamos a probar el resultado para la \(\beta\)-reduccion de un solo paso.
     Procedemos por inducción sobre el caso de la \(\beta\)-reducción:
     \begin{enumerate}
-        \item[(Base)] Supongamos que \(M \longrightarrow_\beta N\) es de la forma \((\lambda x: \alpha . P)Q \longrightarrow_\beta P[x \mapsto Q]\), por lo que tenemos el siguiente juicio \(\Gamma \vdash (\lambda x: \alpha . P)Q : \sigma\) con su derivación:
+        \item (Base). Supongamos que \(M \longrightarrow_\beta N\) es de la forma \((\lambda x: \alpha . P)Q \longrightarrow_\beta P[x \mapsto Q]\) \\ En este caso lo que tenemos es el siguiente juicio \(\Gamma \vdash (\lambda x: \alpha . P)Q : \sigma\) con su derivación:
               \begin{prooftree}
                   \AxiomC{\(\Gamma,\, x : \alpha \vdash P : \sigma\)}
                   \UnaryInfC{\(\Gamma \vdash \lambda x : \alpha . P : \alpha \to \sigma\)}
@@ -1056,7 +1061,8 @@ No solo eso, esta limitación en el objeto de discurso a los \(\lambda\)-términ
                   \BinaryInfC{\(\Gamma \vdash (\lambda x : \alpha . P)Q : \sigma\)}
               \end{prooftree}
               Donde se puede aplicar el lema~\ref{lemma:stlc-substitution} (lema de sustitución) en \(\Gamma,\, x : \alpha \vdash P : \sigma\) y \(\Gamma \vdash Q : \alpha\) para obtener \(\Gamma \vdash P[x \mapsto Q] : \sigma\) como se requiere.
-        \item[(Aplicación)] Supongamos que es de la forma \(ML \longrightarrow_\beta NL\) con \(M \longrightarrow_\beta N\) como hipótesis. Entonces \(\Gamma \vdash ML : \sigma\) tiene el siguiente árbol de derivación:
+        \item (Aplicación). Supongamos que es de la forma \(ML \longrightarrow_\beta NL\) con \(M \longrightarrow_\beta N\) como hipótesis.\\
+              Entonces \(\Gamma \vdash ML : \sigma\) tiene el siguiente árbol de derivación:
               \begin{prooftree}
                   \AxiomC{\(\Gamma \vdash L : \alpha\)}
                   \AxiomC{\(\Gamma \vdash M : \alpha \to \sigma\)}
@@ -1069,7 +1075,8 @@ No solo eso, esta limitación en el objeto de discurso a los \(\lambda\)-términ
                   \BinaryInfC{\(\Gamma \vdash NL : \sigma\)}
               \end{prooftree}
               La otra opción para la aplicación, que es \(LM \longrightarrow_\beta LN\), sigue una argumentación idéntica.
-        \item[(Abstracción)] Supongamos ahora que \(\lambda x : \alpha . M \longrightarrow_\beta \lambda x : \alpha . N\), entonces tenemos que \(M \longrightarrow_\beta N\) y con \(\sigma = \alpha \to \beta\) el siguiente derivación:
+        \item (Abstracción). Supongamos ahora que \(\lambda x : \alpha . M \longrightarrow_\beta \lambda x : \alpha . N\).\\
+              Entonces tenemos que \(M \longrightarrow_\beta N\) y con \(\sigma = \alpha \to \beta\) el siguiente derivación:
               \begin{prooftree}
                   \AxiomC{\(\Gamma,\, x : \alpha \vdash M : \beta\)}
                   \UnaryInfC{\(\Gamma \vdash (\lambda x : \alpha . M) : \alpha \to \beta\)}
@@ -1086,6 +1093,7 @@ No solo eso, esta limitación en el objeto de discurso a los \(\lambda\)-términ
     Todo término bien formado \(M\) es fuertemente normalizable, es decir, no hay caminos de reducción infinitos que comiencen en \(M\).
     Alternativamente, toda reducción debe terminar en una forma \(\beta\)-normal.
 \end{theorem}
+La demostracion que se adjunta está influenciada por \cite{ziliani:sn} y por \cite{walker:norm}.
 
 \begin{proof}
     En lugar de mostrar cómo hacerlo con las hipótesis inductivas correctas a la primera, intentaremos probarlo de manera ingenua y, cuando lleguemos a un callejón sin salida, razonaremos cómo solucionarlo.
@@ -1094,14 +1102,15 @@ No solo eso, esta limitación en el objeto de discurso a los \(\lambda\)-términ
 
     Por inducción en la forma del árbol de derivación:
     \begin{enumerate}
-        \item[(Var)] Sea \(M = x\) y \(\Gamma \vdash x : \alpha\). Entonces \(x \in \mathcal{SN}\) porque las variables no pueden ser reducidas.
-        \item[(Abs)] Sea \(M = \lambda x.\, P\).
+        \item (Var). Sea \(M = x\) y \(\Gamma \vdash x : \alpha\). \\
+              Entonces \(x \in \mathcal{SN}\) porque las variables no pueden ser reducidas.
+        \item (Abs). Sea \(M = \lambda x.\, P\).
               \begin{prooftree}
                   \AxiomC{\(\Gamma,\, x : \alpha \vdash P : \beta\)}
                   \UnaryInfC{\(\Gamma \vdash \lambda x.\, P : \alpha \to \beta\)}
               \end{prooftree}
               Aplicando la hipótesis de inducción sobre \(P\), tenemos que \(P \in \mathcal{SN}\). Concluimos que \(\lambda x.\, P \in \mathcal{SN}\), ya que no se agregan opciones adicionales para \(\beta\)-reduccion al abstraer un término completo.
-        \item[(App)] Sea \(M = (PQ)\).
+        \item (App). Sea \(M = (PQ)\).
               \begin{prooftree}
                   \AxiomC{\(\Gamma \vdash P : \alpha \to \beta\)}
                   \AxiomC{\(\Gamma \vdash Q : \alpha\)}
@@ -1117,36 +1126,34 @@ No solo eso, esta limitación en el objeto de discurso a los \(\lambda\)-términ
 
     Denotemos este predicado que actúa sobre términos como \(\mathcal{SN}_{\sigma}\) y definámoslo inductivamente para todos los tipos:
     \begin{enumerate}
-        \item [(Base)]\(\mathcal{SN}_{\sigma}(t)\) si \(t\) es fuertemente normalizable y \(\Gamma \vdash t : \sigma\).
-        \item [(Aplicación)]\(\mathcal{SN}_{\alpha \to \beta}(t)\) si \(\forall b \text{ tal que } \Gamma \vdash b : \alpha \text{ y } \mathcal{SN}_{\alpha}(b) \text{ tenemos que } \mathcal{SN}_{\beta}(tb) \).
+        \item (Base). \(\mathcal{SN}_{\sigma}(t)\) si \(t\) es fuertemente normalizable y \(\Gamma \vdash t : \sigma\).
+        \item (Aplicación). \(\mathcal{SN}_{\alpha \to \beta}(t)\) si \(\forall b \text{ tal que } \Gamma \vdash b : \alpha \text{ y } \mathcal{SN}_{\alpha}(b) \text{ tenemos que } \mathcal{SN}_{\beta}(tb) \).
     \end{enumerate}
 
     Nuestra demostración ahora se reduce a la forma siguiente: si \(\Gamma \vdash M : \gamma\), entonces \(\mathcal{SN}_{\gamma}(M)\).
 
     Ahora por inducción en la forma del árbol de derivación:
     \begin{enumerate}
-        \item[(Var)] Sea \(M = x\) y \(\Gamma \vdash x : \alpha\). Entonces \(x \in \mathcal{SN}\) porque las variables no pueden ser reducidas.
+        \item (Var). Sea \(M = x\) y \(\Gamma \vdash x : \alpha\). \\
+              Entonces \(x \in \mathcal{SN}\) porque las variables no pueden ser reducidas.
 
-        \item[(App)] Sea \(M = (PQ)\).
+        \item (App). Sea \(M = (PQ)\).
               \begin{prooftree}
                   \AxiomC{\(\Gamma \vdash P : \alpha \to \beta\)}
                   \AxiomC{\(\Gamma \vdash Q : \alpha\)}
                   \BinaryInfC{\(\Gamma \vdash PQ : \beta\)}
               \end{prooftree}
               Por la hipótesis de inducción sabemos que \(\mathcal{SN}_{\alpha \to \beta}(P)\) y \(\mathcal{SN}_{\alpha}(Q)\), por lo que, según la definición de \(\mathcal{SN}\) para tipos de aplicación, obtenemos que \(\mathcal{SN}_{\beta}(PQ)\).
-        \item[(Abs)] Sea \(M = \lambda x.\, P\).
+        \item (Abs). Sea \(M = \lambda x.\, P\).
               \begin{prooftree}
                   \AxiomC{\(\Gamma,\, x : \alpha \vdash P : \beta\)}
                   \UnaryInfC{\(\Gamma \vdash \lambda x.\, P : \alpha \to \beta\)}
               \end{prooftree}
-              Necesitamos mostrar \(\mathcal{SN}_{\alpha \to \beta}(M)\), es decir, mostrar que \(\forall Q \text{ tal que } \mathcal{SN}_{\alpha}(Q)\) tenemos que \(\mathcal{SN}_{\beta}(M Q)\) y nuestras hipótesis de inducción solo nos garantizan que \(\mathcal{SN}_{\beta}(P)\). En términos más simples, necesitamos mostrar \(\mathcal{SN}_{\beta}(P[x \mapsto Q])\).
 
-              Por inducción en la forma de \(Q\) tenemos los siguientes casos:
-              \begin{itemize}
-                  \item Si \(Q\) es una variable, no hay más que probar
-                  \item Si \(Q\) es una aplicación, se utiliza la hipótesis de inducción en la forma de \(Q\) para establecer la normalización de \(P[x \mapsto Q]\).
-                  \item Si \(Q\) es una abstracción, se aplica la hipótesis de inducción a la forma de \(P\) con una nueva variable y tipo.
-              \end{itemize}
+              Necesitamos mostrar \(\mathcal{SN}_{\alpha \to \beta}(M)\), es decir, mostrar que \(\forall Q\) tal que \(\mathcal{SN}_{\alpha}(Q)\) tenemos que \(\mathcal{SN}_{\beta}(M Q)\) y nuestras hipótesis de inducción solo nos garantizan que \(\mathcal{SN}_{\beta}(P)\). En términos más simples, necesitamos mostrar \(\mathcal{SN}_{\beta}(P[x \mapsto Q])\).
+
+              Pero esto, salvo un posible renombramiento para evitar colisiones, ya lo tenemos por la hipotesis de inducción y el lema~\ref{lemma:stlc-substitution}.
+              \qed
     \end{enumerate}
 
     Por lo tanto, hemos demostrado que cada término bien formado es fuertemente normalizable, lo que significa que no hay caminos de reducción infinitos y toda reducción debe terminar en una forma \(\beta\)-normal.
@@ -1156,19 +1163,19 @@ No solo eso, esta limitación en el objeto de discurso a los \(\lambda\)-términ
     El \(\lambda\)-cálculo tipado simplemente no es Turing completo.
 \end{corollary}
 
-\begin{definition}[Solidez del tipo o seguridad del tipo]
-    Decimos que un sistema de tipos es sólido o seguro si se cumplen las siguientes dos propiedades:
+\begin{definition}[Solidez del tipado]
+    Decimos que un sistema de tipado es sólido o seguro si se cumplen las siguientes dos propiedades:
     \begin{itemize}
-        \item (Progreso) Un término bien tipado es o bien un valor o puede ser reducido hacia un valor, es decir, nunca queda \textit{atascado}.
-        \item (Preservación) Los tipos de los términos se conservan en cada paso de evaluación, es decir, los términos no pueden volverse incorrectos mediante la evaluación.
+        \item (Progreso). Un término bien tipado es o bien un valor o puede ser reducido hacia un valor, es decir, nunca queda \textit{atascado}.
+        \item (Preservación). Los tipos de los términos se conservan en cada paso de evaluación, es decir, los términos no pueden volverse incorrectos mediante la evaluación.
     \end{itemize}
 \end{definition}
 
-\begin{theorem}[\(\lambda\!\!\to\) es seguro para los tipos]
+\begin{theorem}[\(\lambda\!\!\to\) es un tipado sólido]
     El \(\lambda\)-cálculo de tipado simple descrito en este capítulo es sólido.
 \end{theorem}
 \begin{proof}
-    La propiedad de progreso se deriva del teorema~\ref{thm:stlc-strong-normalization} (normalización fuerte) y la preservación se deriva directamente del lema~\ref{lemma:stlc-subject-reduction} (reducción de sujeto).
+    La propiedad de progreso se deriva del teorema~\ref{thm:stlc-strong-normalization} y la preservación se deriva directamente del lema~\ref{lemma:stlc-subject-reduction}.
 \end{proof}
 
 \subsection{Las tres grandes preguntas en teoría de tipos}
@@ -1176,17 +1183,17 @@ No solo eso, esta limitación en el objeto de discurso a los \(\lambda\)-términ
 La mayoría de las preguntas relacionadas con un juicio en teoría de tipos giran en torno a las siguientes tres nociones.
 
 \begin{enumerate}
-    \item[Tipabilidad] Descubrir si un término \(t\) es legal, es decir, encontrar un contexto \(\Gamma\) y un tipo \(\sigma\) tal que \(\Gamma \vdash t : \sigma\).
-    \item[Comprobación del Tipado] Dado un término \(t\), un tipo \(\sigma\) y un contexto \(\Gamma\), verificar que \(\Gamma \vdash t : \sigma\) es legal.
-    \item[Búsqueda de Términos] Dado un contexto \(\Gamma\) y un tipo \(\sigma\), verificar que existe un término \(t\) tal que el tipo \(\sigma\) está habitado.
+    \item (Tipabilidad). Descubrir si un término \(t\) es legal, es decir, encontrar un contexto \(\Gamma\) y un tipo \(\sigma\) tal que \(\Gamma \vdash t : \sigma\).
+    \item (Comprobación del Tipado). Dado un término \(t\), un tipo \(\sigma\) y un contexto \(\Gamma\), verificar que \(\Gamma \vdash t : \sigma\) es legal.
+    \item (Búsqueda de Términos). Dado un contexto \(\Gamma\) y un tipo \(\sigma\), verificar que existe un término \(t\) tal que el tipo \(\sigma\) está habitado.
 \end{enumerate}
 
-\section{El isomorfismo de Curry-Howard, PAT}
+\section{El Isomorfismo de Curry-Howard, PAT}
 \label{sec:stlc-pat}
 
-Las siglas PAT vienen del inglés ya que coinciden con "propositions as types" y con "proofs as terms" que quieren decir "proposiciones como tipos" y "demostraciones como términos".
+Las siglas PAT vienen del inglés, ya que coinciden con "propositions as types" y con "proofs as terms" que quieren decir "proposiciones como tipos" y "demostraciones como términos".
 
-Los sistemas tipados añaden una característica muy interesante a nuestro \(\lambda\)-cálculo, que es la capacidad de codificar predicados lógicos como tipos mediante el Isomorfismo Curry-Howard.
+Los sistemas tipados añaden una característica muy interesante a nuestro \(\lambda\)-cálculo, que es la capacidad de codificar predicados lógicos como tipos mediante el Isomorfismo Curry-Howard, del cuál podemos encontrar una exposición más detallada en \cite{DeGroote1995-DEGTCI}.
 
 Más exactamente, podemos demostrar que una proposición es verdadera exhibiendo un elemento del tipo correspondiente a esa proposición, es decir, mostrando que su tipo está habitado.
 
@@ -1195,10 +1202,10 @@ El \(\lambda\)-cálculo tipado simplemente permite codificar un subconjunto muy 
 Considera la proposición \(A \implies B \implies A\). Demostrar que esto es verdadero corresponde a mostrar que el tipo \(A \to B \to A\) está habitado, es decir, encontrar un elemento de este tipo \(\vdash M : A \to B \to A\). La siguiente derivación en estilo flag nos muestra un habitante:
 
 \begin{flagderiv}
-    \assume{x}{x : A}{}
-    \assume{y}{y : B}{}
-    \step{varx}{x : A}{(var) en \ref{x}}
-    \conclude{f1}{\lambda y : B \,.\, x : B \to A}{(abs) en \ref{varx}}
+    \assume{x1}{x : A}{}
+    \assume{y1}{y : B}{}
+    \step{varx1}{x : A}{(var) en \ref{x1}}
+    \conclude{f1}{\lambda y : B \,.\, x : B \to A}{(abs) en \ref{varx1}}
     \conclude{}{\lambda x : A \,.\, \lambda y : B \,.\, x : A \to B \to A}{(abs) en \ref{f1}}
 \end{flagderiv}
 
@@ -1270,10 +1277,12 @@ Hemos alcanzado el primer objetivo de nuestro viaje hacia la codificación de pr
 
 Hay muchas más extensiones que se pueden incluir dependiendo del objetivo que busquemos, por desgracia no podemos explorarlas todas en este texto. No obstante, se recomienda al lector prestar especial atención a los \textit{sistemas de tipado subestructural} que desde el punto de vista de la computación nos ayudan a codificar la asignación de memoria y, por lo tanto, escribir código más seguro.
 
-Esta y más extensiones se pueden encontrar en |Pierce, Benjamin C. (ed.). Advanced Topics in Types and Programming Languages (PDF). MIT Press. pp. 3–43. ISBN 0-262-16228-8 |
+Esta y más extensiones se pueden encontrar en \cite{pierce:advanced}.
 
 \chapter{Extensiones intermedias y el lambda cubo}
 En este punto, introduciremos todas las extensiones individuales que, juntas, conforman lo que se llama el \textit{lambda cubo}, Figura~\ref{fig:lambda-cube}. No profundizaremos demasiado en las extensiones intermedias para centrarnos en el Cálculo de Construcciones o \(\lambda C\) en el próximo capítulo; sin embargo, cómo se forman todas las extensiones y lo que pretenden proporcionar es de suficiente importancia para justificar este capítulo.
+
+Nótese que para definir algunas extensiones de este capítulo, especialmente \(\lambda C\), pese a tomar como base los trabajos de \cite{neder:type-theory}, \cite{tapl-pierce}, \cite{yves:proofs-types} y muchos otros documentos. Finalmente las reglas de derivación y sintaxis han acabado siendo propias para adaptarlas tanto al formato adaptado en este trabajo como para facilitar su comprensión individual.
 
 \begin{figure}
     \centering
@@ -1312,7 +1321,7 @@ Este mismo problema ocurre con la siguiente función: \(twice_\sigma = \lambda f
 
 Estos nuevos términos que dependen de tipos aún necesitan que se les asigne un tipo antes de ser evaluados. A esto lo llamaremos aplicación de segundo orden, en el sentido de que una aplicación de primer orden toma como entrada un término, mientras que una aplicación de segundo orden toma como entrada un tipo. Por esta razón llamaremos a este sistema de tipado \(\lambda\)-cálculo de segundo orden, abreviado como \(\lambda\)2. Por razones históricas también se conoce como Sistema \(F\).
 
-Queremos ser capaces de actualizar nuestras reglas de tipado para poder asignar un tipo único a expresiones como la identidad \(\Gamma \vdash id : \sigma\); en otras palabras, necesitamos alguna notación para decir "el tipo de la identidad es \(\alpha \to \alpha\) y esto será asi para cada posible \(\alpha\).
+Queremos ser capaces de actualizar nuestras reglas de tipado para poder asignar un tipo único a expresiones como la identidad \(\Gamma \vdash id : \sigma\); en otras palabras, necesitamos alguna notación para decir <<el tipo de la identidad es \(\alpha \to \alpha\) y esto será asi para cada posible \(\alpha\)>>.
 \subsection{Sintaxis revisada para \(\lambda 2\)}
 
 Extendamos la gramática para incluir nuestro nuevo requisito. Denotamos \(\forall \alpha : * \,.\, \alpha \to \alpha\) como el tipo asignado a un término que toma como entrada un tipo arbitrario \(\alpha\) y produce un término cuyo tipo es \(\alpha \to \alpha\). Aquí \(*\) actúa como una forma de denotar que no hay restricciones sobre \(\alpha\) aparte de que es un tipo, es decir, el "tipo" de todos los tipos. Debido al formalismo de PAT introducido en la seccion~\ref{sec:stlc-pat} también se usa la notación \(\mathcal{P}\) para \(*\) por referirse a las proposiciones.
@@ -1377,7 +1386,7 @@ Definimos las variables libres de un tipo, \(\operatorname{FTV(\sigma)}\), como 
         \begin{tabular}{|c c|}
             \hline \noalign{\vskip 1mm}
             (var)       &
-            \AxiomC{\(\Gamma \vdash x : \alpha \quad \text{si } \Gamma \text{ es un contexto de }\lambda2 \text{ y } x: \alpha \in \Gamma\)}
+            \AxiomC{\(\Gamma \vdash x : \alpha \text{  si } \Gamma \text{ es un contexto de }\lambda2 \text{ y } x: \alpha \in \Gamma\)}
             \DisplayProof
             \\ & \\
             (app)       &
@@ -1435,21 +1444,13 @@ Definimos las variables libres de un tipo, \(\operatorname{FTV(\sigma)}\), como 
     \end{enumerate}
 \end{example}
 
-La definición de \(\alpha\)-equivalencia sigue siendo válida para términos gracias a la sobrecarga de notación para aplicaciones de primer o segundo orden (recordemos que el uso de \(\Lambda\) es sólo para facilitar la comprensión). Sin embargo en el \(\lambda\)-cálculo de tipado simple es necesarío de manera adicional ampliar la definición para juicios.
+La definición~\ref{def:utlc-a-equivalence} de \(\alpha\)-equivalencia sigue siendo válida para términos gracias a la sobrecarga de notación para aplicaciones de primer o segundo orden (recordemos que el uso de \(\Lambda\) es sólo para facilitar la comprensión). Sin embargo en el \(\lambda\)-cálculo de tipado simple es necesarío de manera adicional ampliar la definición para juicios.
 
 \begin{definition}[\(\alpha\)-equivalencia (de juicios)]\label{def:l2-a-equivalence}
     \(\Pi \sigma: *\,.\, M \cong_\alpha \forall \tau: *\,.\, M[\sigma \mapsto \tau]\) siempre que \(\tau\) no ocurra en \(M\).
 \end{definition}
 
-Lo mismo debe hacerse ahora para la \(\beta\)-reducción.
-
-\begin{definition}[\(\beta\)-reducción]\label{def:l2-b-reduction}
-    Añadimos el caso base respectivo para la abstracción de segundo orden:
-    \begin{enumerate}
-        \item[1b] (Caso base, versión de tipo) \\
-              \((\Lambda \alpha : *\,.\, M) T \longrightarrow_\beta M[\alpha \mapsto T]\)
-    \end{enumerate}
-\end{definition}
+Para la \(\beta\)-reducción, mantenemos la definición~\ref{def:utlc-b-red}.
 
 \begin{example}\(\)
     \begin{enumerate}
@@ -1463,9 +1464,10 @@ Lo mismo debe hacerse ahora para la \(\beta\)-reducción.
 Cada teorema de la sección~\ref{sec:stlc-properties} sigue siendo válido, excepto el \ref{lemma:stlc-context-perm} que, como se mencionó en el ejemplo~\ref{ex:l2-context-examples}~\ref{ex:l2-context-permutation}, ahora requiere que la permutación sea un contexto de \(\lambda 2\), es decir, las variables de tipo deben estar definidas antes de cualquier variable de término de dicho tipo.
 
 Las demostraciones no serán revisadas, ya que solo es necesario expandirlas para incorporar nuestras nuevas reglas de derivación y \(\beta\)-reducción.
+
 \section{Tipos que Dependen de Tipos, \(\lambda_{\underline{\omega}}\)}\label{ch:lw}
 
-En el último capítulo, dirigimos nuestra atención a los tipos que dependen de términos para ayudar a que los términos polimórficos sean una parte intrínseca de nuestro cálculo.
+En la última sección~\ref{ch:l2}, dirigimos nuestra atención a los tipos que dependen de términos para ayudar a que los términos polimórficos sean una parte intrínseca de nuestro cálculo.
 
 Para simplificar los fundamentos, ignoraremos todas las extensiones de segundo orden añadidas en el capítulo~\ref{ch:l2} y volveremos al \(\lambda\)-cálculo simplemente tipado. De este modo, en lugar de construir secuencialmente cada extensión sobre la anterior, exploraremos cómo cada extensión afecta a nuestra construcción inicial para usar eso en la construcción de una extensión compuesta. Esto es una reflexión sobre cómo la teoría de tipos y la teoría de categorías están relacionadas, lo cual no podremos explorar aquí, pero que se recomienda al lector [fuentes].
 
@@ -1474,22 +1476,432 @@ Vamos a centrarnos en la siguiente extensión que queremos incluir: los tipos qu
 Intentemos asignar un tipo a \(\operatorname{nat}\); toma un tipo como entrada y devuelve otro tipo, por lo que tiene sentido que \(\operatorname{nat} : * \to *\). Ampliando esto, \(\operatorname{list_{\alpha, \beta}}\) dependía de dos tipos diferentes, por lo que \(\operatorname{list} : * \to * \to *\). Nos gustaría ampliar nuestra noción de tipos para incluir esos \textit{constructores de tipos}, es decir, hacer una nueva clasificación de tipos que de alguna manera se comporten como funciones y devuelvan tipos por sí mismos.
 
 Queremos poder evaluarlos como \[\operatorname{nat} \sigma = (\lambda \alpha \,.\, (\alpha \to \alpha) \to \alpha \to \alpha)\, \sigma \longrightarrow_\beta (\sigma \to \sigma) \to \sigma \to \sigma\] Si es así, expresiones como \(\operatorname{list} \operatorname{nat} \operatorname{bool} = (\lambda \beta \,.\, \lambda \alpha \,.\, (\beta \alpha \to \alpha) \to \alpha \to \alpha) (\lambda \alpha \,.\, (\alpha \to \alpha) \to \alpha) ( \lambda \alpha \,.\, (\alpha \to \alpha \to \alpha) \to \alpha \to \alpha \to \alpha)\) podrían ser evaluadas como parte de nuestro cálculo, es decir, eventualmente el trabajo arduo será realizado por una computadora.
+
 \subsection{Sintaxis revisitada para \(\lambda \underline{\omega}\)}
 
-Nuestro primer objetivo es distinguir este nuevo constructor de tipos de los tipos en sí. Para ello, introducimos lo siguiente:
+Nuestro primer objetivo es distinguir este nuevo constructor de tipos de los tipos en sí.
 
-\begin{definition}[Tipos]\label{def:lw-kinds}
+\begin{definition}[Constructores]\label{def:lw-kinds}
     Damos su definición como una sintaxis abstracta:
     \[\mathbb{K}\underline{\omega} = * \,|\, (\mathbb{K}\underline{\omega} \Rightarrow \mathbb{K}\underline{\omega})\]
 \end{definition}
 
-Usaremos una notación diferente para los tipos, aunque pueda parecer arbitraria, nos ayuda al enunciar un conjunto de reglas de derivación. De esta manera, podemos ser más concretos en las reglas de derivación mismas y obtener derivaciones más cortas.
+Usaremos una notación diferente para los constructores, aunque pueda parecer arbitraria, nos ayuda al enunciar un conjunto de reglas de derivación. De esta manera, podemos ser más concretos en las reglas de derivación mismas y obtener derivaciones más cortas.
 
 \begin{notation}\(\)
     \label{not:kinds}
     \begin{itemize}
         \item Los paréntesis exteriores pueden omitirse.
-        \item Los tipos son asociativos a la derecha.
+        \item Los constructores son asociativos a la derecha.
     \end{itemize}
 \end{notation}
+
+\begin{definition}[Tipos, \(\mathbb{T}\underline{\omega}\)]
+    Damos su definición como una sintaxis abstracta:
+    \[\mathbb{T}\underline{\omega} = \mathbb{V} \,|\, (\mathbb{T}\underline{\omega} \to \mathbb{T}\underline{\omega}) \,|\, (\lambda \mathbb{V} :: \mathbb{K}\underline{\omega} \,.\, \mathbb{T}\underline{\omega}) \,|\,  \]
+\end{definition}
+
+De la misma manera que hicimos en la definición~\ref{def:l2-terms} hemos introducido tipos que no son válidos e.g. \(\alpha \beta\) no tiene sentido si \(\alpha: *\), para ello requeriremos reglas de derivación.
+
+\begin{definition}[Términos, \(\Lambda\underline{\omega}\)]\label{def:lw-terms}
+    Damos su definición como una sintaxis abstracta:
+    \[\Lambda\underline{\omega} = V \,|\, (\Lambda\underline{\omega} \Lambda\underline{\omega}) \,|\, (\lambda V : \mathbb{T}\underline{\omega} \,.\, \Lambda\underline{\omega})\]
+\end{definition}
+
+\begin{definition}[Reglas de derivación para \(\lambda\underline{\omega}\)]
+    Dadas a continuacion:
+    \begin{center}
+        \begin{tabular}{|cc|}
+            \hline
+            \rule{0mm}{1mm}
+            (var)       &
+            \(\Gamma \vdash x : \alpha \text{ if } x : \alpha \in \Gamma\)
+            \\ & \\
+            (app)       &
+            \AxiomC{\(\Gamma M : \alpha \to \beta\)}
+            \AxiomC{\(\Gamma N : \alpha \)}
+            \BinaryInfC{\(\Gamma \vdash MN : \beta\)}
+            \DisplayProof
+            \\ & \\
+            (abs)       &
+            \AxiomC{\(\Gamma \vdash \alpha :: *\)}
+            \AxiomC{\(\Gamma,\, x : \alpha \vdash M : \beta\)}
+            \BinaryInfC{\(\Gamma \vdash \lambda x : \alpha \,.\, M : \alpha \to \beta\)}
+            \DisplayProof
+            \\ & \\
+            (conv)      &
+            \AxiomC{\(\Gamma \vdash M : \sigma\)}
+            \AxiomC{\(\Gamma \vdash \tau :: *\)}
+            \RightLabel{If \(\sigma \cong_\beta \tau\)}
+            \BinaryInfC{\(\Gamma \vdash M : \tau\)}
+            \DisplayProof
+            \\ & \\
+            (var\(_k\)) &
+            \(\Gamma \vdash X :: A \text{ if } X :: A \in \Gamma\)
+            \\ & \\
+            (app\(_k\)) &
+            \AxiomC{\(\Gamma \vdash \alpha :: A \Rightarrow B\)}
+            \AxiomC{\(\Gamma \vdash \beta :: A\)}
+            \BinaryInfC{\(\Gamma \vdash \alpha \, \beta :: B\)}
+            \DisplayProof
+            \\ & \\
+            (abs\(_k\)) &
+            \AxiomC{\(\Gamma,\, X :: A \vdash \alpha :: B \)}
+            \UnaryInfC{\(\Gamma \vdash \lambda X :: A \,.\, \alpha :: A \Rightarrow B\)}
+            \DisplayProof
+            \\ & \\
+            (arr\(_k\)) &
+            \AxiomC{\(\Gamma \vdash \alpha :: *\)}
+            \AxiomC{\(\Gamma \vdash \beta :: *\)}
+            \BinaryInfC{\(\Gamma \vdash \alpha \to \beta :: *\)}
+            \DisplayProof \\
+            \hline
+        \end{tabular}
+    \end{center}
+\end{definition}
+\begin{remark}
+    Supón que no utilizasemos una notación especial para separar tipos de kinds, entonces necesitariamos añadir condiciones para separar dichos casos.
+\end{remark}
+\begin{example}
+    \begin{enumerate}
+        \item Nat como un constructor.
+              \begin{prooftree}
+                  \AxiomC{\(\alpha :: *,\,\beta :: * \vdash \alpha :: *\)}
+                  \AxiomC{\(\alpha :: * ,\,\beta :: * \vdash \alpha :: *\)}
+                  \BinaryInfC{\(\alpha :: * ,\,\beta :: * \vdash \alpha \rightarrow \alpha:: *\)}
+                  \AxiomC{\(\alpha :: * ,\,\beta :: * \vdash \alpha :: *\)}
+                  \BinaryInfC{\(\alpha :: * ,\,\beta :: * \vdash (\alpha \rightarrow \alpha) \rightarrow \alpha:: *\)}
+                  \UnaryInfC{\(\beta :: * \vdash \lambda \alpha :: * \,.\, (\alpha \to \alpha) \to \alpha :: * \Rightarrow *\)}
+                  \AxiomC{\(\beta :: * \vdash \beta :: *\)}
+                  \BinaryInfC{\(\beta :: * \vdash (\lambda \alpha :: * \,.\, ( \alpha \to \alpha ) \to \alpha ) \beta :: *\)}
+              \end{prooftree}
+        \item List como un constructor.
+              \begin{scprooftree}{.9}
+                  \def\defaultHypSeparation{\hskip .02 cm}
+                  \AxiomC{\(\beta :: *,\, \alpha :: * \vdash \beta :: *\)}
+                  \AxiomC{\(\beta :: *,\, \alpha :: * \vdash \alpha :: *\)}
+                  \BinaryInfC{\(\beta :: *,\, \alpha :: * \vdash \beta \to \alpha :: *\)}
+                  \AxiomC{\(\beta :: *,\, \alpha :: * \vdash \alpha :: *\)}
+                  \BinaryInfC{\(\beta :: *,\, \alpha :: * \vdash \beta \to \alpha \to \alpha :: * \)}
+                  \AxiomC{\(\beta :: *,\, \alpha :: * \vdash \alpha :: *\)}
+                  \BinaryInfC{\(\beta :: *,\, \alpha :: * \vdash (\beta \to \alpha \to \alpha) \to \alpha :: *\)}
+                  \AxiomC{\(\beta:: *, \, \alpha :: * \vdash \alpha :: *\)}
+                  \BinaryInfC{\(\beta :: *,\, \alpha :: * \vdash (\beta \to \alpha \to \alpha) \to \alpha \to \alpha :: * \)}
+                  \UnaryInfC{\( \beta :: * \vdash (\beta \to \alpha \to \alpha) \to \alpha \to \alpha :: * \Rightarrow * \)}
+                  \UnaryInfC{\(\vdash \beta:: *\,.\, \alpha :: * \,.\, (\beta \to \alpha \to \alpha) \to \alpha \to \alpha :: * \Rightarrow * \Rightarrow *\)}
+              \end{scprooftree}
+        \item \(\operatorname{List} (\operatorname{Nat} \alpha) \alpha\)  como un tipo.
+              \begin{prooftree}
+                  \AxiomC{\(\alpha :: * \vdash \operatorname{List} :: * \Rightarrow * \Rightarrow *\)}
+                  \AxiomC{\(\alpha :: * \vdash \operatorname{Nat} :: * \Rightarrow *\)}
+                  \AxiomC{\(\alpha :: * \vdash \alpha :: *\)}
+                  \BinaryInfC{\(\vdash \operatorname{Nat} \alpha:: *\)}
+                  \BinaryInfC{\(\alpha :: * \vdash \operatorname{List} (\operatorname{Nat} \alpha) :: * \Rightarrow *\)}
+                  \AxiomC{\(\alpha :: * \vdash \alpha :: *\)}
+                  \BinaryInfC{\(\alpha :: * \vdash \operatorname{List} (\operatorname{Nat} \alpha) \alpha:: *\)}
+              \end{prooftree}
+    \end{enumerate}
+\end{example}
+\subsection{Propiedades de \(\lambda\underline{\omega}\)}
+El sistema \(\lambda\underline{\omega}\) satisface todas las propiedades de la sección~\ref{sec:stlc-properties} excepto por \ref{lemma:stlc-unique-types}, donde debemos tener en cuenta la equivalencia \(\beta\), su demostración es idéntica pero con más casos.
+
+\begin{definition}[Unicidad de tipos hasta la equivalencia \(\beta\)]
+    Si \(\Gamma \vdash A : B\) y \(\Gamma \vdash A: C\), entonces \(B \cong_\beta C\).
+\end{definition}
+Para todas las derivaciones posibles, excepto para la regla (conv), obtenemos, mediante un argumento similar al de ~\ref{lemma:stlc-unique-types}, que \(B = C\), lo que implica que \(B \cong_\beta C\). En el caso en que usemos la regla (conv), obtenemos \(B \cong_\beta C\).
+
+\section{Tipos Dependientes de Términos, \(\lambda P\)}\label{ch:lp}
+Para cubrir todas las posibles dependencias, aún nos falta considerar los tipos dependientes de términos. Una vez más, tomamos el cálculo lambda de tipado simple como punto de partida.
+
+Suponemos que el lector tiene algún conocimiento básico de lo que es un Tipo Abstracto de Datos (ADT, por sus siglas en inglés). Formalmente, es una especificación algebraica para las operaciones de un tipo. Se puede encontrar una excelente explicación acompañada de videolecturas y ejercicios en \cite{clarkson:ocaml} utilizando como ejemplo el lenguaje de programación OCaml.
+
+Para ilustrar las posibilidades, consideremos una aplicación muy simple. Supongamos que tienes la siguiente especificación para un tipo de lista cuyos elementos son del tipo \(\operatorname{T}\):
+\begin{alignat*}{3}
+     & \operatorname{nil}   & \quad : \quad & \operatorname{List}                                              \\
+     & \operatorname{cons}  & \quad : \quad & \operatorname{T} \to \operatorname{List} \to \operatorname{List} \\
+     & \operatorname{hd}    & \quad : \quad & \operatorname{List} \to \operatorname{T}                         \\
+     & \operatorname{tl}    & \quad : \quad & \operatorname{List} \to \operatorname{List}                      \\
+     & \operatorname{isNil} & \quad : \quad & \operatorname{List} \to \operatorname{Bool}
+\end{alignat*}
+
+Si permitiéramos que el tipo \(\operatorname{List}\) dependiera de su longitud, tendríamos una familia de tipos \(\operatorname{List}_i \), donde cada miembro de la familia denota las listas de \(i\) elementos. Si consideráramos esta familia de tipos como un tipo permitido en nuestro sistema de tipos, tendríamos la siguiente firma extendida:
+\begin{alignat*}{3}
+     & \operatorname{nil}  & \quad :\quad & \operatorname{List} 0                                                                                                      \\
+     & \operatorname{cons} & \quad :\quad & \Pi n : \operatorname{Nat}\,.\, \operatorname{T} \to \operatorname{List} n \to \operatorname{List} (\operatorname{succ} n) \\
+     & \operatorname{hd}   & \quad :\quad & \Pi n : \operatorname{Nat}\,.\, \operatorname{List} n \to \operatorname{T}                                                 \\
+     & \operatorname{tl}   & \quad :\quad & \Pi n : \operatorname{Nat}\,.\, \operatorname{List} (\operatorname{succ} n) \to \operatorname{List}                        \\
+\end{alignat*}
+Esta versión contiene más información; en particular, ya no necesitamos \(\operatorname{isNil}\) porque la longitud está codificada dentro del tipo \(\operatorname{List}\). Las restricciones de tipo más estrictas nos ayudan a verificar si nuestras implementaciones son correctas o no.
+
+Si bien esto debería ser más que suficiente motivación para incluir tipos dependientes de términos, su mayor ventaja ha sido ignorada.
+
+Recuerda cuando se presentaron las demostraciones como términos en la sección~\ref{sec:stlc-pat}. En ese momento, prestamos poca atención porque solo teníamos a nuestra disposición la implicación, pero considera lo que podrían añadir los tipos dependientes de términos.
+
+Considera \(S_l\) como una proposición para cada \(List\) que indica si dicha lista está ordenada; utilizando el análogo de las proposiciones como tipos, este es en sí mismo un tipo dependiente del término \(l\), es decir, \(\forall l : \operatorname{List} \,.\, S_l\) es el predicado lógico 'estar ordenado' para listas.
+
+Esto es una codificación de \(\forall x \in X\), donde tomamos \(x\) como un elemento de un conjunto más grande \(X\), el \textit{cuantificador universal} que faltaba en nuestro marco lógico. Somos capaces de codificar una lógica muy simple, \textit{lógica predicativa minimal} en este sistema. Por eso se le llama comúnmente \(\lambda P\), donde la 'P' representa predicado.
+
+\subsection{Sintaxis revisada para \(\lambda P\)}
+Usaremos las mismas tres distinciones de \(\lambda\underline{\omega}\) con pequeñas modificaciones. Primero tomamos los términos tal como se introdujeron en \ref{def:stlc-terms}.
+
+\begin{definition}[Términos, \(\Lambda P\)]\label{def:lp-terms}
+    Definidos por la siguiente sintaxis abstracta:
+    \[\Lambda_P = V \,|\, (\Lambda_P \Lambda_P) \,|\, (\lambda V : \mathbb{T}_P \,.\, \Lambda_P)\]
+\end{definition}
+Todavía necesitamos diferenciar los tipos propiamente dichos de los constructores de tipos para nuestras reglas de inferencia; para ello, reintroducimos los constructores.
+\begin{definition}[Constructores]\label{def:lp-kinds}
+    Definidos por la siguiente sintaxis abstracta:
+    \[\mathbb{K}_P = * \,|\, (\mathbb{T}_P \to \mathbb{K}_P)\]
+\end{definition}
+\begin{notation}\(\)
+    \label{not:lp-basic}
+    \begin{itemize}
+        \item Los paréntesis más externos pueden ser omitidos.
+        \item Los constructores son asociativos por la derecha.
+    \end{itemize}
+\end{notation}
+
+Una diferencia interesante aquí es que los tipos \(\to\) ya no se incluyen. En capítulos anteriores siempre tuvimos \( \alpha \to \beta\) como el tipo de términos que, al recibir un elemento de tipo \(\alpha\), devuelven un elemento de tipo \(\beta\). Aquí ese papel puede ser realizado simplemente tomando el término en la abstracción \(\Pi\) no dependiente del valor abstraído, es decir, \(\lambda x : \alpha. M\) donde \(x \not \in \operatorname{FV}(M)\)
+
+\begin{definition}[Tipos, \(\mathbb{T}_{P}\)]
+    Definidos por la siguiente sintaxis abstracta:
+    \[\mathbb{T}_P = \mathbb{V} \,|\, (\Pi \mathbb{V} : \mathbb{K}_P \,.\, \mathbb{T}_P)\]
+\end{definition}
+Al igual que hicimos en la definición~\ref{def:l2-terms}, hemos introducido tipos que no son válidos, por ejemplo, \(\alpha \beta\) no tiene sentido si \(\alpha: *\), necesitaremos reglas de derivación que garanticen eso.
+
+\begin{definition}[Reglas de derivación, \(\lambda P\)]
+    Usaremos las siguientes reglas:
+    \begin{center}
+        \begin{tabular}{|cc|}
+            \hline
+            \rule{0mm}{2mm}
+            (var\(_k\)) &
+            \(\Gamma \vdash X :: A \text{ if } X :: A \in \Gamma\)
+            \\& \\
+            (app\(_k\)) &
+            \AxiomC{\(\Gamma,\, x : \alpha \vdash M :: \alpha \rightarrow \beta\)}
+            \AxiomC{\(\Gamma \vdash N : \alpha \)}
+            \BinaryInfC{\(\Gamma \vdash MN :: \beta [ x \mapsto N]\)}
+            \DisplayProof
+            \\& \\
+            (abs\(_k\)) &
+            \AxiomC{\(\Gamma,\, x : \alpha \vdash M :: A\)}
+            \UnaryInfC{\(\Gamma \vdash \Pi x : \alpha \,.\, M :: \alpha \to A\)}
+            \DisplayProof
+            \\& \\
+            (var)       &
+            \(\Gamma \vdash x : \alpha \text{ if } x : \alpha \in \Gamma\) \\
+            (app)       &
+            \AxiomC{\(\Gamma \vdash M : \Pi x : \alpha. B\)}
+            \AxiomC{\(\Gamma \vdash N : \alpha\)}
+            \BinaryInfC{\(\Gamma \vdash MN : B[x \mapsto N]\)}
+            \DisplayProof
+            \\& \\
+            (abs)       &
+            \AxiomC{\(\Gamma,\, x : \alpha \vdash \beta : B \)}
+            \UnaryInfC{\(\Gamma \vdash \lambda x : \alpha \,.\, \beta : \Pi x: \alpha\,.\, B\)}
+            \DisplayProof
+            \\& \\
+            (conv)      &
+            \AxiomC{\(\Gamma \vdash M : \sigma\)}
+            \AxiomC{\(\Gamma \vdash \tau :: *\)}
+            \RightLabel{Si \(\sigma \cong_\beta \tau\)}
+            \BinaryInfC{\(\Gamma \vdash M : \tau\)}
+            \DisplayProof
+            \\
+                        &                                                  \\
+            \hline
+        \end{tabular}
+
+    \end{center}
+\end{definition}
+
+En este punto, listaríamos todas las propiedades y teoremas relacionados con esta extensión, junto con ejemplos, pero esta vez lo pospondremos junto con las codificaciones lógicas que proporciona. La razón es simple: estamos muy cerca de nuestro objetivo de formar un sistema capaz de codificar lógica proposicional cuando combinemos todas las extensiones. Este desvío podría ser confuso debido a las limitaciones que presenta \(\lambda C\), como la ausencia de términos dependientes de otros términos o tipos.
+
+\chapter{Cálculo de Construcciones}
+\section{Sintaxis para \(\lambda C\)}
+Permitiremos todas las extensiones previas, equiparando virtualmente el papel de los tipos y los términos; por lo tanto, podemos razonar simplemente sobre \textit{expresiones}.
+
+Estas \textit{expresiones} también incluyen lo que solíamos clasificar como constructores, denotemos \(\mathcal{P}\) como el tipo (o clase) de todos los tipos (la letra 'P' aquí representa \textit{proposiciones} ya que nos enfocaremos en el enfoque PAT visto por primera vez en la sección~\ref{sec:stlc-pat} ) mientras que \(\mathcal{U}\) (donde 'U' representa \textit{universo}) denotará el tipo (o clase) de \(\mathcal{P}\) para evitar circularidad.
+
+\begin{remark}
+    Es común encontrar literatura que utiliza \(\star\) en lugar de \(\mathcal{P}\) y \(\square\) en lugar de \(\mathcal{U}\) por razones históricas.
+\end{remark}
+\begin{definition}[Expresiones, \(\lambda C\)]
+    \[\mathcal{E} = V \,|\, \mathcal{P} \,|\, \mathcal{U} \,|\, (\mathcal{E}\mathcal{E}) \,|\, (\lambda V:\mathcal{E}\,.\,\mathcal{E}) \,|\, (\Pi V: \mathcal{E}\,.\,\mathcal{E})\]
+\end{definition}
+
+Se mantienen las notaciones habituales como en notaciones~\ref{not:utlc-basic}, ~\ref{not:stlc-basic} y ~\ref{not:l2-basic}.
+\begin{definition}[Reglas de derivacion, \(\lambda C\)] \(\)
+    Usaremos las siguientes:
+    \begin{center}
+        \begin{tabular}{|cc|}
+            \hline
+            (sort) &
+            \(\varnothing \vdash \mathcal{P} : \mathcal{U}\) \\ & \\
+            (var)  &
+            \AxiomC{\(\Gamma \vdash A : \mathcal{K} \)}
+            \RightLabel{Si \(x \not\in \Gamma\)}
+            \UnaryInfC{\(\Gamma,\, x : A \vdash x : A \)}
+            \DisplayProof
+            \\ & \\
+            (weak) &
+            \AxiomC{\(\Gamma \vdash A : B\)}
+            \AxiomC{\(\Gamma \vdash C : \mathcal{K}\)}
+            \RightLabel{If \(x \not\in \Gamma\)}
+            \BinaryInfC{\(\Gamma,\,x : C \vdash A : B\)}
+            \DisplayProof
+            \\ & \\
+            (form) &
+            \AxiomC{\(\Gamma \vdash A : \mathcal{K}\)}
+            \AxiomC{\(\Gamma,\, x : A \vdash B : \mathcal{L}\)}
+            \BinaryInfC{\(\Gamma \vdash \Pi x : A \,.\,B : \mathcal{L}\)}
+            \DisplayProof
+            \\ & \\
+            (appl) &
+            \AxiomC{\(\Gamma \vdash M : \Pi x : A . B \)}
+            \AxiomC{\(\Gamma \vdash N : A\)}
+            \BinaryInfC{\(\Gamma \vdash MN : B[x \mapsto N]\)}
+            \DisplayProof
+            \\ & \\
+            (abst) &
+            \AxiomC{\(\Gamma,\, x : A \vdash M : B\)}
+            \AxiomC{\(\Gamma \vdash \Pi x : A . B : \mathcal{K}\)}
+            \BinaryInfC{\(\Gamma \vdash \lambda x : A \,.\, M : \Pi x : A . B\)}
+            \DisplayProof
+            \\ & \\
+            (conv) &
+            \AxiomC{\(\Gamma \vdash A : B\)}
+            \AxiomC{\(\Gamma \vdash C : \mathcal{K}\)}
+            \RightLabel{Si \(B \cong_{\beta} C\)}
+            \BinaryInfC{\(\Gamma \vdash A : C\)}
+            \DisplayProof
+            \\ & \\
+            \hline
+        \end{tabular}
+    \end{center}
+\end{definition}
+\begin{remark}
+    Para algunas reglas, como (var), habríamos necesitado múltiples versiones.
+    \begin{enumerate}
+        \item (\(var_{\mathcal{U}}\)) \begin{prooftree}
+                  \AxiomC{\(\Gamma \vdash \mathcal{P} : \mathcal{U}\)}
+                  \RightLabel{If \(\mathcal{P} \not\in \Gamma\)}
+                  \UnaryInfC{\(\Gamma,\, \alpha : \mathcal{P} \vdash \alpha : \mathcal{P}\)}
+              \end{prooftree}
+        \item (\(var_{\mathcal{P}}\)) \begin{prooftree}
+                  \AxiomC{\(\Gamma \vdash \alpha : \mathcal{P}\)}
+                  \RightLabel{If \(a \not\in \Gamma\)}
+                  \UnaryInfC{\(\Gamma,\, a : \alpha \vdash a : \alpha\)}
+              \end{prooftree}
+    \end{enumerate}
+    En el caso de (form) necesitariamos 4 versiones diferentes, pero evitamos duplicación permitiendo que \(\mathcal{K}\) y \(\mathcal{L}\) tomen como valores \(\mathcal{P}\) y \(\mathcal{U}\).
+\end{remark}
+
+\begin{definition}[Expresión legal]
+    Una expresión \(M\) en \(\lambda C\) es \textit{legal} si es \textit{tipificable} o \textit{habitada} (recuerda que \(M\) podría ser un tipo), es decir, si existe un contexto y una \textit{expresión} \(N\) tal que \(\Gamma \vdash M : N\) o \(\Gamma \vdash N : M\).
+\end{definition}
+
+\section{Propiedades de \(\lambda C\)}
+La mayoría de los lemas y teoremas de las extensiones previas del lambda cubo se mantienen, sin embargo, sus demostraciones se vuelven más laboriosas.
+
+Dado que los métodos son mayormente similares pero se añaden casos en las inducciones, las omitiremos; se anima al lector interesado a leer \cite{COQUAND198895} para más detalles.
+
+\begin{theorem}[Teorema de Church-Rosser]
+    \label{thm:coc-cr}
+    Sean \(M\), \(N_1\) y \(N_2\) expresiones tales que \(M \Longrightarrow_{\beta} N_1\) y \(M \Longrightarrow_{\beta} N_2\), entonces existe \(N_3\) tal que \(N_1 \Longrightarrow_{\beta} N_3\) y \(N_2 \Longrightarrow_{\beta} N_3\).
+\end{theorem}
+
+\begin{theorem}[Teorema de Normalización Fuerte]
+    Toda expresión legal \(M\) es fuertemente normalizable.
+\end{theorem}
+
+\begin{theorem}[Decidibilidad de tipabilidad y comprobación del tipado]
+    En \(\lambda C\) y en todos los demás sistemas del cubo lambda, las cuestiones de \textit{tipificación correcta} y \textit{comprobación de tipos} son decidibles, es decir, es posible diseñar un algoritmo para resolverlas automáticamente.
+\end{theorem}
+
+\begin{theorem}[Indecidibilidad de la Búsqueda de Términos]
+    En \(\lambda C\), a diferencia de \(\lambda\!\!\to\) y \(\lambda_{\underline{\omega}}\), la búsqueda de términos es indecidible, lo cual tiene sentido, ya que eso implicaría que existe un algoritmo para encontrar la demostración de cualquier proposición.
+\end{theorem}
+
+\section{Codificación de proposiciones lógicas en \(\lambda C\)}
+
+Racionaremos sobre ellas desde un punto de vista PAT. El lector acostumbrado a la lógica clásica puede encontrar algunas reglas excesivamente complejas, sin embargo, al hablar sobre predicados, utilizamos la lógica proposicional. El lector interesado puede encontrar más información en \cite{martin:itt} que es una gran ayuda para comprender la lógica desde el punto de vista de la teoria de tipos.
+
+\subsection{Cuantificador Universal, \(\forall\)}
+Comencemos con el más simple de todos, \(\forall x \in X. P(x)\).
+
+Consideremos \(\Pi x : X \to P x\), los habitantes de este tipo envian elementos de \(X\) a elementos de \(P x\) como se pretende.
+
+\[\forall x \in X\,.\, P(x) \equiv \Pi x : X \,.\, P x\]
+
+\subsection{Implicación, \(\implies\)}
+Necesitamos mostrar que si \(A\) está habitado, entonces \(B\) lo está. Consideraremos el tipo \(\Pi x : A \,.\, B\) con \(A\) y \(B\) independientes.
+
+Sea \(M\) un habitante de \(\Pi x : A \,.\, B\) y \(a\) un habitante de \(A\); por la regla \((appl)\) \(MA : B[x \mapsto a]\), dado que \(A\) y \(B\) son independientes, entonces \(MA : B\).
+
+Concluimos que si \(\Pi x : A \,.\, B\) está habitado, tenemos una forma, dada una demostración de \(A\), de obtener una demostración de \(B\).
+
+\[A \implies B \equiv \Pi x : A \,.\, B\]
+
+\subsection{Conjunción, \(\land\)}
+Para que \(A \land B\) esté habitado necesitamos que ambos estén habitados.
+
+Consideremos \(f : (\Pi C : \mathcal{P} \,.\,( A \longrightarrow B \longrightarrow C ) \longrightarrow C)\); por la regla \((appl)\) si lo aplicamos a cualquier tipo \(f C : (A \longrightarrow B \longrightarrow C) \longrightarrow C\), los habitantes de este tipo son demostraciónes de \((A \longrightarrow B \longrightarrow C ) \longrightarrow C\).
+
+Es decir, toman demostraciones de \(A \longrightarrow B \to C\) y las envian a demostraciones de \(C\), pero para cualquier \(C\) esto solo es posible si \(A\) y \(B\) están habitados.
+
+\[A \land B \equiv \Pi C : \mathcal{P}\,.\, ( A \longrightarrow B \longrightarrow C ) \longrightarrow C\]
+
+\subsection{Disyunción, \(\lor\)}
+Tomamos un enfoque diferente para codificar la disyunción; pensemos en cómo eliminamos una disyunción en la lógica proposicional.
+
+\begin{prooftree}
+    \AxiomC{\(A \lor B\)}
+    \AxiomC{\(A \implies C \)}
+    \AxiomC{\(B \implies C \)}
+    \LeftLabel{\(\lor\)-elim}
+    \TrinaryInfC{\(C\)}
+\end{prooftree}
+
+Ahora consideramos \(\Pi C : \mathcal{P} \,.\, (A \longrightarrow C) \longrightarrow (B \longrightarrow C) \longrightarrow C\), que al igual que en el caso de la conjunción, solo es verdadero para cualquier \(C\) si \(A \lor B\).
+
+\[A \lor B \equiv \Pi C : \mathcal{P} \,.\, (A \longrightarrow C) \longrightarrow (B \longrightarrow C) \longrightarrow C\]
+
+\subsection{Absurdidad, \(\bot\)}
+En lógica sabemos \textit{ex falso quodlibet}, traducido como \textit{de la falsedad, todo}, es decir, el principio de explosión como lo demostró William de Soissons. Es decir, intentamos crear un elemento de un tipo que, si estuviera habitado, cualquier otro tipo también estaría habitado.
+
+Consideremos entonces \(\Pi A: \mathcal{P}\,.\, A\); los habitantes de este tipo por la regla \((appl)\) tomarían cualquier proposición \(A\) y devolverían un habitante de \(A\), esto es exactamente lo que estamos buscando.
+
+\[\bot \equiv \Pi A : \mathcal{P}\,.\, A\]
+
+\subsection{Negación}
+Para codificar la negación, primero necesitamos considerar su definición lógica, \(\neg A\) se define como \(A \implies \bot\).
+
+Ya sabemos cómo codificar \(\bot\) e implicación, por lo tanto:
+
+\[\neg A \equiv \Pi x : A \,.\, (\Pi B: \mathcal{P} \,.\, B)\]
+
+\subsection{Cuantificador Existencial}
+Una vez más, si pretendemos codificar la lógica proposicional, se vuelve un poco más complicado que simplemente negar el cuantificador universal. Aun así, es fácil si, como hicimos para la disyunción, usamos la regla de eliminación de la lógica proposicional.
+
+\begin{prooftree}
+    \AxiomC{\(\exists x \in A P(x)\)}
+    \AxiomC{\(\forall x \in A ( P(x) \implies B)\)}
+    \LeftLabel{\(\exists\)-elim}
+    \BinaryInfC{\(B\)}
+\end{prooftree}
+
+Y una vez más usamos nuestro truco de abstracción para obtener \(\Pi B : \mathcal{P} \,.\, \Pi x : A \,.\, P x \longrightarrow B\).
+
+\[\exists x \in A P(x) \equiv \Pi B : \mathcal{P} \,.\, \Pi x : A \,.\, P x \longrightarrow B\]
+
+\section{Conclusion}
+
+Finalmente hemos presentado un sistema de tipado capáz de codificar la lógica de primer orden. Y es que el Cálculo de Construcciones es la base de asistentes de demostración como Coq \cite{softfun} y Lean \cite{leantp}.
+
+\addcontentsline{toc}{chapter}{Bibliografía}
+
+\bibliography{bibliography}        %use a bibtex bibliography file refs.bib
+\bibliographystyle{abbrv}  %use the plain bibliography style
 \end{document}
