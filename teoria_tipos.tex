@@ -27,16 +27,33 @@
   {\scalebox{\scalefactor}{\DisplayProof}\proofSkipAmount \end{center} }
 \newcommand{\longtwoheadrightarrow}
      {\relbar\joinrel\twoheadrightarrow}
-\title{Teoría de Tipos}
+\title{Teoría de Tipos \\ Un recorrido guiado}
 \author{Pablo C. Alcalde}
 \college{Facultad de Ciencias Matemáticas}  %your college
 \degree{Grado en Matemáticas}     %the degree
 \degreedate{Septiembre de 2024}         %the degree date
 \begin{document}
 \maketitle{}
+\begin{abstract}
+    Realizaremos un desarrollo justificado de la teoria de tipos y los sistemas de tipado en el que comenzaremos por el lambda cálculo de Church, al que más adelante daremos un tipado simple y sobre este mismo comenzaremos a añadir extensiones a su expresividad para finalmente alcanzar nivel de expresividad del Cálculo de Construcciones y su capacidad de codificar la lógica proposicional.
+
+    De este modo será una exposición desde sus inicios como una teoria diseñada para dar fundación a las matemáticas hasta la actualidad donde dá sus fundamentos al paradigma funcional en programación y asienta la base matemática sobre la que se implementa el software de sistemas de ayuda para la demostración de teoremas y a los sistemas de tipado presentes en casi cualquier lenguaje de programación moderno permitiendonos escribir código más seguro desde la fase de compilación.
+
+    A lo largo de este proceso, se hará especial hincapié en un desarrollo motivado de cada definición y cada extensión señalando limitaciones y ejemplificando la capacidad expresiva del cálculo en cada momento, de modo que el lector comprenda las motivaciones y funcionalidad de cada abstracción y sea capáz de construir sus propias demostraciones y tipos de datos.
+
+    \vspace{15mm}
+
+    We will undertake a comprehensive development of type theory and type systems in which we will begin with Church's lambda calculus to later extend it with simple typing and then gradually add further extensions to it in order to expands its expressiveness, ultimately reaching the Calculus of Constructions able to encode propositional logic.
+
+    This way we will explore the subject from its origins as a theory able to provide foundation for mathematics, up to the present day, where it gives mathematical foundations to the functional programming paradigm, proof-assistant software and the type systems we find on almost every programming language helping us code safer code from the compilation stage.
+
+    Through this process, special emphasis will ve placed on the motivations for each definition and extension, highlighting limitations and illustrating the expresive capacity said calculus at every step so that at the end the reader is confident about the raison d'etre for every moving piece and can construct it's own statements and datatypes.
+\end{abstract}
 \begin{romanpages}          % start roman page numbering
     \tableofcontents
 \end{romanpages}          % start roman page numbering
+\chapter{Introducción}
+
 
 \chapter{Lambda Cálculo no Tipado}
 \section{Intuición}
