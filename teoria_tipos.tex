@@ -45,7 +45,7 @@
 
     We will undertake a comprehensive development of type theory and type systems in which we will begin with Church's lambda calculus to later extend it with simple typing and then gradually add further extensions to it in order to expands its expressiveness, ultimately reaching the Calculus of Constructions able to encode propositional logic.
 
-    This way we will explore the subject from its origins as a theory able to provide foundation for mathematics, up to the present day, where it gives mathematical foundations to the functional programming paradigm, proof-assistant software and the type systems we find on almost every programming language helping us code safer code from the compilation stage.
+    This way we will explore the subject from its origins as a theory attempting to provide foundation for mathematics, up to the present day, where it gives mathematical foundations to the functional programming paradigm, proof-assistant software and the type systems we find on almost every programming language helping us code safer code from the compilation stage.
 
     Through this process, special emphasis will ve placed on the motivations for each definition and extension, highlighting limitations and illustrating the expresive capacity said calculus at every step so that at the end the reader is confident about the raison d'etre for every moving piece and can construct it's own statements and datatypes.
 \end{abstract}
@@ -53,9 +53,31 @@
     \tableofcontents
 \end{romanpages}          % start roman page numbering
 \chapter{Introducción}
+A día de hoy, en cualquier texto matemático podemos encontrar numerosas referencias a la teoría de conjuntos, sin embargo en 1901 esta tuvo que enfrentarse a la paradoja de Russell \cite{sep-russell-paradox}, la cual ponia en duda su validez y corrección.
 
+Y fué el mismo Russel que llegó a un sistema capáz de evitar esta paradoja añadiendo una jerarquía de tipos de modo que una entidad no podría definirse a si misma. Aún que hoy en día al hablar de conjuntos generalmente se habla de los axiomas de Zermelo Frankel, esto nos dejó el primer ejemplo de teoría de tipos como una teoría que dá fundamento a las matemáticas \cite{russell25}.
 
-\chapter{Lambda Cálculo no Tipado}
+Años después en la década de 1930, Alonzo Church introdujo el lambda cálculo\cite{church:foundations} con idea de servir como teoría fundacional a las matemáticas, sin embargo su ambición de convertise en tal falló debido al descubirmiento de la paradoja de Kleene-Rosser.
+
+El mismo tiempo, Herbrand, Godel and Kleene definieron la computabilidad \cite{kleene:mm}, dando unas funciones que un lenguaje debe ser capáz de representar si aspira a poder representar cualquier problema computable. Y es entonces cuando el lambda cálculo se convirtió en, junto a la máquina de Touring, fundamento de la computación \cite{gallier:comp}.
+
+Pese a que la máquina de Turing hoy en día es sinonimo de computabilidad, en su momento el lambda cálculo pasó desapercibido salvo por influenciar a la familia de lenguajes LISP \cite{fox:lisp}, sin embargo, eso es algo que hoy en día ha cambiado radicalmente, ya que los lenguajes de programación que utilizamos manejan abstracciones a un alto nivel y son capaces de distanciarnos completamente del funcionamiento de la memoría y trabajar con simbolismos de una manera más similar al lambda cálculo que a la máquina de turing.
+
+Es por este motivo que primero exploraremos el lambda cálculo de church en el capítulo~\ref{ch:lc} donde daremos una detallada primera presentación del mismo y demostraremos teoremas fundamentales para este como el teorema~\ref{thm:c-r} de confluencia de Church-Rosser.
+
+Y es entonces que haremos una pausa para ver como el lambda cálculo codifica numerosas entidades matemáticas y hasta la noción de recurrencia, es aquí donde nos daremos cuenta de que la libertad que nos proporciona el cálculo lambda es quizás demasiada. En algunos casos nos encantaría poder limitar estos cómputos de manera que reflejen mejor la idea intuitiva de funciones con un dominio y codominio que la matemática nos ofrece.
+
+Es con este objetivo que centramos nuestro estudio en el lambda cálculo de tipado simple en el capítulo~\ref{ch:stlc} donde, en primer lugar introducimos los juicios y las deducciones para distinguir los términos legales, es decir, los que están bien tipados de los que no. Después añadimos las definiciones necesarias para que la evaluación y el renombrado de variables funcionen también en este sistema y nos disponemos a demostrar con gran detalle los lemas y teoremas necesarios para establecer que cualquier programa bien tipado es un programa que termina. Esto nos aleja de la computabilidad de Turing, pero nos permite mayor seguridad a la hora de escribir programas y al mismo tiempo esta completitud se puede volver a obtener por medio de extensiones.Concluiremos una vez más el capítulo con una sección sobre los cambios a la hora de codificación de nociones matemáticas que esta extensión ha causado y el conjunto que ahora no podemos expresar.
+
+Es entonces cuando, ya obtenido un sistema de tipado sólido podriamos dirigir el objeto de este texto a numerosas posibles extensiones. Desde las más aptas para construir lenguajes de programación como Hindley-Milner o los tipos subestructurales a más abstractas y con mayor valor matemático como el Cálculo de Construcciones Inductivas. Nosotros tomaremos un objetivo similar a este último, pero más cercano. El cálculo de construcciones, y es que este se encuentra en la cima del lambda cubo.
+
+Al acabar el capítulo~\ref{ch:stlc} partimos con tipos y términos, en el capítulo~\ref{ch:ext} trataremos todas las posibles dependencias de unos con los otros de manera individual, es  decir, tipos dependientes de términos, términos dependientes de tipos y tipos dependientes de otros tipos, cada uno en una sección. El desarrollo de cada extensión estará igualmente justificada y ejemplificada que en los capítulos anteriores, pero las demostraciones de los teoremas, que son simplemente adaptaciones de las anteriores pero cada vez con más casos en la inducción no se incluyen, en su lugar se facilitan textos donde aparecen con detalle.
+
+Finalmente en el capítulo~\ref{ch:lc} trataremos el cálculo de construcciones, donde permitimos todas las dependencias introducidas en el capítulo anterior, de modo que desaparece la distinción entre términos y tipos y sólo tendremos que razonar sobre expresiones.
+
+Es en este capítulo cuando daremos los equivalentes en el lambda cálculo de las reglas de la lógica proposicional de modo que el Isomorfismo de Curry-Howard quede ejemplificado y concluiremos el texto introduciendo asistentes de verificación que hacen uso de esta correspondencia.
+
+\chapter{Lambda Cálculo no Tipado}\label{ch:lc}
 \section{Intuición}
 La palabra \textit{cálculo} proviene del Latin y significa "piedra pequeña".
 Ya que estas piedras se usaban para contar, el término acabó significando un método de computación.
@@ -718,7 +740,7 @@ Recordando cómo definimos en la sección \ref{sec:fixed-points} nuestra funció
 Usando los números de Barendregt lo escribimos como \(\operatorname{fac} = \lambda n. ((\operatorname{isZero} n) 1 (\operatorname{fac}(\operatorname{pred} n))) \) donde usando el combinador \(Y\) obtenemos un \(\lambda\)-término válido para el factorial como
 \[\operatorname{fac} = (\lambda y. (\lambda x. y(xx))(\lambda x. y(xx)))(\lambda f. \lambda n. ((\operatorname{isZero} n) 1 (\operatorname{fac}(\operatorname{pred} n))))\]
 
-\chapter{\(\lambda\)-cálculo Simplemente Tipado}
+\chapter{\(\lambda\)-cálculo Simplemente Tipado}\label{ch:stlc}
 Es hora de comenzar a corregir las deficiencias del \(\lambda\)-cálculo para obtener las restricciones de comportamiento que se esperan en una función. Primero abordaremos la autoaplicación de modo que una función esté limitada a unas ciertas entradas y salidas, añadiendo \textit{tipos}, de la misma manera que las funciones tienen su dominio y codominio. Diremos que una función \(f\) que toma un \textit{entero} (\(int\)) como entrada y devuelve un \textit{booleano} \(bool\) tendrá el tipo \(int \to bool\), lo que expresaremos como \(f : int \to bool\).
 
 \section{Tipado simple}
@@ -1296,7 +1318,7 @@ Hay muchas más extensiones que se pueden incluir dependiendo del objetivo que b
 
 Esta y más extensiones se pueden encontrar en \cite{pierce:advanced}.
 
-\chapter{Extensiones intermedias y el lambda cubo}
+\chapter{Extensiones intermedias y el lambda cubo}\label{ch:ext}
 En este punto, introduciremos todas las extensiones individuales que, juntas, conforman lo que se llama el \textit{lambda cubo}, Figura~\ref{fig:lambda-cube}. No profundizaremos demasiado en las extensiones intermedias para centrarnos en el Cálculo de Construcciones o \(\lambda C\) en el próximo capítulo; sin embargo, cómo se forman todas las extensiones y lo que pretenden proporcionar es de suficiente importancia para justificar este capítulo.
 
 Nótese que para definir algunas extensiones de este capítulo, especialmente \(\lambda C\), pese a tomar como base los trabajos de \cite{neder:type-theory}, \cite{tapl-pierce}, \cite{yves:proofs-types} y muchos otros documentos. Finalmente las reglas de derivación y sintaxis han acabado siendo propias para adaptarlas tanto al formato adaptado en este trabajo como para facilitar su comprensión individual.
@@ -1915,7 +1937,7 @@ Y una vez más usamos nuestro truco de abstracción para obtener \(\Pi B : \math
 
 \section{Conclusion}
 
-Finalmente hemos presentado un sistema de tipado capáz de codificar la lógica de primer orden. Y es que el Cálculo de Construcciones es la base de asistentes de demostración como Coq \cite{softfun} y Lean \cite{leantp}.
+Finalmente hemos presentado un sistema de tipado capáz de codificar la lógica proposicional. Y es que el Cálculo de Construcciones es la base de asistentes de demostración como Coq \cite{softfun} y Lean \cite{leantp}.
 
 \addcontentsline{toc}{chapter}{Bibliografía}
 
