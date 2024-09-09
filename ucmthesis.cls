@@ -71,6 +71,7 @@
       {\vspace*{1mm}\noindent\rule{15cm}{1.5pt}}\\
       {\large \vspace*{20mm} {\logo \par} \vspace*{25mm}}
       {{\Large \@author} \par}
+      {{\large Dirección: Ángel González Prieto} \par }
       {\large \vspace*{1ex}
       {{\@college} \par}
       \vspace*{1ex}

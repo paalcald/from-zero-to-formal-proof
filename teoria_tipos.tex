@@ -27,7 +27,7 @@
   {\scalebox{\scalefactor}{\DisplayProof}\proofSkipAmount \end{center} }
 \newcommand{\longtwoheadrightarrow}
      {\relbar\joinrel\twoheadrightarrow}
-\title{Teoría de Tipos \\ Un recorrido guiado}
+\title{Teoría de Tipos: \\ Un recorrido guiado}
 \author{Pablo C. Alcalde}
 \college{Facultad de Ciencias Matemáticas}  %your college
 \degree{Grado en Matemáticas}     %the degree
@@ -37,7 +37,7 @@
 \begin{abstract}
     Realizaremos un desarrollo justificado de la teoria de tipos y los sistemas de tipado en el que comenzaremos por el lambda cálculo de Church, al que más adelante daremos un tipado simple y sobre este mismo comenzaremos a añadir extensiones a su expresividad para finalmente alcanzar nivel de expresividad del Cálculo de Construcciones y su capacidad de codificar la lógica proposicional.
 
-    De este modo será una exposición desde sus inicios como una teoria diseñada para dar fundación a las matemáticas hasta la actualidad donde dá sus fundamentos al paradigma funcional en programación y asienta la base matemática sobre la que se implementa el software de sistemas de ayuda para la demostración de teoremas y a los sistemas de tipado presentes en casi cualquier lenguaje de programación moderno permitiendonos escribir código más seguro desde la fase de compilación.
+    De este modo será una exposición desde sus inicios como una teoria diseñada para dar fundación a las matemáticas hasta la actualidad donde da sus fundamentos al paradigma funcional en programación y asienta la base matemática sobre la que se implementa el software de sistemas de ayuda para la demostración de teoremas y a los sistemas de tipado presentes en casi cualquier lenguaje de programación moderno permitiendonos escribir código más seguro desde la fase de compilación.
 
     A lo largo de este proceso, se hará especial hincapié en un desarrollo motivado de cada definición y cada extensión señalando limitaciones y ejemplificando la capacidad expresiva del cálculo en cada momento, de modo que el lector comprenda las motivaciones y funcionalidad de cada abstracción y sea capáz de construir sus propias demostraciones y tipos de datos.
 
@@ -47,7 +47,7 @@
 
     This way we will explore the subject from its origins as a theory attempting to provide foundation for mathematics, up to the present day, where it gives mathematical foundations to the functional programming paradigm, proof-assistant software and the type systems we find on almost every programming language helping us code safer code from the compilation stage.
 
-    Through this process, special emphasis will ve placed on the motivations for each definition and extension, highlighting limitations and illustrating the expresive capacity said calculus at every step so that at the end the reader is confident about the raison d'etre for every moving piece and can construct it's own statements and datatypes.
+    Through this process, special emphasis will ve placed on the motivations for each definition and extension, highlighting limitations and illustrating the expresive capacity said calculus at every step so that at the end the reader is confident about the raison d'etre for every moving piece and can construct its own statements and datatypes.
 \end{abstract}
 \begin{romanpages}          % start roman page numbering
     \tableofcontents
@@ -55,42 +55,45 @@
 \chapter{Introducción}
 A día de hoy, en cualquier texto matemático podemos encontrar numerosas referencias a la teoría de conjuntos, sin embargo en 1901 esta tuvo que enfrentarse a la paradoja de Russell \cite{sep-russell-paradox}, la cual ponia en duda su validez y corrección.
 
-Y fué el mismo Russel que llegó a un sistema capáz de evitar esta paradoja añadiendo una jerarquía de tipos de modo que una entidad no podría definirse a si misma. Aún que hoy en día al hablar de conjuntos generalmente se habla de los axiomas de Zermelo Frankel, esto nos dejó el primer ejemplo de teoría de tipos como una teoría que dá fundamento a las matemáticas \cite{russell25}.
+Y fué el mismo Russel que llegó a un sistema capáz de evitar esta paradoja añadiendo una jerarquía de tipos de modo que una entidad no podría definirse a si misma. Aunque hoy en día al hablar de conjuntos generalmente se habla de los axiomas de Zermelo Frankel, esto nos dejó el primer ejemplo de teoría de tipos como una teoría que dá fundamento a las matemáticas \cite{russell25}.
 
-Años después en la década de 1930, Alonzo Church introdujo el lambda cálculo\cite{church:foundations} con idea de servir como teoría fundacional a las matemáticas, sin embargo su ambición de convertise en tal falló debido al descubirmiento de la paradoja de Kleene-Rosser.
+Años después en la década de 1930, Alonzo Church introdujo el lambda cálculo \cite{church:foundations} con idea de servir como teoría fundacional a las matemáticas, sin embargo su ambición de convertise en tal falló debido al descubirmiento de la paradoja de Kleene-Rosser.
 
 El mismo tiempo, Herbrand, Godel and Kleene definieron la computabilidad \cite{kleene:mm}, dando unas funciones que un lenguaje debe ser capáz de representar si aspira a poder representar cualquier problema computable. Y es entonces cuando el lambda cálculo se convirtió en, junto a la máquina de Touring, fundamento de la computación \cite{gallier:comp}.
 
-Pese a que la máquina de Turing hoy en día es sinonimo de computabilidad, en su momento el lambda cálculo pasó desapercibido salvo por influenciar a la familia de lenguajes LISP \cite{fox:lisp}, sin embargo, eso es algo que hoy en día ha cambiado radicalmente, ya que los lenguajes de programación que utilizamos manejan abstracciones a un alto nivel y son capaces de distanciarnos completamente del funcionamiento de la memoría y trabajar con simbolismos de una manera más similar al lambda cálculo que a la máquina de turing.
+Pese a que la máquina de Turing hoy en día es sinónimo de computabilidad, en su momento el lambda cálculo pasó desapercibido salvo por influenciar a la familia de lenguajes LISP \cite{fox:lisp}. Sin embargo, eso es algo que hoy en día ha cambiado radicalmente, ya que los lenguajes de programación que utilizamos manejan abstracciones a un alto nivel y son capaces de distanciarnos completamente del funcionamiento de la memoría y trabajar con simbolismos de una manera más similar al lambda cálculo que a la máquina de turing.
 
-Es por este motivo que primero exploraremos el lambda cálculo de church en el capítulo~\ref{ch:lc} donde daremos una detallada primera presentación del mismo y demostraremos teoremas fundamentales para este como el teorema~\ref{thm:c-r} de confluencia de Church-Rosser.
+Es por este motivo que primero exploraremos el lambda cálculo de Church en el capítulo~\ref{ch:lc} donde daremos una detallada primera presentación del mismo y demostraremos teoremas fundamentales para este como el teorema~\ref{thm:c-r} de confluencia de Church-Rosser.
 
-Y es entonces que haremos una pausa para ver como el lambda cálculo codifica numerosas entidades matemáticas y hasta la noción de recurrencia, es aquí donde nos daremos cuenta de que la libertad que nos proporciona el cálculo lambda es quizás demasiada. En algunos casos nos encantaría poder limitar estos cómputos de manera que reflejen mejor la idea intuitiva de funciones con un dominio y codominio que la matemática nos ofrece.
+Y es entonces que haremos una pausa para ver como el lambda cálculo codifica numerosas entidades matemáticas y hasta la noción de recurrencia, es aquí donde nos daremos cuenta de que la libertad que nos proporciona el lámbda cálculo es quizás demasiada. En algunos casos nos encantaría poder limitar estos cómputos de manera que reflejen mejor la idea intuitiva de funciones con un dominio y codominio que la matemática nos ofrece.
 
-Es con este objetivo que centramos nuestro estudio en el lambda cálculo de tipado simple en el capítulo~\ref{ch:stlc} donde, en primer lugar introducimos los juicios y las deducciones para distinguir los términos legales, es decir, los que están bien tipados de los que no. Después añadimos las definiciones necesarias para que la evaluación y el renombrado de variables funcionen también en este sistema y nos disponemos a demostrar con gran detalle los lemas y teoremas necesarios para establecer que cualquier programa bien tipado es un programa que termina. Esto nos aleja de la computabilidad de Turing, pero nos permite mayor seguridad a la hora de escribir programas y al mismo tiempo esta completitud se puede volver a obtener por medio de extensiones.Concluiremos una vez más el capítulo con una sección sobre los cambios a la hora de codificación de nociones matemáticas que esta extensión ha causado y el conjunto que ahora no podemos expresar.
+Es con este objetivo que centramos nuestro estudio en el lambda cálculo de tipado simple en el capítulo~\ref{ch:stlc} donde, en primer lugar introducimos los juicios y las deducciones para distinguir los términos legales, es decir, los que están bien tipados de los que no. Después añadimos las definiciones necesarias para que la evaluación y el renombrado de variables funcionen también en este sistema y nos disponemos a demostrar con gran detalle los lemas y teoremas necesarios para establecer que cualquier programa bien tipado es un programa que termina. Esto nos aleja de la computabilidad de Turing, pero nos permite mayor seguridad a la hora de escribir programas y al mismo tiempo esta completitud se puede volver a obtener por medio de extensiones. Concluiremos una vez más el capítulo con una sección sobre los cambios a la hora de codificación de nociones matemáticas que esta extensión ha causado y el conjunto que ahora no podemos expresar.
 
-Es entonces cuando, ya obtenido un sistema de tipado sólido podriamos dirigir el objeto de este texto a numerosas posibles extensiones. Desde las más aptas para construir lenguajes de programación como Hindley-Milner o los tipos subestructurales a más abstractas y con mayor valor matemático como el Cálculo de Construcciones Inductivas. Nosotros tomaremos un objetivo similar a este último, pero más cercano. El cálculo de construcciones, y es que este se encuentra en la cima del lambda cubo.
+Es entonces cuando, ya obtenido un sistema de tipado sólido, podriamos dirigir el objeto de este texto a numerosas posibles extensiones. Desde las más aptas para construir lenguajes de programación como Hindley-Milner \cite{MILNER1978348} o los tipos subestructurales a más abstractas y con mayor valor matemático como el cálculo de construcciones inductivas \cite{paulinmohring:hal-01094195}. Nosotros tomaremos un objetivo similar a este último, pero más cercano. El cálculo de construcciones \cite{COQUAND198895}, y es que este se encuentra en la cima del lambda cubo.
 
-Al acabar el capítulo~\ref{ch:stlc} partimos con tipos y términos, en el capítulo~\ref{ch:ext} trataremos todas las posibles dependencias de unos con los otros de manera individual, es  decir, tipos dependientes de términos, términos dependientes de tipos y tipos dependientes de otros tipos, cada uno en una sección. El desarrollo de cada extensión estará igualmente justificada y ejemplificada que en los capítulos anteriores, pero las demostraciones de los teoremas, que son simplemente adaptaciones de las anteriores pero cada vez con más casos en la inducción no se incluyen, en su lugar se facilitan textos donde aparecen con detalle.
+Al acabar el capítulo~\ref{ch:stlc} partimos con tipos y términos, en el capítulo~\ref{ch:ext} trataremos todas las posibles dependencias de unos con los otros de manera individual, es  decir, tipos dependientes de términos, términos dependientes de tipos y tipos dependientes de otros tipos, cada uno en una sección. El desarrollo de cada extensión estará igualmente justificada y ejemplificada que en los capítulos anteriores, pero las demostraciones de los teoremas, que son simplemente adaptaciones de las anteriores pero cada vez con más casos en la inducción no se incluyen. En su lugar se facilitan textos donde aparecen con detalle.
 
-Finalmente en el capítulo~\ref{ch:lc} trataremos el cálculo de construcciones, donde permitimos todas las dependencias introducidas en el capítulo anterior, de modo que desaparece la distinción entre términos y tipos y sólo tendremos que razonar sobre expresiones.
+Finalmente en el capítulo~\ref{ch:coc} trataremos el cálculo de construcciones, donde permitimos todas las dependencias introducidas en el capítulo anterior, de modo que desaparece la distinción entre términos y tipos y sólo tendremos que razonar sobre expresiones.
 
 Es en este capítulo cuando daremos los equivalentes en el lambda cálculo de las reglas de la lógica proposicional de modo que el Isomorfismo de Curry-Howard quede ejemplificado y concluiremos el texto introduciendo asistentes de verificación que hacen uso de esta correspondencia.
 
 \chapter{Lambda Cálculo no Tipado}\label{ch:lc}
 \section{Intuición}
-La palabra \textit{cálculo} proviene del Latin y significa "piedra pequeña".
+La palabra \textit{cálculo} proviene del Latin y significa <<piedra pequeña>>.
 Ya que estas piedras se usaban para contar, el término acabó significando un método de computación.
 Nuestro primer paso será obtener una teoría simple que nos permita representar un cómputo como funciones y su aplicación.
-Así seremos capaces de \textit{abstraer} un cómputo respecto a un parámetro obteniendo una función. La cual podremos \textit{aplicar} a un valor de entrada para obtener un valor de salida.
+Así seremos capaces de \textit{abstraer} un cómputo respecto a un parámetro obteniendo una función, la cual podremos \textit{aplicar} a un valor de entrada para obtener un valor de salida.
 \begin{remark}
     Tomaremos prestados ejemplos del cálculo clásico, asumiendo la existencia de los números y operaciones básicas, ya que esto nos ayuda a desarrollar una intuición. Sin embargo, es importante remarcar que estas construcciones no están aún definidas. Empezaremos por considerar la función \(f(x) = x + 1\), aquí \textit{abstraemos} en función de \(x\), de tal modo que podamos \textit{aplicar} nuestra función a cualquier número y añadirle uno e.g. \(f(1) = 1 + 1 = 2\).
 \end{remark}
 \begin{notation}
+    Usaremos la abreviación \(\lambda\)-cálculo generalmente para referirnos al lambda cálculo.
+\end{notation}
+\begin{notation}
     Ya que el \(\lambda\) cálculo se centra en las funciones queremos que estas sean su principal constituyente i.e. en lugar de \(f(x) = x + 1\) escribiremos \(f = \lambda\,x.\, x + 1\) y diremos que \(f\) es la función que toma un valor de entrada y devuelve un valor de salida que es el valor dado más uno.
 \end{notation}
 
-Un ávido lector probablemente se ha dado cuenta de que en este texto estamos tratando de evitar usar palabras como \textit{números} o \textit{conjuntos} que son familiares para muchos. La razón es que el \(\lambda\)-cálculo fué introducido por Alonzo Church en los años 30 como una teoría para fundamentar las matemáticas capáz de codificar todos estos conceptos sin necesitar basarse en ellos \cite{church:foundations}, es por eso que definirla en función a ellos parece privar al \(\lambda\)-cálculo de uno de sus mayores méritos.
+Un ávido lector probablemente se ha dado cuenta de que en este texto estamos tratando de evitar usar palabras como \textit{números} o \textit{conjuntos} que son familiares para muchos. La razón es que el \(\lambda\)-cálculo fue introducido por Alonzo Church en los años 30 como una teoría para fundamentar las matemáticas capaz de codificar todos estos conceptos sin necesitar basarse en ellos \cite{church:foundations}, es por eso que definirla en función a ellos parece privar al \(\lambda\)-cálculo de uno de sus mayores méritos.
 
 \section{Las bases, los \(\lambda\)-términos.}
 En primer lugar hemos de definir todas las construcciones posibles o \(\lambda\)-términos, lo haremos de manera inductiva i.e. daremos unos términos que harán de base y sobre estos definiremos ciertas reglas para dar lugar a términos más complejos.
@@ -99,21 +102,21 @@ Este método inductivo de definir nuestro lenguaje nos permite extenderlo fácil
 
 Necesitaremos una colección de variables con las que operar, nos servirá por ahora una colección numerable de ellas.
 
+\begin{remark}
+    Nuestra base puede ser cualquier colección, no hay necesidad para los conjuntos propios de la teoría de conjuntos, ya que no tienen relevancia en nuestros cálculos son meramente etiquetas, caracteres, números, cadenas de unos y ceros etc. Tomaremos las variables comunmente usadas en matemáticas \(x, x_0, x_1 , \dots , x_n , a \dots\).
+\end{remark}
+
 \begin{definition}[\(\lambda\)-términos]
-    Definidos inductivamente por las siguientes reglas:
+    Un \(\lambda\)-término es uan cadena de símbolos definida inductivamente por las siguientes reglas:
     \begin{enumerate}
         \item \textit{\(\lambda\)-término puro}\\
               Todas las variables son \(\lambda\)-términos puros.
         \item \textit{\(\lambda\)-abstracción} \\
-              Si \(M\) es un \textit{\(\lambda\)-término} y \(x\) es una variable, entonces la expresión \(\lambda x.\; M\) es un \textit{\(\lambda\)-término}.
+              Si \(M\) es un \textit{\(\lambda\)-término} y \(x\) es una variable, entonces la expresión \(\lambda x\,.\, M\) es un \textit{\(\lambda\)-término}.
         \item \textit{Aplicación} \\
               Si \(N\) y \(M\) son \textit{\(\lambda\)-términos}, entonces \((M \; N)\) es un \textit{\(\lambda\)-término}.
     \end{enumerate}
 \end{definition}
-
-\begin{remark}
-    Nuestra base puede ser cualquier colección, no hay necesidad para los conjuntos propios de la teoría de conjuntos, ya que no tienen relevancia en nuestros cálculos son meramente etiquetas. Caracteres, números, cadenas de unos y ceros etc. Tomaremos las variables comunmente usadas en matemáticas \(x, x_0, x_1 , \dots , x_n , a \dots\).
-\end{remark}
 
 \begin{notation}
     \label{not:utlc-basic}
@@ -121,24 +124,25 @@ Necesitaremos una colección de variables con las que operar, nos servirá por a
     \begin{itemize}
         \item Los paréntesis exteriores pueden ser omitidos e.g. \((M N)\) puede ser escrito como \(MN\).
         \item La aplicación es asociativa por la izquierda e.g. \(M N L\) representa \(((MN)L)\).
-        \item La aplicación tiene prioridad sobre la abstracción e.g. \(\lambda x. ML\) representa \(\lambda x. (ML)\).
-        \item Sucesivas abstracciones pueden agruparse e.g. \(\lambda xy. x\) representa \(\lambda x. (\lambda y. x)\).
+        \item La aplicación tiene prioridad sobre la abstracción e.g. \(\lambda x\,.\, ML\) representa \(\lambda x. (ML)\).
+        \item Sucesivas abstracciones pueden agruparse e.g. \(\lambda xy\,.\, x\) representa \(\lambda x\,.\, (\lambda y\,.\, x)\).
     \end{itemize}
 \end{notation}
 
-\begin{example} \(\)
+\begin{example}
     \begin{enumerate}
+        \item[]
         \item \(x, y, z\) son \textit{\(\lambda\)-términos puros}.
-        \item \(\lambda x. x\) es una \textit{\(\lambda\)-abstracción} formada por el \textit{\(\lambda\)-término} \(x\).
+        \item \(\lambda x\,.\, x\) es una \textit{\(\lambda\)-abstracción} formada por el \textit{\(\lambda\)-término} \(x\).
         \item \(x y\) es una \textit{aplicación} de \(x\) sobre \(y\).
-        \item \(\lambda x . (x x)\) es una \textit{\(\lambda\)-abstracción} construida por la \textit{aplicación} de \(x\) sobre \(y\).
+        \item \(\lambda x \,.\, (x x)\) es una \textit{\(\lambda\)-abstracción} construida por la \textit{aplicación} de \(x\) sobre si mismo.
     \end{enumerate}
 \end{example}
 
 
-\begin{figure}
+\begin{figure}[h]
     \centering
-    \caption{Árbol para \(\lambda x. (x x)\)}
+    \caption{Árbol para \(\lambda x\,.\, (x x)\)}
     \label{fig:tree-example}
     \begin{tikzpicture}
         \node{\(\lambda x\)}
@@ -151,9 +155,7 @@ Necesitaremos una colección de variables con las que operar, nos servirá por a
 
 \begin{remark}
     Estas construcciones pueden ser representadas como un árbol, lo llamaremos árbol sintáctico y podemos ver un ejemplo de esto en la figura~\ref{fig:tree-example}.
-\end{remark}
 
-\begin{notation}
     \label{not:utlc-tree}
     El etiquetado en los nodos denotará el constructor usado.
     \begin{enumerate}
@@ -161,16 +163,16 @@ Necesitaremos una colección de variables con las que operar, nos servirá por a
         \item \(\lambda v\) para la \textit{\(\lambda\)-abstracción} respecto a la variable \(v\) (unaria).
         \item \(()\) para la \textit{aplicación} (binaria).
     \end{enumerate}
-\end{notation}
+\end{remark}
 
 \section{Ámbito, variables libres y ligadas}
 
-Consideremos \(M = \lambda x.z\), que dado cualquier término de entrada devolverá la variable \(z\). Podemos abstraer este término respecto a \(x\) como \(\lambda x.M\) y al aplicarlo a cualquier entrada debería devolver \(M\). Sin embargo, este no es el caso, ya que cambiar ciegamente cada ocurrencia de la variable \(x\) lleva a evaluarlo a una función diferente a \(M\); en este caso a la identidad; i.e. \(\lambda x.(\lambda x.z) z = \lambda z.z\). A la luz de esto, hagamos primero algunas distinciones sobre el ámbito de las variables.
+Consideremos \(M = \lambda x\,.\,z\), que dado cualquier término de entrada devolverá la variable \(z\). Podemos abstraer este término respecto a \(x\) como \(\lambda x\,.\,M\) y al aplicarlo a cualquier entrada debería devolver \(M\). Sin embargo, este no es el caso, ya que cambiar ciegamente cada ocurrencia de la variable \(x\) lleva a evaluarlo a una función diferente a \(M\); en este caso a la identidad; i.e. \(\lambda x\,.\,(\lambda x\,.\,z) z = \lambda z\,.\,z\). A la luz de esto, hagamos primero algunas distinciones sobre el ámbito de las variables.
 
 \begin{notation}
-    Para razonar mejor sobre nuestros \textit{términos-$\lambda$}, las siguientes definiciones serán valiosas para imitar algunas notaciones usuales de conjuntos.
+    Para razonar mejor sobre nuestros \textit{$\lambda$-términos}, las siguientes definiciones serán valiosas para imitar algunas notaciones usuales de conjuntos.
     \begin{itemize}
-        \item $\Lambda$ \(:=\) la colección de \textit{términos-$\lambda$}.
+        \item $\Lambda$ \(:=\) la colección de \textit{$\lambda$-términos}.
         \item $V$ \(:=\) la colección de variables.
         \item \(x \in X\) \(:=\) para la noción de que un ítem \(x\) pertenece a una colección \(X\).
         \item \(\square \cup \square\) \(:=\) para la noción de agregación de colecciones, es decir, \(x \in X \cup Y \) si \(x \in X\) o \(x \in Y\).
@@ -184,51 +186,54 @@ Consideremos \(M = \lambda x.z\), que dado cualquier término de entrada devolve
 Para cualquier \textit{término-\(\lambda\)} \(M\), la colección \(\operatorname{FV}(M)\) de \textit{variables libres} de \(M\) y el conjunto \(\operatorname{BV}(M)\) de \textit{variables ligadas} en \(M\) se definen inductivamente:
 
 \begin{definition}[Variables libres]
+    Sea \(M\) un \(\lambda\)-término definimos la colección de variables libres de \(M\) como:
     \[\operatorname{FV}(M) =
         \begin{cases}
-            \{M\}                                                  & \text{si } M \in V                 \\
-            \operatorname{FV}(M_{1}) \cup \operatorname{FV}(M_{2}) & \text{si } M = (M_{1} M_{2})       \\
-            \operatorname{FV}(M_{1}) \setminus \{x\}               & \text{si } M = (\lambda x . M_{1})
+            \{M\}                                                  & \text{si } M \in V                     \\
+            \operatorname{FV}(M_{1}) \cup \operatorname{FV}(M_{2}) & \text{si } M = (M_{1} M_{2})           \\
+            \operatorname{FV}(M_{1}) \setminus \{x\}               & \text{si } M = (\lambda x \,.\, M_{1})
         \end{cases}
     \]
 \end{definition}
 
 \begin{definition}[Variables ligadas]
+    Sea \(M\) un \(\lambda\)-término definimos la colección de variables ligadas de \(M\) como:
     \[\operatorname{BV}(M) =
-        \begin{cases} \varnothing                                           & \text{si } M \in V                 \\
-              \operatorname{BV}(M_{1})\cup \operatorname{BV}(M_{2}) & \text{si } M = (M_{1} M_{2})       \\
-              \operatorname{BV}(M_{1}) \cup \{x\}                   & \text{si } M = (\lambda x . M_{1})
+        \begin{cases} \varnothing                                           & \text{si } M \in V                     \\
+              \operatorname{BV}(M_{1})\cup \operatorname{BV}(M_{2}) & \text{si } M = (M_{1} M_{2})           \\
+              \operatorname{BV}(M_{1}) \cup \{x\}                   & \text{si } M = (\lambda x \,.\, M_{1})
         \end{cases}
     \]
 \end{definition}
 
-Esta construcción nos ayuda a distinguir las variables cuyos \textit{nombres} son simples marcadores de posición de aquellas que no pueden cambiarse sin cambiar la función subyacente que estamos definiendo, es decir, \((\lambda x. x y) \cong (\lambda z. z y) \not\cong (\lambda z. z z)\).
+Esta construcción nos ayuda a distinguir las variables cuyos \textit{nombres} son simples marcadores de posición de aquellas que no pueden cambiarse sin cambiar la función subyacente que estamos definiendo, es decir, \(\lambda x\,.\, x y\) es equivalente a  \(\lambda z\,.\, z y\), pero no es equivalente a  \(\lambda z\,.\, z z)\).
 
 \begin{example}
-    \( \)
     \begin{enumerate}
-        \item \(\operatorname{FV}(\lambda x. x) = \varnothing\)
+        \item[]
+        \item \(\operatorname{FV}(\lambda x\,.\, x) = \varnothing\)
         \item \(\begin{aligned}[t]
-                  \operatorname{FV}(\lambda x. x y) = & \operatorname{FV}(x y) \setminus \{x\}                           \\
-                  =                                   & (\operatorname{FV}(x) \cup \operatorname{FV}(y)) \setminus \{x\} \\
-                  =                                   & \{x, y\} \setminus \{x\}                                         \\
-                  =                                   & \{y\}.
+                  \operatorname{FV}(\lambda x\,.\, x y) = & \operatorname{FV}(x y) \setminus \{x\}                           \\
+                  =                                       & (\operatorname{FV}(x) \cup \operatorname{FV}(y)) \setminus \{x\} \\
+                  =                                       & \{x, y\} \setminus \{x\}                                         \\
+                  =                                       & \{y\}.
               \end{aligned}\)
         \item \(\begin{aligned}[t]
-                  \operatorname{FV}(x (\lambda x. x y)) = & (\operatorname{FV}(x) \cup \operatorname{FV}(\lambda x. x y)) \\
-                  =                                       & \{x\} \cup \{y\}                                              \\ =&\{x, y\}.
+                  \operatorname{FV}(x (\lambda x\,.\, x y)) = & (\operatorname{FV}(x) \cup \operatorname{FV}(\lambda x\,.\, x y)) \\
+                  =                                           & \{x\} \cup \{y\}                                                  \\ =&\{x, y\}.
               \end{aligned}\)
     \end{enumerate}
 \end{example}
 
 \begin{definition}[Término cerrado o combinador]\label{def:church-closed-term}
-    Un término-\(\lambda\) \(M\) es \textit{cerrado} si \(\operatorname{FV}(M) = \varnothing\)
+    Un \(\lambda\)-término \(M\) es \textit{cerrado} si \(\operatorname{FV}(M) = \varnothing\)
 \end{definition}
 
 \section{Renombrado, \(\alpha\)-equivalencia}
-Una vez que se ha identificado el papel de cada variable, se puede definir el primer paso hacia la sustitución. Las funciones tienen la propiedad de que la variable relacionada con la \(\lambda\)-abstracción puede ser renombrada libremente, es decir, \(\lambda x. x\) realiza el mismo cálculo que \(\lambda z. z\), por lo que deberían ser equivalentes. Consideremos la siguiente definición preliminar para esta noción de renombrado.
+Una vez que se ha identificado el papel de cada variable, se puede definir el primer paso hacia la sustitución. Las funciones tienen la propiedad de que la variable relacionada con la \(\lambda\)-abstracción puede ser renombrada libremente, es decir, \(\lambda x\,.\, x\) realiza el mismo cálculo que \(\lambda z\,.\, z\), por lo que deberían ser equivalentes. Consideremos la siguiente definición preliminar para esta noción de renombrado.
 
 \begin{definition}[Sustitución no-segura]
+    Sea \(M\) un \(\lambda\)-término y sean \(x\) e \(y\) variables definimos la sustitución no-segura como:
 
     \[M [x \mapsto y] = \begin{cases} y                                 & \text{si } M \in Var \text{ y } M = x   \\
               M                                 & \text{si } M \in Var \text{ y } M \ne x \\
@@ -248,7 +253,7 @@ Una observación detallada muestra que esta definición puede fallar en los sigu
 
 Así que definamos una sustitución segura que, de forma preliminar, excluya estos casos.
 
-\begin{definition}[Sustitución segura; (\(=_\alpha\))]\label{def:safe-subs}
+\begin{definition}[Sustitución segura, \(=_\alpha\)]\label{def:safe-subs}
     \[
         \lambda x. M =_\alpha \lambda y. M[x \mapsto y] \text{ dado que } y \not\in \operatorname{FV}(P) \cup \operatorname{BV}(P)
     \]
@@ -257,28 +262,24 @@ Así que definamos una sustitución segura que, de forma preliminar, excluya est
 Refresquemos algunas nociones matemáticas antes de extender esta definición a todos los términos.
 
 \begin{definition}[Relación binaria, \(\mathcal{R}\)]
-    Sean \(X\) e \(Y\) dos colecciones, denotamos una relación binaria \(\mathcal{R}\) entre ellas como una colección de pares \((x, y)\) donde \(x \in X\) y \(y \in Y \). Por lo tanto, decimos \(x\mathcal{R}y\) si \((x,y)\) pertenece a esa colección de pares.
+    Sean \(X\) e \(Y\) dos colecciones, denotamos una relación binaria \(\mathcal{R}\) entre ellas como una colección de pares \((x, y)\) donde \(x \in X\) e \(y \in Y \). Por lo tanto, decimos \(x\mathcal{R}y\) si \((x,y)\) pertenece a esa colección de pares.
 \end{definition}
 
 \begin{remark}
     Tenga en cuenta que nuevamente no usamos conjuntos, ya que solo necesitamos un producto cartesiano finito y eso si está incluido en nuestra idea primitiva de una colección.
 \end{remark}
 
-\begin{definition}[Relación de equivalencia, \(\sim\)]
+\begin{definition}[Relación de equivalencia, \(\cong\)]
     Se dice que una relación binaria es una relación de equivalencia si y solo si esta es \textit{reflexiva}, \textit{simétrica} y \textit{transitiva}.
     \begin{itemize}
-        \item (Reflexividad) \(\forall x \in X \quad x \sim x\)
-        \item (Simetría) \(\forall x, y \in X \quad x \sim y \text{ si y solo si } y \sim x\)
-        \item (Transitividad) \(\forall x, y, z \in X \quad x \sim y \text{ y } y \sim z \text{ implican } x \sim z\)
+        \item (Reflexividad) \(\forall x \in X \quad x \cong x\)
+        \item (Simetría) \(\forall x, y \in X \quad x \cong y \text{ si y solo si } y \cong x\)
+        \item (Transitividad) \(\forall x, y, z \in X \quad x \cong y \text{ y } y \cong z \text{ implican } x \cong z\)
     \end{itemize}
 \end{definition}
 
-\begin{definition}[Términos equivalentes \(\cong\)]
-    Dos \textit{términos} \(u\) y \(v\) son equivalentes \(u \cong_x v\) bajo la \textit{relación de equivalencia} \(\sim_x\) si \(u \sim_x v\) donde usamos subíndices para poder diferenciar las relaciones.
-\end{definition}
-
 \begin{definition}[\(\alpha\)-conversión o \(\alpha\)-equivalencia]\label{def:utlc-a-equivalence}
-    Por las siguientes reglas:
+    Definiremos una relación de equivalencia por medio de las siguientes reglas:
     \begin{enumerate}
         \item (Sustitución segura) \\
               \(        \lambda x. M =_\alpha \lambda y. M[x \mapsto y] \text{ dado que } y \not\in \operatorname{FV}(P) \cup \operatorname{BV}(P)\)
@@ -299,8 +300,8 @@ Refresquemos algunas nociones matemáticas antes de extender esta definición a 
 Esta extensión definida como una \textit{relación de equivalencia} nos permite considerar la igualdad \textit{incluyendo renombrado}.
 
 \begin{example}
-    \( \)
     \begin{itemize}
+        \item[]
         \item \(\lambda x. x =_\alpha \lambda y.y\)
         \item \(\lambda x. \lambda y. y =_\alpha \lambda y. \lambda z. z\)
         \item \(\lambda x. y \not =_\alpha \lambda x. z\)
@@ -311,6 +312,7 @@ Esta extensión definida como una \textit{relación de equivalencia} nos permite
 Usando nuestra nueva relación, ahora podemos definir todas las sustituciones \textit{incluyendo \(\alpha\)-conversión}, es decir, si se nos pide sustituir alguna variable que se usa en otro lugar, simplemente la renombramos y luego hacemos la sustitución de manera segura. Esto nos permite extender la noción de sustitución a todo \(\Lambda\).
 
 \begin{definition}[Sustitución]
+    Sea \(M\) un \(\lambda\)-término y sean \(x\) e \(y\) variables definimos la sustitución como:
     \[M [x \mapsto N] = \begin{cases}
             N                                            & \text{si } M \in Var \text{ y } M = x                                                                                                  \\
             M                                            & \text{si } M \in Var \text{ y } M \ne x                                                                                                \\
@@ -324,8 +326,8 @@ Usando nuestra nueva relación, ahora podemos definir todas las sustituciones \t
 Ten en cuenta que usamos la \(\alpha\)-conversión, es decir, si se nos pide sustituir en una expresión \(M = \lambda y. P\) todas las ocurrencias de \(x\) por una expresión que contiene la variable \(y\) como variable libre, primero necesitaremos renombrar ese \(y\) para que no haya confusión, es decir, encontrar una aplicación igual, salvo \(\alpha\)-conversión, que sea segura para ser sustituida.
 
 \begin{example}
-    \( \)
     \begin{enumerate}
+        \item[]
         \item \(\begin{aligned}[t]
                   (\lambda x. x y)[x \mapsto y] & = \lambda z. (z y)[x\mapsto y] \\  &= \lambda z. (z[x\mapsto y]\,y[x\mapsto y]) \\ &= \lambda z. z y \\ &=_\alpha \lambda x. x y
               \end{aligned}
@@ -345,7 +347,7 @@ Hasta ahora éramos capaces de razonar que dos \(\lambda\)-términos representab
 Ahora que somos capaces de construir funciones e identificar las que comparten significado, es momento de evaluarlas. Por ejemplo, la identidad aplicada a cualquier término devuelve ese término, es decir, existe una \textit{relación de equivalencia} \(\cong\), tal que \((\lambda x. x) M \cong M\).
 
 \begin{definition}[\(\beta\)-reducción monopaso, \(\longrightarrow_\beta\)] \label{def:utlc-one-step-b-red}
-    Inductivamente, por las siguientes reglas:
+    Definimos la \(\beta\)-reducción monopaso de manera inductiva sobre la forma de los términos:
     \begin{enumerate}
         \item (Base) \((\lambda x . M)N \longrightarrow_\beta M[x \mapsto N]\)
         \item (Aplicación) \(\text{Si } M \longrightarrow_\beta N, \text{ entonces } M L \longrightarrow_\beta N L \text{ y } L M \longrightarrow_\beta L N\)
@@ -356,8 +358,8 @@ Ahora que somos capaces de construir funciones e identificar las que comparten s
 Al subtermino de la forma \((\lambda x . M) N\) lo denominaremos \textit{redex}, abreviatura de \textit{expresión reducible} en inglés, mientras que al subtermino reducido \(M[x \mapsto N]\) lo denominaremos \textit{contractum}.
 
 \begin{example}
-    \( \)
     \begin{enumerate}
+        \item[]
         \item La identidad se comporta como se espera. \\
               \( (\lambda x.x) M \longrightarrow_\beta x[x \mapsto M] = M\)
         \item El combinador divergente \(\omega = (\lambda x. xx)(\lambda x. x x)\) reduce a sí mismo. \\
@@ -381,7 +383,7 @@ El último ejemplo muestra que aún tenemos algunos problemas con nuestro sistem
 Si nos centramos en las matemáticas detrás de nuestro modelo, pretendemos razonar sobre si ciertos \textit{términos} reducen al mismo \textit{contractum} para tratar los términos como \textit{equivalentes}, sin embargo, para tal fin necesitamos una \textit{relación de equivalencia}. La \(\beta\)-reducción no es ni \textit{reflexiva}, \textit{simétrica} ni \textit{transitiva}. Consideremos en su lugar la aplicación de cero o más \(\beta\)-reducciones en sucesión.
 
 \begin{definition}[\(\beta\)-reducción en cero o más pasos, \(\longtwoheadrightarrow_\beta\)]\label{def:utlc-b-red}
-    \(M \longtwoheadrightarrow_\beta N\) si existe una \textit{cadena} de \(\beta\)-reducciones comenzando con \(M\) y terminando en \(N\), es decir, existe un \( n \ge 0\) y términos \(M_0\) a \(M_n\) tales que \(M_0 = M\), \(M_n = N\) y para todo \(i\) en medio tenemos \(M_i \longrightarrow_\beta M_{i + 1}\)
+    Sean \(M\) y \(N\) dos \(\lambda\)-términos, diremos que \(M\) \(\beta\)-reduce (en cero o más pasos) a \(N\) o que \(M \longtwoheadrightarrow_\beta N\) si existe una \textit{cadena} de \(\beta\)-reducciones comenzando con \(M\) y terminando en \(N\), es decir, existe un \( n \ge 0\) y términos \(M_0\) a \(M_n\) tales que \(M_0 = M\), \(M_n = N\) y para todo \(i\) en medio tenemos \(M_i \longrightarrow_\beta M_{i + 1}\)
 \end{definition}
 
 \begin{definition}[\(\beta\)-equivalencia, \(\cong_\beta\)]
@@ -390,8 +392,9 @@ Si nos centramos en las matemáticas detrás de nuestro modelo, pretendemos razo
 
 Finalmente, tenemos una \textit{relación de equivalencia} que extiende nuestro concepto de \(\beta\)-reducción o evaluación.
 
-\begin{example}\(\)
+\begin{example}
     \begin{enumerate}
+        \item[]
         \item \(\begin{aligned}[t]
                   (\lambda xyz.xyz)(\lambda x.x x)(\lambda x.x)x & \cong_\alpha (\lambda ayz. ayz)(\lambda b. b b)(\lambda c. c) x \\
                                                                  & \cong_\beta (\lambda yz. (\lambda b. b b) y z) (\lambda c. c) x \\
@@ -420,9 +423,9 @@ Finalmente, tenemos una \textit{relación de equivalencia} que extiende nuestro 
     \end{enumerate}
 \end{example}
 
-\begin{definition}[Términos equivalentes, \(\cong\) o \(=\)]
+\begin{notation}
     Usaremos una notación abusiva y utilizaremos \(\cong\) y a veces incluso \(=\) para denotar que dos \(\lambda\)-términos son \(\alpha\)-equivalentes o \(\beta\)-equivalentes.
-\end{definition}
+\end{notation}
 
 Una vez definido el \(\lambda\)-cálculo de Church sin la necesidad de usar teoría de conjuntos y visto que no los requiere, abandonaremos la idea de \textit{colección}, ya que sólo complica las cosas. Trabajaremos con conjuntos de ahora en adelante.
 
@@ -458,8 +461,8 @@ Una vez que la evaluación está definida y se pueden realizar cálculos utiliza
 \end{definition}
 
 \begin{example}
-    \(\)
     \begin{enumerate}
+        \item[]
         \item \(\Omega = (\lambda x. x x)(\lambda x. x x)\) no tiene forma \(\beta\)-normal. \label{eg:no-normal-form}
         \item Sea \(\Delta = \lambda x. x x x\), entonces \(\Delta \Delta \cong \Delta \Delta \Delta \cong \dots \) no tiene forma \(\beta\)-normal. \label{eg:ever-expanding}
         \item \((\lambda xyz.xyz)(\lambda x.x x)(\lambda x.x)\) tiene \(\lambda x . x\) como su forma \(\beta\)-normal.
@@ -474,7 +477,7 @@ Los ejemplos~\ref{eg:no-normal-form} y \ref{eg:ever-expanding} muestran instanci
     Sean \(M\), \(N_1\) y \(N_2\) \(\lambda\)-términos tales que \(M \longtwoheadrightarrow_\beta N_1\) y \(M \longtwoheadrightarrow_\beta N_2\). Entonces existe un \(\lambda\)-término \(N\) tal que, salvo \(\alpha\)-equivalencia, se tiene \(N_1 \longtwoheadrightarrow_\beta N\) y \(N_2 \longtwoheadrightarrow_\beta N\).
 \end{theorem}
 
-La demostración es más compleja de lo que uno esperaría, hay muchas demostraciones publicadas, la demostración de Tait y Martin-Löf que se puede ver en \cite{baren:c-r-proof} es quizás la más simple, ya que solo hace un análisis de casos sobre todas las posibilidades, pero en este texto hemos elegido una diferente publicada por Masako Takahashi \cite{TAKAHASHI1995120} que, aunque se basa en ella, intenta reducir los casos de análisis.
+La demostración es más compleja de lo que uno esperaría. Hay muchas demostraciones publicadas. La demostración de Tait y Martin-Löf que se puede ver en \cite{baren:c-r-proof} es quizás la más simple, ya que solo hace un análisis de casos sobre todas las posibilidades, pero en este texto hemos elegido una diferente publicada por Masako Takahashi \cite{TAKAHASHI1995120} que, aunque se basa en ella, intenta reducir los casos de análisis.
 
 \begin{definition}[Propiedad diamante]
     Una relación binaria \(\longrightarrow\) tiene la \textit{propiedad diamante} si, siempre que \(a \longrightarrow b\) y \(a \longrightarrow c\), existe algún \(d\) tal que \(b \longrightarrow d\) y \(c \longrightarrow d\).
@@ -563,10 +566,10 @@ La propiedad diamante se ilustra en la figura~\ref{fig:diamond-prop} como las l�
 
 Dado que el cierre reflexivo y transitivo de una relación es sólo una forma de decir cero o más aplicaciones de dicha relación, eso solo significa que cero o más diamantes embebidos siguen siendo un diamante como se ilustra en la figura~\ref{fig:d-prop-trans}.
 
-Si pudiéramos probar que \(\longrightarrow_\beta\) tiene la propiedad de diamante, entonces por el Lema~\ref{lem:d-prop-trans} habríamos probado el teorema de Church-Rosser. Sin embargo, resulta que \(\longrightarrow_\beta\) no tiene la propiedad de diamante, como se ilustra en la figura~\ref{fig:b-red-not-d-prop}. Lo que nos hace seguir a Tait y Martin-Löf y considerar la siguiente relación.
+Si pudiéramos probar que \(\longrightarrow_\beta\) tiene la propiedad de diamante, entonces por el Lema~\ref{lem:d-prop-trans} habríamos probado el teorema de Church-Rosser. Sin embargo, resulta que \(\longrightarrow_\beta\) no tiene la propiedad de diamante, tomemos el ejemplo de \((\lambda x. x x) ((\lambda x. y) z)\) que \(\beta\)-reduce tanto a \((\lambda x. x x) y\) como a \(((\lambda x. y) z)((\lambda x. y) z)\) y ninguno de estos \(\beta\)-reduce en un paso a un término común, como se ilustra en la figura~\ref{fig:b-red-not-d-prop}. Lo que nos hace seguir a Tait y Martin-Löf considerando la siguiente relación:
 
 \begin{definition}[\(\beta\)-reducción paralela, \(\Longrightarrow_\beta\)]
-    Inductivamente basada en la forma de los \(\lambda\)-términos.
+    Definimos la \(\beta\)-reducción paralela de manera inductiva sobre la forma de los términos:
     \begin{enumerate}
         \item (Reflexiva) \(M \Longrightarrow_\beta M\)
         \item (Abstracción) Si \(M \Longrightarrow_\beta N\) entonces \(\lambda x. M \Longrightarrow_\beta \lambda x. N\)
@@ -576,10 +579,10 @@ Si pudiéramos probar que \(\longrightarrow_\beta\) tiene la propiedad de diaman
 \end{definition}
 
 \begin{lemma}
-    Si \(P \longrightarrow_\beta Q\) entonces \(P \Longrightarrow_\beta Q\)
+    Sean \(P\) y \(Q\) dos \(\lambda\)-términos si tenemos que \(P \longrightarrow_\beta Q\) entonces \(P \Longrightarrow_\beta Q\)
 \end{lemma}
 \begin{proof}
-    Por inducción en la forma de \(P\):
+    Realizaremos una prueba por inducción en la forma de \(P\):
     \begin{enumerate}
         \item (Base) \((\lambda x . M)N \longrightarrow_\beta M[x \mapsto N]\) \\
               Aquí podemos usar 4 veces (Aplicación Encadenada) con \(N \Longrightarrow_\beta N\) para obtener \((\lambda x . M)N \Longrightarrow_\beta M[x \mapsto N]\)
@@ -593,7 +596,7 @@ Si pudiéramos probar que \(\longrightarrow_\beta\) tiene la propiedad de diaman
     Si \(P \Longrightarrow_\beta Q\) entonces \(P \longtwoheadrightarrow_\beta Q\)
 \end{lemma}
 \begin{proof}
-    Por inducción en la forma de \(P\) debería haber solo 3 casos, pero entonces tendríamos que distinguir la forma de \(M\) en la (Aplicación) creando dos subcasos, en su lugar los enumeramos como cuatro casos, pero enfatizamos que la inducción es en la forma del \(\lambda\)-término.
+    Siendo una prueba por inducción en la forma de \(P\) tendríamos sólo 3 casos, sin embargo, entonces tendríamos que distinguir la forma de \(M\) en la (Aplicación) creando dos subcasos, en su lugar los enumeramos como cuatro casos, pero enfatizamos que la inducción es en la forma del \(\lambda\)-término.
     \begin{enumerate}
         \item (Reflexiva) \(M \Longrightarrow_\beta M\) \\
               La cadena de 0 \(\beta\)-reducciones comenzando con \(M\).
@@ -614,8 +617,8 @@ Si pudiéramos probar que \(\longrightarrow_\beta\) tiene la propiedad de diaman
 
 Para probar el teorema de Church-Rosser usando el lema~\ref{lem:d-prop-trans} basta con probar que la \(\beta\)-reducción paralela tiene la propiedad diamante, pero la siguiente propiedad más fuerte es más fácil de probar.
 
-\begin{definition}[Propiedad diamante "paralela"]
-    Si \(M \Longrightarrow_\beta N\) entonces \(N \Longrightarrow_\beta M^*\) donde \(M^*\) es un término determinado de manera única por \(M\) como el obtenido a partir de \(M\) evaluando todos sus \textit{redexes} simultáneamente, rigurosamente por inducción.
+\begin{definition}[Propiedad confluencia <<paralela>>]
+    Definimos la propiedad de confluencia <<paralela>> para \(\Longrightarrow_\beta\). Sean \(M\) y \(N\) dos \(\lambda\)-términos, si \(M \Longrightarrow_\beta N\) entonces \(N \Longrightarrow_\beta M^*\) donde \(M^*\) es un término determinado de manera única por \(M\) como el obtenido a partir de \(M\) evaluando todos sus \textit{redexes} simultáneamente, lo que definimos \(M^*\) de manera inductiva en función de la forma de \(M\):
     \begin{enumerate}
         \item (\(\lambda\)-término puro) \(x^* = x\)
         \item (Abstracción) \((\lambda x. M)^* = \lambda x. M^*\)
@@ -624,10 +627,14 @@ Para probar el teorema de Church-Rosser usando el lema~\ref{lem:d-prop-trans} ba
     \end{enumerate}
 \end{definition}
 
+\begin{remark}
+    Nótese que la propiedad de confluencia <<paralela>> implica la propiedad del diamante, ya que \(N\) no es relevante para la obtención de \(M^*\)
+\end{remark}
+
 Esta versión de la propiedad de diamante es más adecuada para nuestra \(\beta\)-reducción paralela y también implica el teorema de Church-Rosser.
 
-\begin{lemma}
-    La \(\beta\)-reducción paralela tiene la propiedad diamante "paralela".
+\begin{lemma}\label{lem:utlc-b-red-par}
+    La \(\beta\)-reducción paralela tiene la propiedad de confluencia <<paralela>>.
 \end{lemma}
 \begin{proof}
     Probamos que \(M \Longrightarrow_\beta N\) implica \(M \Longrightarrow_\beta M^*\) por inducción en \(M\):
@@ -643,13 +650,13 @@ Esta versión de la propiedad de diamante es más adecuada para nuestra \(\beta\
     \end{enumerate}
 \end{proof}
 
-Con esto concluimos nuestra demostración para el teorema de Church-Rosser.
+Como ya habiamos anticipado el lema~\ref{lem:utlc-b-red-par} junto al lema~\ref{lem:d-prop-trans} demuestran el teorema~\ref{thm:c-r} de manera directa.
 
 \section{Combinador Y, puntos fijos} \label{sec:fixed-points}
-Hay una funcionalidad que a primera vista parece que no incluye el \(\lambda\)-cálculo, definir una función recursivamente.
+Hay una funcionalidad que, a primera vista parece que no incluye el \(\lambda\)-cálculo. No parece que permita definiciones recursivas.
 
 Tomemos una función definida recursivamente como \(M = \lambda x. (Nx)x(Mx)\) (más adelante veremos que esto corresponde a la forma típica de un condicional si \(N x\) entonces \(x\) si no \(M x\)).
-Nuestra tarea es encontrar un \(\lambda\)-término válido para \(M\). Abusaremos de que el \(\lambda\)cálculo permite la autoaplicación y diremos que dado \(F = \lambda f \lambda x. (Nx)x(fx)\) tenemos que \(FM \cong_\beta M\), en otras palabras, nuestro problema se reduce a encontrar un punto fijo para \(F\).
+Nuestra tarea es encontrar un \(\lambda\)-término válido para \(M\). Abusaremos de que el \(\lambda\)-cálculo permite la autoaplicación y diremos que dado \(F = \lambda f \lambda x. (Nx)x(fx)\) tenemos que \(FM \cong_\beta M\), en otras palabras, nuestro problema se reduce a encontrar un punto fijo para \(F\), es decir, un término \(X\) al que aplicandole \(F\) nos devuelva ese mismo término \(X\).
 
 \begin{definition}[Combinador \(Y\)]
     \[Y = \lambda f. (\lambda x. f(xx))(\lambda x. f(xx))\]
@@ -676,11 +683,20 @@ Para mostrar el poder del \(\lambda\)-cálculo, en esta sección mostraremos có
 Una característica que se puede codificar fácilmente en el \(\lambda\)-cálculo es la capacidad de una función para comportarse condicionalmente. Definamos \textit{verdadero} y \textit{falso} de la siguiente manera:
 \[\operatorname{tru} = \lambda t. \lambda f. t\]
 \[\operatorname{fls} = \lambda t. \lambda f. f\]
-Pueden usarse como booleanos en el sentido de que podemos codificar cualquier "si \(x\) entonces \(y\) si no \(z\)" como "\(x y z\)" con \(x \in \{true, false\}\).
+Pueden usarse como booleanos en el sentido de que podemos codificar cualquier <<si \(x\) entonces \(y\) si no \(z\)>> como \((x y z)\) con \(x \in \{true, false\}\).
 Derivemos algunos operadores básicos como \textit{and}, \textit{or} y \textit{not}.
-\[not = \lambda a. a \operatorname{tru} \operatorname{fls}\]
-\[and = \lambda a. \lambda b. a b \operatorname{tru}\]
-\[or = \lambda a. \lambda b. a \operatorname{tru} b\]
+\[\operatorname{not} = \lambda a\,.\, a \operatorname{tru} \operatorname{fls}\]
+\[\operatorname{and} = \lambda a\,.\, \lambda b\,.\, a b \operatorname{tru}\]
+\[\operatorname{or} = \lambda a\,.\, \lambda b\,.\, a \operatorname{tru} b\]
+
+\begin{example}
+    \begin{align*}
+        (\operatorname{or} \operatorname{tru} \operatorname{fls}) & = (\lambda a\,.\, \lambda b \,.\, a \operatorname{tru}) \operatorname{tru} \operatorname{fls} \\
+                                                                  & = \operatorname{tru} \operatorname{tru} \operatorname{fls}                                    \\
+                                                                  & = (\lambda t \,.\, \lambda f\,.\, t) \operatorname{tru} \operatorname{fls}                    \\
+                                                                  & = \operatorname{tru}
+    \end{align*}
+\end{example}
 
 \subsection{Números de Church}
 Recordemos la caracterización de Peano de los números naturales como \(1\) y sus sucesores
@@ -698,7 +714,7 @@ Y nos permite derivar lo siguiente para las operaciones algebraicas básicas:
 E incluso la sorprendentemente difícil función de predecesor.
 \[pred = \lambda n. \lambda s. \lambda z. n (\lambda g. \lambda h. h (g s))(\lambda u. z)(\lambda u.u)\]
 \[(-) = \lambda m. \lambda n. (n pred) m\]
-Eso nos permite considerar \(<\) y \(=\).
+Observese que, en base a estos operadores es posible definir relaciones básicas como \(<\) y \(=\).
 
 \subsection{Pares, listas y números de Barendregt}
 Los pares que representan el producto cartesiano fueron definidos por Church como:
@@ -719,7 +735,13 @@ Aunque quizá más elaborada que la versión de Church, hace que la definición 
 \[\operatorname{pred} = \lambda n. z \operatorname{snd}\]
 \[\operatorname{isZero} = \lambda n. n \operatorname{fst}\]
 
-Tomando esta idea, podemos definir una lista:
+Tomando esta idea, podemos lo que en informatica se considera una lista, una secuencia ordenada de términos con ciertas operaciones que permiten su creación y descomposición. Tomaremos las siguientes operaciones:
+\begin{enumerate}
+    \item \(() :=\) la operación que construye una secuencia vacia.
+    \item \((a :: b) :=\) la operación de concatenación, que toma un término \(a\) y una secuencia \(b\) y añade el término \(a\) a la cabeza de dicha secuencia \(b\).
+    \item \(\operatorname{hd} l :=\) abreviatura del inglés <<head>>, para la operación que toma una lista \(l\) y devuelve la cabeza de \(l\) i.e. el primer elemento de \(l\).
+    \item \(\operatorname{tl} l :=\) abreviatura del ingles <<tail>>, para la operación que toma una lista \(l\) y devuelve la cola de \(l\) i.e. la lista que contiene todos los elementos de \(l\) salvo la cabeza en el mismo orden que aparecian en \(l\).
+\end{enumerate}
 \[() = \lambda x. \operatorname{tru}\]
 \[a :: b = \operatorname{pair} a b\]
 \[\operatorname{hd} = \operatorname{fst}\]
@@ -729,7 +751,7 @@ Tomando esta idea, podemos definir una lista:
 \end{remark}
 
 \subsection{Funciones recursivas}
-Recordando cómo definimos en la sección \ref{sec:fixed-points} nuestra función, ahora podemos construir un ejemplo, consideremos la función:
+Vimos cómo el combinador \(Y\) en la sección \ref{sec:fixed-points} nos permite definir operaciones recursivas, en esta sección daremos una codificación de la función factorial.
 \[
     \operatorname{fac}(n) = \begin{cases}
         1                           & \text{ si } n=0   \\
@@ -740,11 +762,13 @@ Recordando cómo definimos en la sección \ref{sec:fixed-points} nuestra funció
 Usando los números de Barendregt lo escribimos como \(\operatorname{fac} = \lambda n. ((\operatorname{isZero} n) 1 (\operatorname{fac}(\operatorname{pred} n))) \) donde usando el combinador \(Y\) obtenemos un \(\lambda\)-término válido para el factorial como
 \[\operatorname{fac} = (\lambda y. (\lambda x. y(xx))(\lambda x. y(xx)))(\lambda f. \lambda n. ((\operatorname{isZero} n) 1 (\operatorname{fac}(\operatorname{pred} n))))\]
 
+Esta misma transcripcción puede efectuarse con cualquier definición de caracter recursivo.
+
 \chapter{\(\lambda\)-cálculo Simplemente Tipado}\label{ch:stlc}
-Es hora de comenzar a corregir las deficiencias del \(\lambda\)-cálculo para obtener las restricciones de comportamiento que se esperan en una función. Primero abordaremos la autoaplicación de modo que una función esté limitada a unas ciertas entradas y salidas, añadiendo \textit{tipos}, de la misma manera que las funciones tienen su dominio y codominio. Diremos que una función \(f\) que toma un \textit{entero} (\(int\)) como entrada y devuelve un \textit{booleano} \(bool\) tendrá el tipo \(int \to bool\), lo que expresaremos como \(f : int \to bool\).
+Es hora de comenzar a corregir las deficiencias del \(\lambda\)-cálculo para obtener las restricciones de comportamiento que se esperan en una función. Primero abordaremos la autoaplicación de modo que una función esté limitada a unas ciertas entradas y salidas, añadiendo \textit{tipos}, de la misma manera que las funciones tienen su dominio y codominio. Diremos, por ejemplo, que una función \(f\) que toma un \textit{entero} (\(int\)) como entrada y devuelve un \textit{booleano} \(bool\) tendrá el tipo \(int \to bool\), lo que expresaremos como \(f : int \to bool\).
 
 \section{Tipado simple}
-Comenzamos con un conjunto infinito de \textit{variables de tipo}: \(\mathbb{V} = \{\alpha, \beta, \gamma, \dots\}\).
+Comenzamos con un conjunto finito de \textit{variables de tipo}, \(\mathbb{V} = \{\alpha, \beta, \gamma, \dots\}\), que tomaremos distinto de \(V\), el conjunto de las variables para términos.
 
 \begin{definition}[El conjunto \(\mathbb{T}\) de todos los tipos]\label{def:stlc-type-cosntructors}
     Lo definimos inductivamente:
@@ -758,11 +782,26 @@ Comenzamos con un conjunto infinito de \textit{variables de tipo}: \(\mathbb{V} 
     También denotaremos estos tipos como \textit{variables}(de tipo) y \textit{tipos flecha o función}.
 \end{notation}
 
-Podemos describir alternativamente nuestros tipos como una sintaxis gramática: \(\mathbb{T} = \mathbb{V}\,|\, \mathbb{T} \to \mathbb{T}\).
-\begin{notation} \(\)
-    \label{not:stlc-basic}
+\begin{definition}[Gramática libre de contexto o simplemente gramática]
+    Una gramática libre de contexto, o símplemente una gramática, es una cuádrupla \(G = (V, T, P, S)\) donde:
     \begin{enumerate}
-        \item Toda notación anterior de ~\ref{not:utlc-basic}.
+        \item \(V\) es un conjunto finito de \textit{variables}.
+        \item \(T\) es un conjunto finito de símbolos primitivos llamada \textit{terminales} y disjunta de \(V\).
+        \item \(P\) es un conjunto finito de pares \(A, \alpha\) donde \(A\) es una variable y \(\alpha\) una cadena de simbolos pertenecientes a \((V \cup T)\), al que denotamos \textit{producciones}.
+        \item \(S\) es la variable cuyo lenguaje tratamos de definir, denotada por \textit{simbolo de comienzo}.
+    \end{enumerate}
+
+    Generalmente se expresan de modo que para cada primer elemento distinto de las tuplas que forman \(P\) lo emparejamos, escribiendo un \(=\) con la cadena de producciones relacionadas a ese elementos separadas por el símbolo <<\(|\)>>.
+    De este modo podemos hacer definiciones de lenguajes de manera recursiva fácilmente.
+\end{definition}
+
+\begin{example}
+    Definamos los tipos como una gramática libre de contexto tomando cada uno de los casos de nuestra definición inductiva para generar una \textit{producción}: \(G = (\mathbb{V}, \{\to\}, \{(\mathbb{T}, \mathbb{V}), (\mathbb{T}, \mathbb{T} \to \mathbb{T})\}, \mathbb{T}).\), que también puede ser expresada como \(\mathbb{T} = \mathbb{V}\,|\, \mathbb{T} \to \mathbb{T}\).
+\end{example}
+\begin{notation}\label{not:stlc-basic}
+    \begin{enumerate}
+        \item[]
+        \item Conservamos las notaciónes~\ref{not:utlc-basic} introducidas para el lambda cálculo no tipado.
         \item El alfabeto griego en minúsculas se usará para los tipos.
         \item El alfabeto latino en minúsculas se usará para las variables (ordinarias).
         \item Los paréntesis más externos pueden omitirse.
@@ -788,10 +827,10 @@ Ahora necesitamos redefinir nuestros \(\lambda\)-términos teniendo esto en cuen
     \label{not:stlc-bound-types}
     Los tipos de las \textit{variables ligadas} se indicarán inmediatamente después de su aparición como en \(\lambda x : \alpha . x\).
 \end{notation}
-Consideremos en el cálculo regular la función de división para números naturales \(f(x, y) = \frac{x}{y}\). Esta función no está definida para \(y = 0\), es decir, su tipo es \(f : \mathbb{N} \times ()\mathbb{N} \setminus \{0\}\).
-Consideremos una implementación de la división \( f(n,m) = \text{ si }n \geq m\text{ entonces }1 + (n - m)/m \text{ si no } 0\). Tenemos los bloques de construcción para implementarla en \(\lambda\)-cálculo no tipado, pero si ingresamos \(0\) para \(m\), simplemente nunca se detendrá, ya que \( f(n,0) = 1 + n/0\). Para evitar esto, necesitamos un dispositivo que nos diga antes de cualquier evaluación que una expresión está \textit{mal tipada}.
+Consideremos en el cálculo regular la función de división para números naturales \(\frac{x}{y}\). Esta función no está definida para \(y = 0\), es decir, su tipo es \(f : (\mathbb{N} \times \mathbb{N}) \setminus \{0\}\).
+Consideremos una implementación de la división de \(n\) entre \(m\) como: \(\text{ si }n \geq m\text{ entonces }1 + (n - m)/m \text{ si no } 0\). Tenemos los bloques de construcción para implementarla en \(\lambda\)-cálculo no tipado, digamos \(d = (+) 1 d ((-) n 0)\) abusando la notación recursiva por que sabemos que siempre podremos encontrar un \(\lambda\)-término correspondiente. Si ingresamos \(0\) para el divisor, simplemente nunca se detendrá, ya que \( d n 0) = (+) 1  d ((-) n 0) 0 = (+) 1 (d n 0)\). Para evitar esto, necesitamos un dispositivo que nos diga antes de cualquier evaluación que una expresión está \textit{mal tipada}.
 \begin{remark}
-    Aquí el tipo de la función sería \(\alpha = \mathbb{N} \times \mathbb{N} - \{0\}\). Es importante destacar que un tipo no necesariamente tiene que coincidir con ningún tipo de dato conocido o noción matemática, es solo una idea que nos ayuda a generalizar sobre una variable manteniéndonos restringidos a algunos requisitos mínimos para que la función y la implementación se comporten como se espera. Más adelante, cuando lleguemos al cálculo de construcciones, podremos definir tipos que incluyan limitaciones tan complejas como esta.
+    Aquí el tipo de la función sería \(\alpha = \mathbb{N} \times \mathbb{N} \setminus \{0\}\). Es importante destacar que un tipo no necesariamente tiene que coincidir con ningún tipo de dato conocido o noción matemática, es solo una idea que nos ayuda a generalizar sobre una variable manteniéndonos restringidos a algunos requisitos mínimos para que la función y la implementación se comporten como se espera. Más adelante, cuando lleguemos al cálculo de construcciones, podremos definir tipos que incluyan limitaciones tan complejas como esta.
 \end{remark}
 \begin{remark}
     Podríamos haber permitido intercambiablemente que \(0\) sea parte del dominio, pero entonces su codominio tendría que incluir algún token especial para denotar la naturaleza indefinida de dividir por cero. Simplemente estamos definiendo un contrato que la función debe cumplir.
@@ -825,7 +864,7 @@ En el caso particular del \textit{\(\lambda\)-cálculo simplemente tipado}, esta
 \end{remark}
 
 \begin{definition}[Dominio (de un contexto)]
-    Si \(\Gamma \equiv x_1 : \alpha_1,\, \dots,\, x_n: \alpha_n\), entonces el \textit{dominio} de \(\Gamma\), o \(\operatorname{dom}(\Gamma)\), es la lista \(x_1, \dots, x_n\).
+    Sea \(\Gamma\)  el contexto formado por \(x_1 : \alpha_1,\, \dots,\, x_n: \alpha_n\), entonces el \textit{dominio} de \(\Gamma\), o \(\operatorname{dom}(\Gamma)\), es la lista \((x_1, \dots, x_n)\).
 \end{definition}
 
 \begin{definition}[Subcontexto (de un contexto)]
@@ -841,7 +880,7 @@ En el caso particular del \textit{\(\lambda\)-cálculo simplemente tipado}, esta
 \end{definition}
 
 \begin{example}
-    Sea \(\Gamma \equiv x : \alpha,\, y_1 : \beta_1,\, y_2: \beta_2,\, z: \gamma,\, y_3: \beta_3.\)
+    Sea \(\Gamma\) el contexto formado por \( x : \alpha,\, y_1 : \beta_1,\, y_2: \beta_2,\, z: \gamma,\, y_3: \beta_3.\)
     \begin{enumerate}
         \item \(\operatorname{dom}(\varnothing)\).
         \item \(\operatorname{dom}(\Gamma) = (x, y_1, y_2, z, y_3)\).
@@ -900,15 +939,17 @@ Alternativamente, expresado sin símbolos matemáticos para facilitar la compren
     \item (Abs). Supongamos que una variable \(x\) de tipo \(\alpha\) aparece en nuestro término \(M\) de tipo \(\beta\), el tipo de \(M\) no cambiaría si utilizáramos otro elemento de \(\alpha\) distinto de \(x\), por lo que podemos abstraer dicho \(x\). Esto nos permite eliminarlo de nuestro contexto, al mismo tiempo que nuestro término se convierte en una función que, dado cualquier elemento que comparta el tipo con \(x\) (\(\alpha\)), devolverá un elemento del mismo tipo de \(M\) (\(\beta\)).
 \end{itemize}
 
-\begin{example} \(\)
+\begin{example}
+    En primer lugar daremos unos ejemplos de dominios.
     \begin{enumerate}
-        \item \(x : \alpha,\, y : \alpha,\, z : \alpha\)
-        \item \(x : \alpha,\, M : \alpha \to \beta\)
+        \item \(x : \alpha,\, y : \alpha,\, z : \alpha\). El contexto donde \(x, y, z\) son términos del tipo \(\alpha\)
+        \item \(x : \alpha,\, M : \alpha \to \beta\). El contexto donde \(x\) es un término del tipo \(\alpha\) y \(M\) un término que dado un elemento de \(\alpha\) devuelve un elemento de \(\beta\).
     \end{enumerate}
 \end{example}
 
-\begin{example} \(\)
+\begin{example}
     \begin{enumerate}
+        \item[]
         \item \(\Gamma \vdash \lambda f: \alpha \to \alpha \,.\, \lambda x: \alpha \,.\, f (f x) : (\alpha \to \alpha) \to \alpha \to \alpha\) tiene la siguiente derivación:
               \begin{scprooftree}{0.9}
                   \AxiomC{\(\Gamma,\, f : \alpha \to \alpha,\, x: \alpha \vdash f : \alpha \to \alpha\)}
@@ -932,7 +973,7 @@ Alternativamente, expresado sin símbolos matemáticos para facilitar la compren
     \end{enumerate}
 \end{example}
 
-Como hemos visto, las derivaciones en estilo árbol suelen ocupar demasiado espacio horizontal. Alternativamente, podemos presentarlas en \textit{estilo bandera} cuando el contexto es \(\varnothing\).
+Como hemos visto, las derivaciones en estilo árbol suelen ocupar demasiado espacio horizontal. Alternativamente, podemos presentarlas en \textit{estilo bandera} cuando el contexto inicial es \(\varnothing\).
 
 \begin{definition}[Derivación en estilo bandera]
     Mostramos una \textit{bandera} (un rectángulo con un poste) para cada adición a nuestro contexto, de tal manera que todas las afirmaciones junto al \textit{poste} tienen el contenido de la \textit{bandera} añadido a su contexto. Este formato se presta a un estilo de demostración más lógico donde nuestras hipótesis se encuentran fácilmente dentro de las banderas y nuestras conclusiones a la izquierda de los postes.
@@ -956,7 +997,7 @@ Como hemos visto, las derivaciones en estilo árbol suelen ocupar demasiado espa
 Estamos listos para definir lo que entendemos por \(\lambda\)-términos legales en el \(\lambda\)-cálculo con tipado simple.
 
 \begin{definition}[\(\lambda\)-términos legales]
-    Un \(\lambda\)-término legal pre-tipado \(M\) es tal si existe un contexto \(\Gamma\) y un tipo \(\alpha\) tal que \(\Gamma \vdash M : \alpha\).
+    Un \(\lambda\)-término pre-tipado \(M\) se dice legal si existe un contexto \(\Gamma\) y un tipo \(\alpha\) tal que \(\Gamma \vdash M : \alpha\).
 \end{definition}
 
 En cuanto a la evaluación, todas las definiciones del capítulo anterior son válidas con algunas modificaciones.
@@ -969,7 +1010,7 @@ En cuanto a la evaluación, todas las definiciones del capítulo anterior son v�
 Dado que no se introducen cambios además de los tipos añadidos, para teorema de Church-Rosser sigue aplicándose la misma demostración.
 
 \begin{theorem}[Teorema de Church-Rosser]
-    El teorema de Church-Rosser también se aplica para \(\lambda\!\!\to\)
+    El \(\lambda\)-cálculo de tipado simple, \(\lambda\!\!\to\), tiene la propiedad diamante.
 \end{theorem}
 
 No solo eso, esta limitación en el objeto de discurso a los \(\lambda\)-términos legales nos ayuda a probar varias propiedades, ya que sabemos que cada término lambda legal tiene una derivación que podemos usar mediante un método llamado \textit{inducción estructural} sobre dicha derivación, por ejemplo, el siguiente lema.
@@ -978,7 +1019,7 @@ No solo eso, esta limitación en el objeto de discurso a los \(\lambda\)-términ
     Si \(\Gamma \vdash M : \sigma\), entonces \(\operatorname{FV}(M) \subseteq \operatorname{dom}(\Gamma)\)
 \end{lemma}
 \begin{proof}
-    Sabemos que \(\Gamma\) es un juicio válido, por lo tanto, tiene una derivación siguiendo las reglas~\ref{def:d-rules-stlc}. Procedemos por inducción sobre dicha derivación; aquí usamos \textit{inducción estructural}, ya que asumimos algo para las premisas inmediatas de una derivación con el fin de probarlo para las consecuencias.
+    Sabemos que \(\Gamma \vdash M : \sigma\) es un juicio válido, por lo tanto, tiene una derivación siguiendo las reglas~\ref{def:d-rules-stlc}. Procedemos por inducción sobre dicha derivación; aquí usamos \textit{inducción estructural}, ya que asumimos algo para las premisas inmediatas de una derivación con el fin de probarlo para las consecuencias.
     \begin{enumerate}
         \item[(Var)] Aquí nuestra derivación es \(\Gamma \vdash x : \sigma\), donde sabemos que \(x : \alpha \in \Gamma\), por lo que \(x \in \operatorname{dom}(\Gamma)\). Dado que no había premisas, este es nuestro caso base.
         \item[(App)] Aquí nuestra derivación es \(\Gamma \vdash PQ : \sigma\), que tuvo que construirse a partir de \(\Gamma \vdash P : \alpha \to \beta\) y \(\Gamma \vdash Q : \alpha\). Dado que estas son dos premisas, aplicamos las hipótesis de inducción y la definición de variables libres para probar que \(\operatorname{FV}(PQ) = \operatorname{FV}(P) \cup \operatorname{FV}(Q) \subseteq \operatorname{dom}(P) \cup \operatorname{dom}(Q)\).
@@ -990,7 +1031,7 @@ No solo eso, esta limitación en el objeto de discurso a los \(\lambda\)-términ
     Si \(\Gamma \vdash M : \sigma\) y \(\Gamma'\) es una permutación de \(\Gamma\), entonces \(\Gamma'\) también es un contexto y \(\Gamma' \vdash M : \sigma\).
 \end{lemma}
 \begin{proof}
-    Procedemos por inducción sobre la forma de la derivación:
+    Sabemos que \(\Gamma \vdash M : \sigma\) es un juicio válido, por lo tanto, tiene una derivación siguiendo las reglas~\ref{def:d-rules-stlc}. Procedemos por inducción sobre dicha derivación:
     \begin{enumerate}
         \item[(Var)] Si \(\Gamma \vdash x : \sigma\), entonces \(x : \sigma \in \Gamma\), lo que significa que \(x : \sigma\) está contenido en cualquier permutación de \(\Gamma\), por lo que \(x : \sigma \in \Gamma'\). Esto nos permite realizar una derivación de \(\Gamma' \vdash x : \sigma\) como se pretende.
         \item[(App)] Si \(\Gamma \vdash PQ : \sigma\), entonces \(\Gamma \vdash P : \alpha \to \sigma\) y \(\Gamma \vdash Q : \alpha\). Podemos usar nuestra hipótesis de inducción para obtener \(\Gamma' \vdash P : \alpha \to \sigma\) y \(\Gamma' \vdash Q : \alpha\), y luego combinar estas derivaciones para obtener una derivación de \(\Gamma' \vdash PQ : \sigma\) como se pretende.
@@ -1002,7 +1043,7 @@ No solo eso, esta limitación en el objeto de discurso a los \(\lambda\)-términ
     Si \(\Gamma' \subseteq \Gamma\) y \(\Gamma \vdash M : \sigma\), entonces \(\Gamma' \vdash M : \sigma\).
 \end{lemma}
 \begin{proof}
-    Procedemos por inducción sobre la forma de la derivación:
+    Sabemos que \(\Gamma \vdash M : \sigma\) es un juicio válido, por lo tanto, tiene una derivación siguiendo las reglas~\ref{def:d-rules-stlc}. Procedemos por inducción sobre dicha derivación:
     \begin{enumerate}
         \item[(Var)] Si \(\Gamma \vdash x : \sigma\), entonces \(x : \sigma \in \Gamma\), lo que significa que \(x : \sigma\) está contenido en \(\Gamma'\). Por lo tanto, podemos realizar una derivación de \(\Gamma' \vdash x : \sigma\) como se pretende.
         \item[(App)] Si \(\Gamma \vdash PQ : \sigma\), entonces \(\Gamma \vdash P : \alpha \to \sigma\) y \(\Gamma \vdash Q : \alpha\). Podemos usar nuestra hipótesis de inducción para obtener \(\Gamma' \vdash P : \alpha \to \sigma\) y \(\Gamma' \vdash Q : \alpha\), y luego combinar estas derivaciones para obtener una derivación de \(\Gamma' \vdash PQ : \sigma\) como se pretende.
@@ -1014,7 +1055,7 @@ No solo eso, esta limitación en el objeto de discurso a los \(\lambda\)-términ
     Sea \(\Gamma \vdash M : \sigma\) y \(\Gamma \vdash M : \tau\), entonces \(\sigma = \tau\).
 \end{lemma}
 \begin{proof}
-    Procedemos por inducción sobre la forma del árbol de derivación:
+    Sabemos que \(\Gamma \vdash M : \sigma\) es un juicio válido, por lo tanto, tiene una derivación siguiendo las reglas~\ref{def:d-rules-stlc}. Procedemos por inducción sobre dicha derivación:
     \begin{enumerate}
         \item[(Var)]
               Si \(M = x\), entonces \(\Gamma \vdash x : \sigma\) implica que \(x : \sigma \in \Gamma\) y \(\Gamma \vdash x : \tau\) implica que \(x : \tau \in \Gamma\). Dado que \(x\) solo puede aparecer una vez en el contexto, tenemos que \(\tau = \sigma\). Este es el caso base.
@@ -1049,7 +1090,7 @@ No solo eso, esta limitación en el objeto de discurso a los \(\lambda\)-términ
     Si \(\Gamma,\, x : \sigma \vdash M : \tau \) y \(\Gamma \vdash N : \sigma\), entonces \(\Gamma \vdash M[x \mapsto N] : \tau\).
 \end{lemma}
 \begin{proof}
-    Lo probamos por inducción sobre el árbol de derivación.
+    Sabemos que \(\Gamma,\, x : \sigma \vdash M : \tau\) es un juicio válido, por lo tanto, tiene una derivación siguiendo las reglas~\ref{def:d-rules-stlc}. Procedemos por inducción sobre dicha derivación:
     \begin{enumerate}
         \item[(Var)] Hacemos la distinción para \(M = x\).
               \begin{itemize}
@@ -1199,7 +1240,7 @@ La demostracion que se adjunta está influenciada por \cite{ziliani:sn} y por \c
 \end{proof}
 
 \begin{corollary}[Completitud de Turing]
-    El \(\lambda\)-cálculo tipado simplemente no es Turing completo.
+    El \(\lambda\)-cálculo tipado simplemente no es Turing completo. Ya que la terminación de todo término está garantizada en nuestro lenguaje, mientras que es indecidible en cualquier lenguaje Turing completo.
 \end{corollary}
 
 \begin{definition}[Solidez del tipado]
@@ -1230,9 +1271,9 @@ La mayoría de las preguntas relacionadas con un juicio en teoría de tipos gira
 \section{El Isomorfismo de Curry-Howard, PAT}
 \label{sec:stlc-pat}
 
-Las siglas PAT vienen del inglés, ya que coinciden con "propositions as types" y con "proofs as terms" que quieren decir "proposiciones como tipos" y "demostraciones como términos".
+Las siglas PAT vienen del inglés, ya que coinciden con <<propositions as types>> y con <<proofs as terms>> que quieren decir <<proposiciones como tipos>> y <<demostraciones como términos>>.
 
-Los sistemas tipados añaden una característica muy interesante a nuestro \(\lambda\)-cálculo, que es la capacidad de codificar predicados lógicos como tipos mediante el Isomorfismo Curry-Howard, del cuál podemos encontrar una exposición más detallada en \cite{DeGroote1995-DEGTCI}.
+Los sistemas tipados añaden una característica muy interesante a nuestro \(\lambda\)-cálculo, que es la capacidad de codificar predicados lógicos como tipos mediante el Isomorfismo Curry-Howard, del cual podemos encontrar una exposición más detallada en \cite{DeGroote1995-DEGTCI}.
 
 Más exactamente, podemos demostrar que una proposición es verdadera exhibiendo un elemento del tipo correspondiente a esa proposición, es decir, mostrando que su tipo está habitado.
 
@@ -1298,7 +1339,7 @@ No nos molestaremos en derivar \(\operatorname{hd}\) y \(\operatorname{tl}\) por
 
 \subsection{Recursión}
 
-Nuestro mecanismo para la recursión dependía en gran medida de la autoaplicación, pero cualquier término \(x x\) ahora no es tipable.
+Nuestro mecanismo para la recursión dependía en gran medida de la autoaplicación, pero cualquier término \(x x\) ahora no es tipable. De ser tipable \(x x\) tendría una derivación con la siguiente estructura:
 
 \begin{prooftree}
     \AxiomC{\(\Gamma,\, x : \alpha \vdash x : \alpha \to \beta\)}
@@ -1307,7 +1348,7 @@ Nuestro mecanismo para la recursión dependía en gran medida de la autoaplicaci
     \UnaryInfC{\(\Gamma \vdash \lambda x : \alpha : \alpha \to \beta\)}
 \end{prooftree}
 
-Esto implicaría que \(\alpha = \alpha \to \beta\) y no hay manera de obtener tal tipo con aplicaciones finitas de nuestros constructores de tipos (\ref{def:stlc-type-cosntructors}).
+Si embargo esto implicaría que \(\alpha = \alpha \to \beta\) y no hay manera de obtener tal tipo con aplicaciones finitas de nuestros constructores de tipos (\ref{def:stlc-type-cosntructors}).
 
 No es el caso de que exista alguna otra manera de codificar la recursión. Por definición, la recursión puede ser no terminante, pero el teorema~\ref{thm:stlc-strong-normalization} nos dijo que solo podemos codificar funciones terminantes en el  \(\lambda\)-cálculo de tipado simple, así que no hay recursión en este sistema.
 
@@ -1319,7 +1360,14 @@ Hay muchas más extensiones que se pueden incluir dependiendo del objetivo que b
 Esta y más extensiones se pueden encontrar en \cite{pierce:advanced}.
 
 \chapter{Extensiones intermedias y el lambda cubo}\label{ch:ext}
-En este punto, introduciremos todas las extensiones individuales que, juntas, conforman lo que se llama el \textit{lambda cubo}, Figura~\ref{fig:lambda-cube}. No profundizaremos demasiado en las extensiones intermedias para centrarnos en el Cálculo de Construcciones o \(\lambda C\) en el próximo capítulo; sin embargo, cómo se forman todas las extensiones y lo que pretenden proporcionar es de suficiente importancia para justificar este capítulo.
+En este punto, introduciremos todas las extensiones individuales que, juntas, conforman lo que se llama el \textit{lambda cubo}, Figura~\ref{fig:lambda-cube}. En esencia se trata de permitir interdependencias entre tipos y términos, de modo que tenemos:
+\begin{enumerate}
+    \item \(\lambda 2\) donde permitimos términos dependientes de tipos.
+    \item \(\lambda\underline{\omega}\) donde permitimos tipos dependientes de otros tipos.
+    \item \(\lambda P\) donde permitimos tipos dependientes de términos.
+\end{enumerate}
+Todas las posibles combinaciones de estas dependencias como vértices conforman el lambda cubo, con el cálculo de construcciones como la combinación de todas ellas.
+No profundizaremos demasiado en las extensiones intermedias para centrarnos en el cálculo de construcciones o \(\lambda C\) en el próximo capítulo; sin embargo, cómo se forman todas las extensiones y lo que pretenden proporcionar es de suficiente importancia para justificar este capítulo.
 
 Nótese que para definir algunas extensiones de este capítulo, especialmente \(\lambda C\), pese a tomar como base los trabajos de \cite{neder:type-theory}, \cite{tapl-pierce}, \cite{yves:proofs-types} y muchos otros documentos. Finalmente las reglas de derivación y sintaxis han acabado siendo propias para adaptarlas tanto al formato adaptado en este trabajo como para facilitar su comprensión individual.
 
@@ -1373,9 +1421,10 @@ Extendamos la gramática para incluir nuestro nuevo requisito. Denotamos \(\fora
     \[\Lambda_{\mathbb{T}2} = V \,|\, (\Lambda_{\mathbb{T}2} \Lambda_{\mathbb{T}2}) \,|\, (\Lambda_{\mathbb{T}2} {\mathbb{T}2}) \,|\, (\lambda V: {\mathbb{T}2}\,.\, \Lambda_{\mathbb{T}2}) \,|\, (\lambda \mathbb{V}: * \,.\,\Lambda_{\mathbb{T}2}) \]
 \end{definition}
 
-\begin{notation}\(\)
+\begin{notation}
     \label{not:l2-basic}
     \begin{itemize}
+        \item[]
         \item Los paréntesis exteriores pueden ser omitidos.
         \item Las aplicaciones sucesivas son implícitamente de izquierda a derecha.
         \item La aplicación tiene precedencia sobre la abstracción \(\lambda\).
@@ -1387,8 +1436,9 @@ Extendamos la gramática para incluir nuestro nuevo requisito. Denotamos \(\fora
     \end{itemize}
 \end{notation}
 
-\begin{example} \(\)
+\begin{example}
     \begin{enumerate}
+        \item[]
         \item \(x\), siendo \(x\) una variable es un término.
         \item \(x y\), siendo \(x\) e \(y\) variables, es una aplicación de primer orden.
         \item \(\Lambda \alpha \,.\, \lambda x : \alpha \,.\, x \) representa \(\lambda \alpha : * \,.\, (\lambda x : \alpha \,.\, x) \)
@@ -1410,8 +1460,9 @@ Definimos las variables libres de un tipo, \(\operatorname{FTV(\sigma)}\), como 
     \end{enumerate}
 \end{definition}
 
-\begin{example}\(\)\label{ex:l2-context-examples}
+\begin{example}\label{ex:l2-context-examples}
     \begin{enumerate}
+        \item[]
         \item \(\varnothing\) es un contexto según (\ref{def:l2-context-basis}).
         \item \(\alpha : * \) es un contexto según (\ref{def:l2-free-type-variable}).
         \item \(x : \sigma\) es un contexto según (\ref{def:l2-free-term-variable}).
@@ -1463,8 +1514,9 @@ Definimos las variables libres de un tipo, \(\operatorname{FTV(\sigma)}\), como 
     \end{center}
 \end{definition}
 
-\begin{example}\(\)
+\begin{example}
     \begin{enumerate}
+        \item[]
         \item Tenemos la siguiente derivación para la identidad polimórfica en \(\lambda2\):
               \begin{prooftree}
                   \AxiomC{\(\Gamma,\, \alpha : *,\, x : \alpha \vdash x : \alpha\)}
@@ -1483,7 +1535,7 @@ Definimos las variables libres de un tipo, \(\operatorname{FTV(\sigma)}\), como 
     \end{enumerate}
 \end{example}
 
-La definición~\ref{def:utlc-a-equivalence} de \(\alpha\)-equivalencia sigue siendo válida para términos gracias a la sobrecarga de notación para aplicaciones de primer o segundo orden (recordemos que el uso de \(\Lambda\) es sólo para facilitar la comprensión). Sin embargo en el \(\lambda\)-cálculo de tipado simple es necesarío de manera adicional ampliar la definición para juicios.
+La definición~\ref{def:utlc-a-equivalence} de \(\alpha\)-equivalencia sigue siendo válida para términos gracias a la sobrecarga de notación para aplicaciones de primer o segundo orden (recordemos que el uso de \(\Lambda\) es sólo para facilitar la comprensión). Sin embargo en el \(\lambda\)-cálculo de tipado simple es necesario de manera adicional ampliar la definición para juicios.
 
 \begin{definition}[\(\alpha\)-equivalencia (de juicios)]\label{def:l2-a-equivalence}
     \(\Pi \sigma: *\,.\, M \cong_\alpha \forall \tau: *\,.\, M[\sigma \mapsto \tau]\) siempre que \(\tau\) no ocurra en \(M\).
@@ -1491,8 +1543,9 @@ La definición~\ref{def:utlc-a-equivalence} de \(\alpha\)-equivalencia sigue sie
 
 Para la \(\beta\)-reducción, mantenemos la definición~\ref{def:utlc-b-red}.
 
-\begin{example}\(\)
+\begin{example}
     \begin{enumerate}
+        \item[]
         \item \(\lambda \sigma \,.\, \lambda x : \sigma \to \sigma \cong_\alpha \lambda \tau \,.\, \lambda x : \tau \to \tau\)
         \item \(\forall \sigma \,.\, \forall \tau \,.\, \sigma \to \tau \cong_\alpha \forall \tau \,.\, \forall \sigma \,.\, \tau \to \sigma\)
         \item \((\lambda \alpha \,.\, \lambda x: \alpha \to \alpha) \sigma \longrightarrow_\beta \lambda x : \sigma \to \sigma\)
@@ -1500,7 +1553,7 @@ Para la \(\beta\)-reducción, mantenemos la definición~\ref{def:utlc-b-red}.
 \end{example}
 
 \subsection{Propiedades de \(\lambda 2\)}
-Cada teorema de la sección~\ref{sec:stlc-properties} sigue siendo válido, excepto el \ref{lemma:stlc-context-perm} que, como se mencionó en el ejemplo~\ref{ex:l2-context-examples}~\ref{ex:l2-context-permutation}, ahora requiere que la permutación sea un contexto de \(\lambda 2\), es decir, las variables de tipo deben estar definidas antes de cualquier variable de término de dicho tipo.
+Cada teorema de la sección~\ref{sec:stlc-properties} sigue siendo válido, excepto el \ref{lemma:stlc-context-perm} que, como se mencionó en el ejemplo~\ref{ex:l2-context-examples} apartado~\ref{ex:l2-context-permutation}, ahora requiere que la permutación sea un contexto de \(\lambda 2\), es decir, las variables de tipo deben estar definidas antes de cualquier variable de término de dicho tipo.
 
 Las demostraciones no serán revisadas, ya que solo es necesario expandirlas para incorporar nuestras nuevas reglas de derivación y \(\beta\)-reducción.
 
@@ -1508,7 +1561,7 @@ Las demostraciones no serán revisadas, ya que solo es necesario expandirlas par
 
 En la última sección~\ref{ch:l2}, dirigimos nuestra atención a los tipos que dependen de términos para ayudar a que los términos polimórficos sean una parte intrínseca de nuestro cálculo.
 
-Para simplificar los fundamentos, ignoraremos todas las extensiones de segundo orden añadidas en el capítulo~\ref{ch:l2} y volveremos al \(\lambda\)-cálculo simplemente tipado. De este modo, en lugar de construir secuencialmente cada extensión sobre la anterior, exploraremos cómo cada extensión afecta a nuestra construcción inicial para usar eso en la construcción de una extensión compuesta. Esto es una reflexión sobre cómo la teoría de tipos y la teoría de categorías están relacionadas, lo cual no podremos explorar aquí, pero que se recomienda al lector [fuentes].
+Para simplificar los fundamentos, ignoraremos todas las extensiones de segundo orden añadidas en el capítulo~\ref{ch:l2} y volveremos al \(\lambda\)-cálculo simplemente tipado. De este modo, en lugar de construir secuencialmente cada extensión sobre la anterior, exploraremos cómo cada extensión afecta a nuestra construcción inicial para usar eso en la construcción de una extensión compuesta.
 
 Vamos a centrarnos en la siguiente extensión que queremos incluir: los tipos que dependen de tipos. En capítulos anteriores, hemos usado abreviaciones para tipos, como \(\operatorname{nat_\alpha} := (\alpha \to \alpha) \to \alpha \to \alpha\). Nuestro objetivo es hacer que este tipo dependiente de tipos sea parte de nuestro cálculo, el \(\lambda_{\underline{\omega}}\).
 
@@ -1525,11 +1578,12 @@ Nuestro primer objetivo es distinguir este nuevo constructor de tipos de los tip
     \[\mathbb{K}\underline{\omega} = * \,|\, (\mathbb{K}\underline{\omega} \Rightarrow \mathbb{K}\underline{\omega})\]
 \end{definition}
 
-Usaremos una notación diferente para los constructores, aunque pueda parecer arbitraria, nos ayuda al enunciar un conjunto de reglas de derivación. De esta manera, podemos ser más concretos en las reglas de derivación mismas y obtener derivaciones más cortas.
+La flecha \(\Rightarrow\) usada es diferente de \(\to\) que usabamos anterioremente para los tipos. Sin embargo, el significado pretende ser el mismo. Esta notación, aparentemente arbitraria, nos ayuda al enunciar el conjunto de reglas de derivación. De esta manera, podemos ser más concisos a la hora de escribirlas al eliminar la posibilidad de que nos refiramos a tipos.
 
-\begin{notation}\(\)
+\begin{notation}
     \label{not:kinds}
     \begin{itemize}
+        \item[]
         \item Los paréntesis exteriores pueden omitirse.
         \item Los constructores son asociativos a la derecha.
     \end{itemize}
@@ -1598,9 +1652,7 @@ De la misma manera que hicimos en la definición~\ref{def:l2-terms} hemos introd
         \end{tabular}
     \end{center}
 \end{definition}
-\begin{remark}
-    Supón que no utilizasemos una notación especial para separar tipos de kinds, entonces necesitariamos añadir condiciones para separar dichos casos.
-\end{remark}
+
 \begin{example}
     \begin{enumerate}
         \item Nat como un constructor.
@@ -1692,9 +1744,10 @@ Todavía necesitamos diferenciar los tipos propiamente dichos de los constructor
     Definidos por la siguiente sintaxis abstracta:
     \[\mathbb{K}_P = * \,|\, (\mathbb{T}_P \to \mathbb{K}_P)\]
 \end{definition}
-\begin{notation}\(\)
+\begin{notation}
     \label{not:lp-basic}
     \begin{itemize}
+        \item[]
         \item Los paréntesis más externos pueden ser omitidos.
         \item Los constructores son asociativos por la derecha.
     \end{itemize}
@@ -1757,11 +1810,11 @@ Al igual que hicimos en la definición~\ref{def:l2-terms}, hemos introducido tip
 
 En este punto, listaríamos todas las propiedades y teoremas relacionados con esta extensión, junto con ejemplos, pero esta vez lo pospondremos junto con las codificaciones lógicas que proporciona. La razón es simple: estamos muy cerca de nuestro objetivo de formar un sistema capaz de codificar lógica proposicional cuando combinemos todas las extensiones. Este desvío podría ser confuso debido a las limitaciones que presenta \(\lambda C\), como la ausencia de términos dependientes de otros términos o tipos.
 
-\chapter{Cálculo de Construcciones}
+\chapter{Cálculo de Construcciones}\label{ch:coc}
 \section{Sintaxis para \(\lambda C\)}
 Permitiremos todas las extensiones previas, equiparando virtualmente el papel de los tipos y los términos; por lo tanto, podemos razonar simplemente sobre \textit{expresiones}.
 
-Estas \textit{expresiones} también incluyen lo que solíamos clasificar como constructores, denotemos \(\mathcal{P}\) como el tipo (o clase) de todos los tipos (la letra 'P' aquí representa \textit{proposiciones} ya que nos enfocaremos en el enfoque PAT visto por primera vez en la sección~\ref{sec:stlc-pat} ) mientras que \(\mathcal{U}\) (donde 'U' representa \textit{universo}) denotará el tipo (o clase) de \(\mathcal{P}\) para evitar circularidad.
+Estas \textit{expresiones} también incluyen lo que solíamos clasificar como constructores. Sin embargo realizaremos unos pequeños cambios en la notación, el tipo de todos los tipos, denotado por \(\star\) lo denotaremos ahora \(\mathcal{P}\) (la letra 'P' aquí representa \textit{proposiciones} ya que nos enfocaremos en el enfoque PAT visto por primera vez en la sección~\ref{sec:stlc-pat}). Del mismo modo, tendremos que introducir un tipo para \(\mathcal{P}\), lo denotaremos como \(\mathcal{U}\) (donde 'U' representa \textit{universo}) para evitar circularidad.
 
 \begin{remark}
     Es común encontrar literatura que utiliza \(\star\) en lugar de \(\mathcal{P}\) y \(\square\) en lugar de \(\mathcal{U}\) por razones históricas.
@@ -1860,12 +1913,16 @@ Dado que los métodos son mayormente similares pero se añaden casos en las indu
 \end{theorem}
 
 \begin{theorem}[Indecidibilidad de la Búsqueda de Términos]
-    En \(\lambda C\), a diferencia de \(\lambda\!\!\to\) y \(\lambda_{\underline{\omega}}\), la búsqueda de términos es indecidible, lo cual tiene sentido, ya que eso implicaría que existe un algoritmo para encontrar la demostración de cualquier proposición.
+    En \(\lambda C\), a diferencia de \(\lambda\!\!\to\) y \(\lambda_{\underline{\omega}}\), la búsqueda de términos es indecidible i.e. no existe un algoritmo que dado un tipo cualquiera nos devuelva, si existe, un elemento de dicho tipo.
 \end{theorem}
+
+\begin{remark}
+    Observese que de ser este problema decidible, implicaría que existe un algoritmo para encontrar la demostración de cualquier proposición.
+\end{remark}
 
 \section{Codificación de proposiciones lógicas en \(\lambda C\)}
 
-Racionaremos sobre ellas desde un punto de vista PAT. El lector acostumbrado a la lógica clásica puede encontrar algunas reglas excesivamente complejas, sin embargo, al hablar sobre predicados, utilizamos la lógica proposicional. El lector interesado puede encontrar más información en \cite{martin:itt} que es una gran ayuda para comprender la lógica desde el punto de vista de la teoria de tipos.
+En esta sección mostraremos como todos los constructos lógicos que constituyen la lógica proposicional pueden ser codificados en el cálculo de construcciones. El lector acostumbrado a la lógica clásica puede encontrar algunas reglas excesivamente complejas, sin embargo, al hablar sobre predicados, utilizamos la lógica proposicional. El lector interesado puede encontrar más información en \cite{martin:itt} que es una gran ayuda para comprender la lógica desde el punto de vista de la teoria de tipos.
 
 \subsection{Cuantificador Universal, \(\forall\)}
 Comencemos con el más simple de todos, \(\forall x \in X. P(x)\).
@@ -1937,7 +1994,7 @@ Y una vez más usamos nuestro truco de abstracción para obtener \(\Pi B : \math
 
 \section{Conclusion}
 
-Finalmente hemos presentado un sistema de tipado capáz de codificar la lógica proposicional. Y es que el Cálculo de Construcciones es la base de asistentes de demostración como Coq \cite{softfun} y Lean \cite{leantp}.
+Finalmente hemos presentado un sistema de tipado capáz de codificar la lógica proposicional, ejemplificando el Isomorfismo de Curry-Howard. Es esta capacidad de los sistemas de tipado que los hace tan relevantes hoy en día, que en base a ellos podemos codificar cualquier teorema matemático de una manera que, siempre que la codificación sea correcta la veracidad de dicho teorema queda demostrada. Y es por esto que el Cálculo de Construcciones es la base de asistentes de demostración como Coq \cite{softfun} y Lean \cite{leantp} y que el motivo encubierto de este trabajo sea comprender la base matemática de dicho software.
 
 \addcontentsline{toc}{chapter}{Bibliografía}
 
